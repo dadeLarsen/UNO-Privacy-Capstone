@@ -22,7 +22,9 @@ writes every style with it. It checks that at startup: it refuses to start if a
 style's condition differs from the others in anything but the prompt, or if a prompt
 file is missing. The prompts are read at startup, so restart the service to try an
 edited one. `privacy-research/docs/rewriting-findings.md` reports how each style's
-rewrites were judged. The classifier and the rewriter are never in memory together.
+rewrites were judged. Checked on the desktop's GPU, the service's rewrites of 80
+benchmark passages, asked for in the three styles in turn, equal the benchmark runs'
+word for word. The classifier and the rewriter are never in memory together.
 
 ## What it does
 
@@ -58,7 +60,7 @@ loaded. `status` is the benchmark's check of the output:
 `reasoning` when the model left reasoning tags in it. The passage, the prompt, and the
 output must fit the model's context of 4,096 tokens together. A passage that does not
 fit is refused with status 413 and its token count; nothing is truncated. The benchmark's
-passages have 86 to 340 words and take 390 to 685 tokens with the prompt.
+passages have 86 to 340 words and take 592 to 998 tokens with a style's prompt.
 
 The service never logs policy text. It binds to a loopback address only, loads models
 from the local Hugging Face cache, and never downloads at request time (NFR-01,
@@ -145,7 +147,10 @@ passage that had to load the rewriter first took 2.0 s on the GPU and 8.0 s on t
 against 0.5 s and 6.2 s with the rewriter loaded. Labeling 42 sentences right after a
 rewrite took 1.4 s and 1.9 s, against 0.6 s and 1.0 s. Through label, rewrite, label,
 rewrite, the process's working set peaked at 4.4 GiB on the CPU, and its GPU memory
-at 3.6 GiB on the GPU.
+at 3.6 GiB on the GPU. These figures are from the `summary-v3` prompt, which the
+service ran for every style before. The style prompts write longer rewrites, and in
+the benchmark a passage takes about one and a half times as long with them
+(`privacy-research/docs/rewriting-findings.md`).
 
 The service also releases the loaded model after 300 seconds without an analyze or
 rewrite request, on the GPU and on the CPU; `MODEL_SERVICE_IDLE_RELEASE_SECONDS`

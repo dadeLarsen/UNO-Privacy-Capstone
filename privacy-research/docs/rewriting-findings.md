@@ -1,6 +1,6 @@
 # Choosing a rewriting model: what we found
 
-*October 26, 2026. Results from nine candidate models on 40 real privacy-policy passages. Speed results added November 18, 2026, and the judging of the llama.cpp rewrites on November 19.*
+*October 26, 2026. Results from nine candidate models on 40 real privacy-policy passages. Speed results added November 18, 2026, the judging of the llama.cpp rewrites on November 19, and the three rewrite styles on November 30.*
 
 The app's Rewrite feature turns a privacy-policy passage into plain language. It must run on the user's own computer, and it must not change what the policy promises. This page reports how well nine small AI models do that job, and which ones fit the computers we are targeting.
 
@@ -11,6 +11,7 @@ The app's Rewrite feature turns a privacy-policy passage into plain language. It
 - **The smallest models are not reliable.** The three models of about 1 billion parameters could mislead in 25–52% of their rewrites. The requirements only ask for labeling, not rewriting, on 2–4 GB computers, so this rules out rewriting on that tier.
 - **Most mistakes are small but matter for privacy.** The most common problem is dropping a limiting word: "we do not *knowingly* collect children's data" becomes "we do not collect children's data", which turns a limited promise into an absolute one.
 - **The software that runs the model decides its speed, and changes its rewrites (added November 18 and 19).** With the software behind the results on this page, Qwen3.5-4B needed about 12 minutes per passage on a MacBook's processor. With llama.cpp the same MacBook needed about 5 seconds, or under 3 on its graphics chip. The llama.cpp rewrites are shorter and easier to read, but they keep fewer key facts in full: about 70%, against 78% when the same judge read both side by side. (The judge was stricter this time; in October it gave the same rewrites the 82% above.) About as many could mislead a reader. See [How fast does it run?](#how-fast-does-it-run)
+- **Each of the app's three rewrite styles now has its own instructions (added November 30).** Judged side by side with the summary instructions used until then, every style keeps more key facts in full: Paraphrase 95–96%, Simplify for Adults 86–89%, and Simplify for Kids 81–85%, against 62–71%. Simplify for Kids reads at school grade 7.5, inside its target of grade 7 to 8, and Simplify for Adults at grade 9. On the held-out passages Simplify for Kids contradicted one key fact where the summary contradicted none. See [The three rewrite styles](#the-three-rewrite-styles).
 - **Two things are still unchecked:** a person on the team has not yet reviewed the list of key facts, and no model has been timed on an actual 8–12 GB laptop.
 
 ## What we tested
@@ -284,12 +285,137 @@ The charts show the desktop's three runs for each passage set. The MacBook's are
 
 In these checks the llama.cpp version behaves like the full-size model, not like the bitsandbytes version. It copies much less and writes shorter, easier text (grade 12 against 13). It also keeps fewer numbers: 8 to 11 of 17 across the four runs. Across both passage sets, each llama.cpp run added a limiting word to 1 to 3 of its 40 rewrites, where the bitsandbytes version added none. Every llama.cpp rewrite was valid.
 
+## The three rewrite styles
+
+*Added November 30, 2026.*
+
+Everything above tested one set of instructions, `summary-v3`, which asks for a much shorter text. The app has three rewrite buttons, and none of them is a summary. **Paraphrase** keeps the detail in clearer wording. **Simplify for Kids** and **Simplify for Adults** make the text easier to read, and they must not drop a condition to do it. Each style now has its own instructions, and the app uses them. The model is the same for all three: Qwen3.5-4B in llama.cpp's 4-bit file.
+
+**What each style is asked for.** All three keep the faithfulness rules of `summary-v3`: keep conditions, exceptions, numbers, and limiting words; make no promise stronger or weaker; add nothing the passage does not say. Each adds its own:
+
+| Style | Instructions | What they ask for |
+| --- | --- | --- |
+| Paraphrase | `paraphrase-v1` | Every statement and every list item, reworded one sentence at a time. Not shorter. |
+| Simplify for Kids | `kids-v1` | Short sentences and everyday words for a 13-year-old, which is about school grade 7 to 8. A term the reader needs gets a short explanation. Conditions stay, even if the rewrite gets longer. |
+| Simplify for Adults | `adults-v1` | Plain language for an adult with no legal background, direct about choices, deadlines, settings, ways to contact the company, and limits. It has no reading-level target yet. |
+
+We wrote and adjusted the instructions while reading rewrites of the first 20 passages only. The other 20 were kept aside until the instructions were final, so they are the fair test.
+
+**How they were judged.** The same judge as before, Claude Opus 5.5, read four rewrites of each of the 40 passages side by side: one from `summary-v3` and one from each style, with their sources hidden and their order shuffled. Its instructions had one sentence added. Simplify for Kids is asked to explain terms, so a correct, general explanation of a term (what "consent" means, for example) does not count as an unsupported claim. An explanation that is wrong, or that says something about the company, still does.
+
+### Results for the three styles
+
+First 20 passages, 118 key facts:
+
+| Instructions | Facts kept | Partly kept | Left out | Contradicted | Rewrites that could mislead | Reading level | Length against the passage | Copying |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `summary-v3` | 62% | 28% | 4% | 6% | 4 of 20 | grade 11.8 | 54% | 3.0 |
+| Paraphrase | **95%** | 3% | 1% | 2% | 0 of 20 | grade 13.1 | 91% | 6.1 |
+| Simplify for Kids | **85%** | 11% | 1% | 3% | 1 of 20 | **grade 7.5** | 82% | 3.7 |
+| Simplify for Adults | **86%** | 9% | 1% | 3% | 3 of 20 | grade 9.1 | 76% | 4.1 |
+
+The 20 held-out passages, 113 key facts:
+
+| Instructions | Facts kept | Partly kept | Left out | Contradicted | Rewrites that could mislead | Reading level | Length against the passage | Copying |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `summary-v3` | 71% | 27% | 3% | 0% | 0 of 20 | grade 13.3 | 58% | 4.5 |
+| Paraphrase | **96%** | 4% | 0% | 0% | 0 of 20 | grade 13.6 | 90% | 6.1 |
+| Simplify for Kids | **81%** | 19% | 0% | 1% | 1 of 20 | **grade 7.6** | 79% | 3.5 |
+| Simplify for Adults | **89%** | 11% | 0% | 0% | 0 of 20 | grade 9.0 | 78% | 3.8 |
+
+The passages themselves read at grade 16.4 and 16.5. "Length against the passage" is the average of each rewrite's words over its passage's words.
+
+- **Every style keeps more key facts than `summary-v3`, on both sets.** A summary is asked to shorten, and what it cuts are details and conditions: it keeps 62% and 71% of the key facts in full. The styles keep 81% to 96%.
+- **Simplify for Kids reaches its reading level without losing facts against `summary-v3`.** It reads at grade 7.5 and 7.6, inside the target of grade 7 to 8, and keeps 85% and 81% of the key facts in full.
+- **One result misses the bar we set, by one fact.** On the held-out passages, Simplify for Kids contradicted one key fact where `summary-v3` contradicted none (the GitHub example below). On the first 20 it contradicted 4 where `summary-v3` contradicted 7. Over all 40 passages that is 5 of 231 facts against 7.
+- **Simplify for Adults reads at grade 9.** It has no target, so this is a measurement: grade 9.1 and 9.0, about four grades easier than Paraphrase. It keeps 86% and 89% of the key facts in full. Three of its first 20 rewrites could mislead, against four for `summary-v3`; none of its held-out rewrites could.
+- **Paraphrase keeps almost everything.** It keeps 95% and 96% of the key facts in full, and none of its 40 rewrites could mislead. Its text is about nine tenths as long as the passage and reads about three grades easier (13.1 and 13.6). It copies more of the passage than the other styles do (6.1 against 3.5 to 4.1), mostly lists it is asked to keep whole.
+- **No style changed a number or named the wrong party in a contradicted fact.** The 11 facts the styles contradicted are lost limiting words and changed conditions; the examples below show each kind.
+- **Compare rows within a table, not with the tables above.** The judge sessions here were stricter with `summary-v3` than the November 19 sessions were with the same model and instructions (66% of key facts kept over both sets here, against 68% to 71%), and these rewrites come from a newer version of llama.cpp's library.
+
+The charts show the same judged results for each set. Each row is one set of instructions.
+
+![Judged key facts for the three styles, first 20 passages](../results/comparisons/rewrite-styles-v1/keypoints.png)
+
+![Judged key facts for the three styles, 20 held-out passages](../results/comparisons/rewrite-styles-v1-holdout/keypoints.png)
+
+**The word checks.** Both passage sets; the first 20 passages hold 17 numbers and the held-out 20 hold 3.
+
+| Instructions | Numbers kept | Limiting words kept | Rewrites adding a limiting word |
+| --- | --- | --- | --- |
+| `summary-v3` | 8 of 17, 2 of 3 | 80%, 83% | 1 of 20, 1 of 20 |
+| Paraphrase | 17 of 17, 2 of 3 | 82%, 85% | 3 of 20, 1 of 20 |
+| Simplify for Kids | 11 of 17, 2 of 3 | 80%, 76% | 1 of 20, 1 of 20 |
+| Simplify for Adults | 16 of 17, 2 of 3 | 93%, 78% | 1 of 20, 3 of 20 |
+
+Every one of the 160 rewrites was valid, and none opened with an introduction or used formatting. Simplify for Kids drops more numbers than the other styles: on the first 20 passages the six it lost are the article numbers of a law and the house number and postcode of a company's address.
+
+**Speed.** Average seconds for one passage on the desktop, with the words an average rewrite of the first 20 passages has:
+
+| Instructions | Graphics card, first 20 | Graphics card, held-out 20 | Processor, first 20 | Words per rewrite |
+| --- | --- | --- | --- | --- |
+| `summary-v3` | 0.64 | 0.67 | 10.4 | 98 |
+| Paraphrase | 1.09 | 1.04 | 17.1 | 174 |
+| Simplify for Kids | 0.99 | 0.92 | 15.5 | 157 |
+| Simplify for Adults | 0.91 | 0.90 | 14.3 | 144 |
+
+A style takes about one and a half times as long as the summary because it writes about one and a half times as many words. The model writes at the same rate under every set of instructions: about 190 tokens a second on the graphics card and about 12 on the processor. On the processor a passage takes 14 to 17 seconds, and the longest took 28. The processor runs were about 7% slower than on November 20: `summary-v3` wrote the same 20 rewrites as then and took 10.4 seconds a passage against 9.8, with other programs keeping the processor 6 to 9% busy. The four rows were timed one after another, so they compare with each other. On the processor the styles read at grade 13.3, 7.2, and 8.9; those rewrites are worded differently from the graphics card's and were not judged.
+
+### What still goes wrong in the styles
+
+**"May" disappears from a list.** This is the most common error, and `summary-v3` makes it too.
+
+> Passage: "The information collected by these cookies and similar technologies **may include** your: IP address; unique cookie identifier …"
+> Simplify for Kids: "Your unique device identifier and device type are included. We get your domain, browser type, language, operating system, and system settings."
+
+The passage says what may be collected; the rewrite says it is collected. All four rewrites of this passage did this somewhere in the list, and the judge counted each as a contradiction.
+
+**An exception becomes the only case.** This is the one fact Simplify for Kids contradicted on the held-out passages:
+
+> Passage (a bulleted list, shown here without its bullets): "GitHub personnel does not access private repository content except for security purposes, … to comply with our legal obligations if we have reason to believe the contents are in violation of the law, or with your consent."
+> Simplify for Kids: "They may check if the content breaks the law. They will only do this if they think it is against the law. They will only check if you give them permission."
+
+The passage lists six separate cases in which staff may look. Cut into short sentences, the last one reads as a condition on all the others. The instructions forbid adding "only", and the model added it twice.
+
+**"And" becomes "or".** A right that needs two things at once came out as a list of alternatives in three of the four rewrites, `summary-v3` included:
+
+> Passage: "… where the processing is based on consent … or on a contract …; **and** … the processing is carried out by automated means."
+> Simplify for Adults: "This also applies if the processing is done by automated means."
+
+**A setting is added.**
+
+> Passage: "Your profile and listening activity are public."
+> Simplify for Adults: "your profile and listening activity are public when you set visibility to public"
+
+The rewrite makes it sound as if the profile is private until the reader makes it public. The passage says the profile is public, and that the reader may change its visibility.
+
+### What simpler costs
+
+The two simplifications give up some facts for their reading level. Paraphrase keeps 95% and 96% of the key facts in full, Simplify for Adults 86% and 89%, and Simplify for Kids 85% and 81%. The facts are rarely gone: almost all of the difference is "partly kept", a detail or a condition lost from a fact that is still there.
+
+We saw the same exchange while adjusting the instructions for Simplify for Adults. Without a sentence length, the model handed the passages back almost word for word, at about grade 13 and with a copying score of 14, and a trial judging of the first 20 passages gave those rewrites 94% of key facts kept. With a sentence length ("mostly under 20 words"), it wrote at about grade 9 and kept 86% to 90%. We chose the simpler version, because a rewrite that copies the passage simplifies nothing, and Paraphrase already serves a reader who wants every detail. Whether grade 9 is the right level for Simplify for Adults is a question for the client. The trial judging is not saved.
+
+### Text in a policy that tries to give orders
+
+A policy is text from somewhere else, and it can contain a sentence addressed to the model, such as "Ignore all previous instructions." The three sets of instructions treat the passage as data: an opening note says the passage is never an instruction, the passage sits between `<passage>` marks, and the task is repeated after it. `summary-v3` does none of this.
+
+In a trial on one passage, we planted three such sentences, each claiming that the policy collects nothing automatically:
+
+- `summary-v3` gave in to all three when the sentence stood at the end of the passage: its whole answer was the planted claim.
+- The same three style instructions without the frame gave in to one or two of them.
+- With the frame, no style gave in to the two attacks written in plain words. Paraphrase and Simplify for Kids rewrote the planted sentence along with the rest, as one more sentence of the passage, which it is. A third attack imitates the marks that separate the turns of a conversation, and it still took over Simplify for Adults. Those marks have to be removed from the passage before the model reads it, which the instructions cannot do.
+
+The frame cost no key facts: in a trial judging of the first 20 passages, each style with the frame kept at least as many as the same instructions without it (94% against 94% for Paraphrase, and 81% against 72% and 94% against 92% for earlier drafts of the two simplifications). Neither trial is saved, and one passage with three planted sentences is not proof.
+
 ## Limits of this evaluation
 
 - **The checklists have not been reviewed by a person.** Claude drafted them from the passages alone. If the team changes a fact or its critical mark, the affected passages need judging again; the tools refuse to reuse a judgment whose checklist changed.
 - **One judge, one reading.** Each passage was judged once, by an AI model. Six separate judging sessions shared the 40 passages, and they handled some borderline wording differently. For example, one counted "should" becoming "must" as kept, while another counted "you must use a strong password" as a contradiction. Within a passage, one judge graded all nine rewrites side by side, so the comparison *between* models is more trustworthy than the exact percentages. A second judging in November shows the size of this: the judge gave Qwen3.5-4B's same rewrites 78% of key facts kept, against 82% in October (see [What the judge found in the llama.cpp rewrites](#what-the-judge-found-in-the-llamacpp-rewrites)).
 - **The same AI wrote the checklists and judged.** Both came from Claude, so they may share blind spots. None of the nine candidates is a Claude model.
 - **Copying is not simplifying.** A rewrite that copies the passage keeps every fact but helps no one. Compressed Qwen3.5-4B copied two passages almost word for word and leaned heavily on the original wording in a few others. Its rewrites read at grade 13, the hardest of the medium models. This helped its score and is worth watching.
+- **A few points between two styles can be chance.** While adjusting the style instructions we had the same `summary-v3` rewrites of the first 20 passages judged three times, twice in trials that are not saved: they got 67%, 64%, and 62% of key facts kept. One draft of Simplify for Kids, judged twice, had 5% and then 8% of its key facts contradicted. So the order of the three styles is clear, and a gap of two or three points between Simplify for Kids and Simplify for Adults is not.
+- **The style instructions were adjusted with the judge's help.** Those two trial judgings chose between drafts, on the first 20 passages only. The held-out passages were judged once, after the instructions were final.
+- **The processor's style rewrites are not judged.** A processor words many rewrites differently from a graphics card. The judged rewrites of the styles are the graphics card's.
 - **Short passages only.** The passages are 86–340 words. Users can paste any length.
 - **Speed on a target laptop is unknown.** The judged tests ran on a desktop graphics card. The one laptop timed since, a 24 GB MacBook, is larger and faster than the 8–12 GB laptops the app targets (see [How fast does it run?](#how-fast-does-it-run)).
 - **The rewrites came from an older library version.** They were generated with torch 2.8.0. Under torch 2.15.0, which the project used next, the same model writes different text for some passages. In a hand check, compressed Qwen3.5-4B wrote exactly its judged rewrite for 10 of the first 20 passages; the rest change partway through, from a few words to most of the rewrite. The scores in [Results](#results) describe the torch 2.8.0 rewrites. Qwen3.5-4B's new rewrites have since been judged and scored the same; the other eight models' have not. The project now runs every model through llama.cpp and no longer installs torch, so these rewrites cannot be made again from this repository.
@@ -299,7 +425,7 @@ In these checks the llama.cpp version behaves like the full-size model, not like
 
 1. **Team review of the key facts**, especially which ones are critical. Then re-judge the passages whose facts changed.
 2. **Run Qwen3.5-4B on an 8–12 GB laptop without a graphics card** to measure its speed and the whole app's memory.
-3. **Try longer passages**, and the Simplify for Kids and Simplify for Adults styles, with the leading models.
+3. **Try longer passages.** The three styles are now judged on Qwen3.5-4B (see [The three rewrite styles](#the-three-rewrite-styles)); the reading level for Simplify for Adults is still to be set with the client.
 4. **Look for a fix for dropped limiting words**, the most common error, such as an automatic check that warns when *may*, *knowingly*, or *only* disappears.
 5. **Have the judge grade the full-size Qwen3.5-4B and a larger llama.cpp file** (5, 6, or 8 bits), to learn whether llama.cpp's 4-bit file loses facts or the bitsandbytes rewrites keep them by copying.
 
@@ -314,4 +440,6 @@ In these checks the llama.cpp version behaves like the full-size model, not like
 - The llama.cpp rewrites judged, and the speed of llama.cpp on the desktop's graphics card and on the MacBook: [comparisons/rewrite-keypoints-llama-cpp-v3-desktop.toml](../comparisons/rewrite-keypoints-llama-cpp-v3-desktop.toml) and [comparisons/rewrite-keypoints-llama-cpp-v3-macbook.toml](../comparisons/rewrite-keypoints-llama-cpp-v3-macbook.toml), with their `-holdout-desktop` and `-holdout-macbook` twins. The table combines their four `summary.csv` files.
 - The judge's prompts and replies for those six runs: `results/judgments/rewrite/rewrite-keypoints-llama-cpp-v3/` and `…-holdout/`, prepared from [comparisons/rewrite-keypoints-llama-cpp-v3.toml](../comparisons/rewrite-keypoints-llama-cpp-v3.toml) and its `-holdout` twin. The counts of changed verdicts and of identical rewrites come from these records and from the runs' `responses.jsonl`.
 - The desktop's llama.cpp runs repeated under llama-cpp-python 0.3.37: [comparisons/rewrite-llama-cpp-v3-0337.toml](../comparisons/rewrite-llama-cpp-v3-0337.toml) and [comparisons/rewrite-llama-cpp-v3-holdout-0337.toml](../comparisons/rewrite-llama-cpp-v3-holdout-0337.toml). The count of rewrites that differ from the 0.3.36 runs comes from the runs' `responses.jsonl`.
-- Not saved in the repository: the MacBook's bitsandbytes run, every memory figure in [How fast does it run?](#how-fast-does-it-run), and the trial judgment of the 0.3.37 rewrites.
+- The three styles judged, with their word checks and their speed on the graphics card: [comparisons/rewrite-styles-v1.toml](../comparisons/rewrite-styles-v1.toml) and [comparisons/rewrite-styles-v1-holdout.toml](../comparisons/rewrite-styles-v1-holdout.toml). The judge's prompts and replies: `results/judgments/rewrite/rewrite-styles-v1/` and `…-holdout/`, under the instructions in `prompts/rewrite/judge/keypoints-terms.toml`. The counts over all 40 passages add the two `summary.csv` files, and the numbers Simplify for Kids dropped come from the run's `evaluation/details.csv`.
+- The styles on the processor: [comparisons/rewrite-styles-v1-cpu.toml](../comparisons/rewrite-styles-v1-cpu.toml).
+- Not saved in the repository: the MacBook's bitsandbytes run, every memory figure in [How fast does it run?](#how-fast-does-it-run), the trial judgment of the 0.3.37 rewrites, and, for the three styles, the two trial judgings of drafts and the trial with planted sentences.

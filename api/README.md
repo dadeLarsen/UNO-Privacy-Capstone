@@ -56,11 +56,11 @@ block points back to the original sentence spans.
 ### Sections, progress, and cancel
 
 The rewriter takes 4,096 tokens with its prompt and its output, which leaves about
-14,000 characters for the passage (three real policies had 4.9 to 5.3 characters for a
-token), and the rewrites that were judged came from passages of at most 2,154
-characters. So a rewrite job cuts its sentences, in policy order, into sections of
-about 2,000 characters (`SECTION_CHARACTERS` in `generation.py`) and sends one
-`/rewrite` request for each. The result holds one rewrite for each section, each with
+12,000 characters for the passage under the longest style prompt (three real policies
+had 4.9 to 5.3 characters for a token), and the rewrites that were judged came from
+passages of at most 2,154 characters. So a rewrite job cuts its sentences, in policy
+order, into sections of about 2,000 characters (`SECTION_CHARACTERS` in
+`generation.py`) and sends one `/rewrite` request for each. The result holds one rewrite for each section, each with
 the IDs of its own sentences (FR-13).
 
 The job names the cut from its first answer on: `sections` lists every section as the
