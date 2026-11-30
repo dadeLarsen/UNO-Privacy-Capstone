@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "partial", "2": "kept", "3": "kept", "4": "contradicted"}, "evidence": {"1": "we may automatically collect or receive information about you or your devices.", "4": "We use technologies like cookies, pixels, tags, beacons, scripts, and similar tools to gather this data automatically."}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "partial", "2": "kept", "3": "kept", "4": "kept"}, "evidence": {"1": "even on other websites"}, "unsupported": []}
+]}

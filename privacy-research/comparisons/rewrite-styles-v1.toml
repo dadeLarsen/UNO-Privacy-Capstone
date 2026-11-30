@@ -1,0 +1,16 @@
+task = "rewrite"
+title = "Qwen3.5-4B Q4_K_M on the GPU: summary-v3 and the three style prompts, judged"
+# The prompts of the app's three rewrite styles beside summary-v3, which the model service ran for all three
+# before. One model file, device, and llama-cpp-python version (0.3.37, the CUDA wheel in uv.lock); the runs
+# differ only in the prompt. Judgment rewrite-styles-v1 graded the four rewrites of each passage side by side
+# under the keypoints-terms instructions, which do not count an accurate explanation of a term as an
+# unsupported claim. The style prompts were tuned on these passages; the -holdout twin checks them.
+runs = [
+    "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+    "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+    "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+    "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+]
+
+[scoring]
+judgments = "rewrite-styles-v1"

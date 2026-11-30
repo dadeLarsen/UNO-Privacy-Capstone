@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "partial", "3": "kept", "4": "partial", "5": "kept"}, "evidence": {"2": "its free mobile game app", "4": "The company may update this policy from time to time by changing the date at the top"}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "kept", "2": "partial", "3": "kept", "4": "kept", "5": "kept"}, "evidence": {"2": "The app is a free game that sometimes costs extra to play inside."}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "kept", "2": "partial", "3": "kept", "4": "kept", "5": "kept"}, "evidence": {"2": "SayGames might sell the game for free, but you can also buy things inside the game."}, "unsupported": []}
+]}

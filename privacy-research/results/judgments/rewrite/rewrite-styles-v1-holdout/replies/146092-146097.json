@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "partial", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {"2": "We hold and use your Personal Data only when required to follow our legal duties, such as complying with applicable laws, resolving disputes, delivering our Services, or enforcing our legal agreements and policies."}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "partial", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {"2": "We also keep it to fix problems, give you our Services, and make sure our agreements are followed."}, "unsupported": [{"quote": "Your data stays until the law allows it", "claim": "Garbles 'retained for as long as permitted by applicable law' into data staying until the law allows something, which the passage does not say", "severity": "minor"}]},
+{"label": "D", "verdicts": {"1": "kept", "2": "kept", "3": "partial", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {"3": "We also retain data for internal analysis and business purposes when legally required for longer periods."}, "unsupported": []}
+]}

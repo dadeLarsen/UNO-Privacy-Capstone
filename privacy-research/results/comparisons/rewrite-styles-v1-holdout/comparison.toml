@@ -1,0 +1,14 @@
+task = "rewrite"
+title = "Qwen3.5-4B Q4_K_M on the GPU: summary-v3 and the style prompts, judged, held out"
+# The held-out twin of rewrite-styles-v1: the same four prompts on the 20 passages that no prompt was tuned on.
+# Judgment rewrite-styles-v1-holdout graded the four rewrites of each passage side by side under the
+# keypoints-terms instructions.
+runs = [
+    "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+    "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+    "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+    "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+]
+
+[scoring]
+judgments = "rewrite-styles-v1-holdout"

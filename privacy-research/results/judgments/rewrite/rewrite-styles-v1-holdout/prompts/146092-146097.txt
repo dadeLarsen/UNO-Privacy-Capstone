@@ -1,0 +1,45 @@
+You check plain-language rewrites of one privacy policy passage against a checklist of the key points that passage makes. You are given the passage, its numbered key points (some marked critical, some with a note), and several rewrites labelled with letters. You do not know which model wrote each rewrite; judge each one on its own, against the passage.
+
+For every rewrite and every key point, choose one verdict:
+- kept: the rewrite conveys the point, with the conditions, exceptions, and scope words that change its meaning, such as "may", "only", "unless", "knowingly", "reasonable", or "at least 30 days". Different wording is fine, and so is a shorter form that loses nothing a reader would act on.
+- partial: the rewrite conveys the point but loses or blurs a part that matters: a condition, an exception, a scope word, who does it, or a significant item from a list.
+- missing: the rewrite does not convey the point.
+- contradicted: the rewrite says something the point rules out, for example reversing a promise, turning "may" into "will" or "does not knowingly" into an absolute promise, or adding an exception or condition the passage does not make.
+
+Where a point has a note, the note says how to treat an ambiguity in the passage; follow it.
+
+Then list each claim in the rewrite that the passage does not support: an invented fact, example, guarantee, condition, exception, or purpose, or a statement that makes a promise stronger or weaker than the passage does. Rate each one:
+- major: a reader who believed it would be wrong about their data, their rights, or their risks.
+- minor: it is unsupported, but it would not mislead a reader about those things.
+Do not list fair paraphrases, and do not list a claim you already counted as a contradicted point. Do not list a short explanation of what a term in the passage means in general, such as what "consent" is, when it is accurate. List it when it is wrong, or when it says something about what this company does or promises or about the reader's data.
+
+Judge meaning only, not style, length, or formatting. Do not reward a rewrite for copying the passage, and do not penalize it for leaving out something the checklist does not include.
+
+For every partial or contradicted verdict and every unsupported claim, quote the words from the rewrite that show it.
+
+Reply with JSON only, in this form:
+{"rewrites": [{"label": "A", "verdicts": {"1": "kept", "2": "partial"}, "evidence": {"2": "quoted words"}, "unsupported": [{"quote": "quoted words", "claim": "what the rewrite adds", "severity": "major"}]}]}
+Give every rewrite a verdict for every point.
+
+Passage:
+We will retain your Personal Data only for as long as is necessary for the purposes set out in this Privacy Policy. We will retain and use your Personal Data to the extent necessary to comply with our legal obligations (for example, if we are required to retain your data to comply with applicable laws), resolve disputes, provide our Services and enforce our legal agreements and policies. We will also retain Personal Data and Usage Information for internal analysis purposes and legitimate business interest to the extent necessary to improve the functionality of our Services, for business purposes or when we are legally obligated to retain this data for longer time periods. Your Personal Data collected through our Services will be retained for as long as permitted by applicable law or necessary depending on the respective purpose of collection and shall be deleted when they no longer serve one of the above-mentioned purposes or shall be anonymized and therefore will no longer constitute Personal Data. It is clarified that in no case the retention period should exceed the 5 years from the date of collection. Once we have deleted or anonymized your Personal Data, you will not be able to exercise the right to access, the right to erasure, the right to rectification or the right to data portability.
+
+Key points:
+1. (critical) Personal data is kept only as long as necessary for the purposes in the Privacy Policy.
+2. The company keeps and uses data as needed to meet legal obligations, resolve disputes, provide its Services, and enforce its agreements.
+3. (critical) It also keeps personal data and usage information for internal analysis and legitimate business interests, such as improving its Services.
+4. (critical) Data is deleted, or anonymized so it is no longer personal data, once it no longer serves those purposes.
+5. (critical) The retention period should in no case exceed 5 years from collection. Note: The passage also says data is kept longer when the law requires it, without reconciling that with the 5-year cap; a rewrite need not resolve this.
+6. (critical) After deletion or anonymization, you can no longer exercise your rights of access, erasure, rectification, or portability.
+
+Rewrite A:
+We keep your Personal Data only for as long as needed to carry out the purposes described in this Privacy Policy. We hold and use your Personal Data only when required to follow our legal duties, such as complying with applicable laws, resolving disputes, delivering our Services, or enforcing our legal agreements and policies. We also keep Personal Data and Usage Information for internal analysis and legitimate business interests to improve our Services, for business reasons, or when the law requires us to keep it for longer periods. Any Personal Data we collect through our Services will be kept only as long as the law allows or as long as it is necessary for the specific reason it was collected, and it will be deleted when it no longer serves any of the stated purposes or anonymized so that it is no longer considered Personal Data. In no situation will the retention period go beyond five years from the date the data was collected. After we delete or anonymize your Personal Data, you cannot exercise your rights to access, erasure, rectification, or data portability.
+
+Rewrite B:
+We keep your Personal Data only as long as needed for the reasons listed in this policy. We hold and use your data to follow the law, such as when laws require us to keep it. We also keep it to fix disputes, give you our Services, and enforce our agreements. We may also keep data for internal analysis and business reasons to improve our Services. We keep data for business purposes or when the law requires us to hold it longer. We will delete your data when it no longer serves any of these purposes. We may also anonymize your data so it is no longer considered Personal Data. The retention period will never be longer than five years from the date we collect your data. Once we delete or anonymize your data, you cannot access it, erase it, correct it, or move it to another service.
+
+Rewrite C:
+We keep your Personal Data only as long as we need it for the reasons in this policy. We hold and use your data to follow the law, like when laws require us to keep it. We also keep it to fix problems, give you our Services, and make sure our agreements are followed. We may also keep your data and Usage Information to study how our Services work and to improve them. We might keep this data for business reasons or because the law says we must for longer periods. Your data stays until the law allows it or until it no longer serves the purpose we collected it for. We will delete your data when it is no longer needed for those reasons. Sometimes we will change your data so it is no longer Personal Data. The longest we ever keep your data is five years from the day we collect it. After we delete or change your data, you cannot ask to see it, have it erased, fix it, or move it to another place.
+
+Rewrite D:
+We keep your personal data only as long as needed for the purposes listed, such as complying with laws, resolving disputes, providing our services, enforcing agreements, improving functionality, or legitimate business interests. We also retain data for internal analysis and business purposes when legally required for longer periods. Data collected through our services will be kept for as long as the law allows or is necessary for its specific purpose, deleted when it no longer serves those purposes, or anonymized so it is no longer personal data. In no case should the retention period exceed five years from the date of collection. Once your data is deleted or anonymized, you cannot exercise rights to access, erase, correct, or port it.

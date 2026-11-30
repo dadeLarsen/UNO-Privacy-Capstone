@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "partial", "5": "kept"}, "evidence": {"4": "They may check for security issues, known vulnerabilities, malware, or content that breaks our rules."}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "partial", "5": "kept"}, "evidence": {"4": "to comply with legal obligations if the content violates the law"}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "partial", "2": "kept", "3": "kept", "4": "contradicted", "5": "kept"}, "evidence": {"1": "keep your personal data safe from bad people trying to steal or change it", "4": "They will only check if you give them permission."}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept"}, "evidence": {}, "unsupported": []}
+]}

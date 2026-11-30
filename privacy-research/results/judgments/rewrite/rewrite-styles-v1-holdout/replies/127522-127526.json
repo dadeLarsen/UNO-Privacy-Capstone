@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "partial", "3": "kept", "4": "kept", "5": "partial"}, "evidence": {"2": "We and our partners store and process your personal data in the United States and other countries.", "5": "We do not say our sites work or are available in every country."}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "missing", "2": "kept", "3": "kept", "4": "kept", "5": "partial"}, "evidence": {"5": "we do not guarantee that our services are appropriate or available in every jurisdiction"}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept"}, "evidence": {}, "unsupported": []}
+]}

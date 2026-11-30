@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "partial", "3": "partial", "4": "kept", "5": "kept", "6": "kept", "7": "kept"}, "evidence": {"2": "Miniclip is the data controller, meaning it decides why and how your information is used.", "3": "Your information includes any details about you related to your use of these games."}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "kept", "2": "kept", "3": "partial", "4": "kept", "5": "kept", "6": "kept", "7": "kept"}, "evidence": {"3": "information means any data about you or people you can identify"}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "kept", "3": "partial", "4": "kept", "5": "kept", "6": "kept", "7": "kept"}, "evidence": {"3": "Information means any data about you or people you can identify."}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "kept", "2": "kept", "3": "partial", "4": "kept", "5": "kept", "6": "kept", "7": "kept"}, "evidence": {"3": "\"information\" means any data about you or someone you can identify"}, "unsupported": []}
+]}

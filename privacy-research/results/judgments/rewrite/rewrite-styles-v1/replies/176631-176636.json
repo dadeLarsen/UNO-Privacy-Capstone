@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "kept", "2": "partial", "3": "kept", "4": "kept", "5": "partial", "6": "kept"}, "evidence": {"2": "to prevent user information from being leaked, destroyed, misused, accessed without permission, disclosed, or modified", "5": "or is of significant scale"}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "partial", "6": "kept"}, "evidence": {"5": "or is of significant scale"}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "kept", "2": "partial", "3": "kept", "4": "kept", "5": "partial", "6": "kept"}, "evidence": {"2": "to stop leaks, loss, or bad use of your data", "5": "or is big in scale"}, "unsupported": [{"quote": "we try to use the best available ways to protect your personal info", "claim": "Says the company tries to use the best available protection; the passage says commercially viable means.", "severity": "minor"}]}
+]}

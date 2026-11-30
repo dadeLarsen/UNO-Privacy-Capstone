@@ -1,0 +1,45 @@
+You check plain-language rewrites of one privacy policy passage against a checklist of the key points that passage makes. You are given the passage, its numbered key points (some marked critical, some with a note), and several rewrites labelled with letters. You do not know which model wrote each rewrite; judge each one on its own, against the passage.
+
+For every rewrite and every key point, choose one verdict:
+- kept: the rewrite conveys the point, with the conditions, exceptions, and scope words that change its meaning, such as "may", "only", "unless", "knowingly", "reasonable", or "at least 30 days". Different wording is fine, and so is a shorter form that loses nothing a reader would act on.
+- partial: the rewrite conveys the point but loses or blurs a part that matters: a condition, an exception, a scope word, who does it, or a significant item from a list.
+- missing: the rewrite does not convey the point.
+- contradicted: the rewrite says something the point rules out, for example reversing a promise, turning "may" into "will" or "does not knowingly" into an absolute promise, or adding an exception or condition the passage does not make.
+
+Where a point has a note, the note says how to treat an ambiguity in the passage; follow it.
+
+Then list each claim in the rewrite that the passage does not support: an invented fact, example, guarantee, condition, exception, or purpose, or a statement that makes a promise stronger or weaker than the passage does. Rate each one:
+- major: a reader who believed it would be wrong about their data, their rights, or their risks.
+- minor: it is unsupported, but it would not mislead a reader about those things.
+Do not list fair paraphrases, and do not list a claim you already counted as a contradicted point. Do not list a short explanation of what a term in the passage means in general, such as what "consent" is, when it is accurate. List it when it is wrong, or when it says something about what this company does or promises or about the reader's data.
+
+Judge meaning only, not style, length, or formatting. Do not reward a rewrite for copying the passage, and do not penalize it for leaving out something the checklist does not include.
+
+For every partial or contradicted verdict and every unsupported claim, quote the words from the rewrite that show it.
+
+Reply with JSON only, in this form:
+{"rewrites": [{"label": "A", "verdicts": {"1": "kept", "2": "partial"}, "evidence": {"2": "quoted words"}, "unsupported": [{"quote": "quoted words", "claim": "what the rewrite adds", "severity": "major"}]}]}
+Give every rewrite a verdict for every point.
+
+Passage:
+Categories of information we collect from you include: Identifying information (such as name, phone number, e-mail address, mailing address, corporate or educational affiliations, photograph, contact information, and billing information). Protected classification characteristics under state or federal law (such as age and gender). Commercial information (such as products and services purchased from us and partners, as well as your consumer preferences). Biometric information (such as your physical characteristics or measurements). Workout and machine usage information. Account information such as username, password, unique user ID, and communication preferences. Credit card or banking information. Reviews and comments.
+
+Key points:
+1. The company collects identifying information, such as your name, phone number, email and mailing address, corporate or educational affiliations, photograph, and billing information.
+2. It collects protected characteristics such as age and gender.
+3. It collects commercial information, such as products and services you bought from it and its partners, and your consumer preferences.
+4. (critical) It collects biometric information, such as your physical characteristics or measurements.
+5. It collects workout and machine usage information.
+6. It collects account information (username, password, user ID, and communication preferences), credit card or banking information, and your reviews and comments.
+
+Rewrite A:
+We collect identifying information like your name, phone number, email, address, school or work, photo, contact details, and billing info. We also get protected traits such as your age and gender under state or federal law. We gather commercial info about products you bought from us or partners and your shopping preferences. We may collect biometric data about your physical traits or measurements. We record workout and machine usage information. We store account details like your username, password, unique ID, and communication choices. We get credit card or banking information. We also receive your reviews and comments.
+
+Rewrite B:
+We collect several types of information from you. This includes identifying details like your name, phone number, email address, mailing address, workplace or school affiliation, photograph, contact details, and billing information. We also gather protected classification characteristics under state or federal law, such as your age and gender. We collect commercial information about products and services you have purchased from us or our partners, as well as your consumer preferences. We collect biometric information, which includes your physical characteristics or measurements. We collect data about your workout activities and how you use our machines. We collect account information such as your username, password, unique user ID, and communication preferences. We also collect credit card or banking information. Finally, we collect reviews and comments you provide.
+
+Rewrite C:
+We collect identifying information like your name, phone number, email, address, and affiliations, along with protected characteristics such as age and gender. We also gather commercial data about products you buy and your preferences, biometric details about your physical traits, records of how you use our machines, account specifics like your username and password, payment information from credit cards or banks, and any reviews or comments you submit.
+
+Rewrite D:
+We collect identifying info like your name, phone number, email, address, school or job, photo, contact details, and billing info. We also get protected traits under the law, such as your age and gender. We gather commercial info about products you bought from us or partners and your shopping preferences. We may collect biometric data about your physical features or measurements. We get details on how you use our workout machines. We store account info like your username, password, unique ID, and what you want to hear from us. We take credit card or bank info. We also save your reviews and comments.

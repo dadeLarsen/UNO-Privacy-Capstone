@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "partial", "2": "partial", "3": "partial", "4": "kept", "5": "partial", "6": "partial"}, "evidence": {"1": "Lyft may share your personal information with other parties and service providers to maintain your account", "2": "financial data such as bank routing numbers and tax information", "3": "commercial data like ride history and feedback; internet activity details including your IP address, browser type, operating system, and device identifiers", "5": "verify identities, prevent fraud, handle insurance claims, run loyalty programs, offer marketing and advertising, provide financing, deliver emergency services, and improve the platform", "6": "offer marketing and advertising"}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "partial", "2": "partial", "3": "kept", "4": "kept", "5": "kept", "6": "partial"}, "evidence": {"1": "Lyft might share your personal info like your name", "2": "ID number", "6": "show ads"}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {}, "unsupported": []}
+]}

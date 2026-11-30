@@ -1,0 +1,45 @@
+You check plain-language rewrites of one privacy policy passage against a checklist of the key points that passage makes. You are given the passage, its numbered key points (some marked critical, some with a note), and several rewrites labelled with letters. You do not know which model wrote each rewrite; judge each one on its own, against the passage.
+
+For every rewrite and every key point, choose one verdict:
+- kept: the rewrite conveys the point, with the conditions, exceptions, and scope words that change its meaning, such as "may", "only", "unless", "knowingly", "reasonable", or "at least 30 days". Different wording is fine, and so is a shorter form that loses nothing a reader would act on.
+- partial: the rewrite conveys the point but loses or blurs a part that matters: a condition, an exception, a scope word, who does it, or a significant item from a list.
+- missing: the rewrite does not convey the point.
+- contradicted: the rewrite says something the point rules out, for example reversing a promise, turning "may" into "will" or "does not knowingly" into an absolute promise, or adding an exception or condition the passage does not make.
+
+Where a point has a note, the note says how to treat an ambiguity in the passage; follow it.
+
+Then list each claim in the rewrite that the passage does not support: an invented fact, example, guarantee, condition, exception, or purpose, or a statement that makes a promise stronger or weaker than the passage does. Rate each one:
+- major: a reader who believed it would be wrong about their data, their rights, or their risks.
+- minor: it is unsupported, but it would not mislead a reader about those things.
+Do not list fair paraphrases, and do not list a claim you already counted as a contradicted point. Do not list a short explanation of what a term in the passage means in general, such as what "consent" is, when it is accurate. List it when it is wrong, or when it says something about what this company does or promises or about the reader's data.
+
+Judge meaning only, not style, length, or formatting. Do not reward a rewrite for copying the passage, and do not penalize it for leaving out something the checklist does not include.
+
+For every partial or contradicted verdict and every unsupported claim, quote the words from the rewrite that show it.
+
+Reply with JSON only, in this form:
+{"rewrites": [{"label": "A", "verdicts": {"1": "kept", "2": "partial"}, "evidence": {"2": "quoted words"}, "unsupported": [{"quote": "quoted words", "claim": "what the rewrite adds", "severity": "major"}]}]}
+Give every rewrite a verdict for every point.
+
+Passage:
+8.1 We use appropriate organizational, technical, and physical safeguards to protect user information. We have adopted protective measures at multiple levels (e.g., industry-standard technical security measures, supporting organizational structures and management systems) to prevent, to the maximum extent technically practical, user information from leakage, destruction, misuse, unauthorized access, unauthorized disclosure or modification. 8.2 _THE SECURITY OF USER INFORMATION IS VERY IMPORTANT TO US, BUT PLEASE BE REMINDED THAT NO METHOD OF TRANSMISSION OVER THE INTERNET OR METHOD OF ELECTRONIC STORAGE IS 100% SECURE. WHILE WE STRIVE TO USE COMMERCIALLY VIABLE MEANS TO PROTECT USER PERSONAL INFORMATION, WE CANNOT GUARANTEE ITS ABSOLUTE SECURITY._ 8.3 In the event of a data breach, we will carry out an assessment expeditiously. If the breach results in, or is likely to result in, significant harm to affected individuals, or is, or is likely to be, of a significant scale, we will notify the relevant authorities and our users as soon as it is practicable to do so, and in any event, no later than the mandatory time limit under applicable laws.
+
+Key points:
+1. The company uses appropriate organizational, technical, and physical safeguards to protect user information.
+2. Its measures aim to prevent, as far as technically practical, leakage, destruction, misuse, unauthorized access, disclosure, or modification.
+3. (critical) No method of internet transmission or electronic storage is 100% secure, and the company cannot guarantee absolute security.
+4. (critical) After any data breach, the company will assess it quickly.
+5. (critical) If a breach causes or is likely to cause significant harm, or is or is likely to be of significant scale, the company will notify the relevant authorities and its users.
+6. (critical) It will notify them as soon as practicable, and no later than the legal deadline.
+
+Rewrite A:
+We use suitable organizational, technical, and physical safeguards to protect user information. We have implemented protective measures at multiple levels, including industry-standard technical security, supporting organizational structures, and management systems. These measures aim to prevent user information from leaking, being destroyed, misused, accessed without permission, disclosed without permission, or modified, to the greatest extent that technology allows. While the security of user information is very important to us, please be reminded that no method of transmission over the internet or method of electronic storage is 100% secure. Although we strive to use commercially viable means to protect user personal information, we cannot guarantee its absolute security. If a data breach occurs, we will conduct an assessment quickly. If the breach causes or is likely to cause significant harm to affected individuals, or if the breach is or is likely to be of significant scale, we will notify the relevant authorities and our users as soon as it is practicable. We will notify them no later than the mandatory time limit set by applicable laws.
+
+Rewrite B:
+We use organizational, technical, and physical safeguards to prevent user information from being leaked, destroyed, misused, accessed without permission, disclosed, or modified. While we strive to protect your personal information using commercially viable methods, no internet transmission or electronic storage is 100% secure, and we cannot guarantee absolute security. If a data breach occurs, we will assess it quickly. If the breach causes or is likely to cause significant harm to individuals or is of significant scale, we will notify relevant authorities and users as soon as practicable, but no later than the time limit required by applicable laws.
+
+Rewrite C:
+We use organizational, technical, and physical safeguards to protect your information. We use security measures at multiple levels to try to stop leaks, destruction, misuse, unauthorized access, disclosure, or changes to your data. The security of your information is very important to us. However, no method of sending data over the internet or storing it electronically is 100% secure. While we use commercially viable means to protect your personal information, we cannot guarantee its absolute security. If a data breach happens, we will assess it quickly. If the breach causes or is likely to cause significant harm to people, or is of significant scale, we will notify authorities and users as soon as possible. We will notify them no later than the mandatory time limit required by applicable laws.
+
+Rewrite D:
+We use safe tools, rules, and locks to keep your information safe. We use many layers of protection, like strong computer security and good management, to stop leaks, loss, or bad use of your data. The security of your information is very important to us. But please remember, no internet method or digital storage is 100% secure. While we try to use the best available ways to protect your personal info, we cannot guarantee absolute security. If a data breach happens, we will check it quickly. If the breach causes or might cause big harm to people, or is big in scale, we will tell the right authorities and our users as soon as possible. We will do this no later than the time limit required by the laws.

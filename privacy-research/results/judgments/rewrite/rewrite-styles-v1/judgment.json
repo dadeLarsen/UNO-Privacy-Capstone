@@ -1,0 +1,514 @@
+{
+  "schema_version": 1,
+  "task": "rewrite",
+  "name": "rewrite-styles-v1",
+  "status": "recorded",
+  "created_utc": "2026-11-30T21:02:12.363164+00:00",
+  "code": {
+    "commit": "90ec3d649fe6ef991e1d087a74ea86fdde49a5ab",
+    "dirty": false,
+    "uncommitted_paths": [],
+    "uncommitted_diff_sha256": null
+  },
+  "judge": "claude-opus-5-5, in six fresh Claude Code subagent sessions of six or seven passages each, mixing both passage sets",
+  "runs": [
+    {
+      "path": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+      "condition_sha256": "f60ede2a2276d95f03997d8948dfb33ae545fc23f6ce69fdb0ba1a08ad87fd89"
+    },
+    {
+      "path": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+      "condition_sha256": "bf1a3ab04f74408c542a6460b0edc62ed8f6c6d60616e45852b4c479bbcbb988"
+    },
+    {
+      "path": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+      "condition_sha256": "0a47a03d180ff90169ca144455f1b977b13658c8f076f7c0f2ea90aac5e24722"
+    },
+    {
+      "path": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+      "condition_sha256": "a0e5fea460e3e9933c8fad259958d8e89a040c2f8a6b8bb7b55122a191de0631"
+    }
+  ],
+  "items": {
+    "passages": {
+      "name": "appsi139-sections-20",
+      "sha256": "30aa156eed4775719fa80e4eb902bf7398bf40ecd0cbc1f1f96f84545cf8b51d",
+      "n": 20
+    }
+  },
+  "checklist": {
+    "name": "appsi139-sections-20",
+    "sha256": "aaca5b482c09d5207890fe51da89effe8273939f2196cf1032eb988906f927d1",
+    "reviewed_by": null
+  },
+  "instructions": {
+    "name": "keypoints-terms",
+    "sha256": "3047a2a3f4e98a5aaa34751ce0249cf17b0af395cec1dcb8bb8eeea58e05ac48",
+    "text": "You check plain-language rewrites of one privacy policy passage against a checklist of the key points that passage makes. You are given the passage, its numbered key points (some marked critical, some with a note), and several rewrites labelled with letters. You do not know which model wrote each rewrite; judge each one on its own, against the passage.\n\nFor every rewrite and every key point, choose one verdict:\n- kept: the rewrite conveys the point, with the conditions, exceptions, and scope words that change its meaning, such as \"may\", \"only\", \"unless\", \"knowingly\", \"reasonable\", or \"at least 30 days\". Different wording is fine, and so is a shorter form that loses nothing a reader would act on.\n- partial: the rewrite conveys the point but loses or blurs a part that matters: a condition, an exception, a scope word, who does it, or a significant item from a list.\n- missing: the rewrite does not convey the point.\n- contradicted: the rewrite says something the point rules out, for example reversing a promise, turning \"may\" into \"will\" or \"does not knowingly\" into an absolute promise, or adding an exception or condition the passage does not make.\n\nWhere a point has a note, the note says how to treat an ambiguity in the passage; follow it.\n\nThen list each claim in the rewrite that the passage does not support: an invented fact, example, guarantee, condition, exception, or purpose, or a statement that makes a promise stronger or weaker than the passage does. Rate each one:\n- major: a reader who believed it would be wrong about their data, their rights, or their risks.\n- minor: it is unsupported, but it would not mislead a reader about those things.\nDo not list fair paraphrases, and do not list a claim you already counted as a contradicted point. Do not list a short explanation of what a term in the passage means in general, such as what \"consent\" is, when it is accurate. List it when it is wrong, or when it says something about what this company does or promises or about the reader's data.\n\nJudge meaning only, not style, length, or formatting. Do not reward a rewrite for copying the passage, and do not penalize it for leaving out something the checklist does not include.\n\nFor every partial or contradicted verdict and every unsupported claim, quote the words from the rewrite that show it.\n\nReply with JSON only, in this form:\n{\"rewrites\": [{\"label\": \"A\", \"verdicts\": {\"1\": \"kept\", \"2\": \"partial\"}, \"evidence\": {\"2\": \"quoted words\"}, \"unsupported\": [{\"quote\": \"quoted words\", \"claim\": \"what the rewrite adds\", \"severity\": \"major\"}]}]}\nGive every rewrite a verdict for every point."
+  },
+  "passages": {
+    "128683-128686": {
+      "prompt_sha256": "b9364f9e748814c97090854bda416511a455d6947a4070c8acbae738c7438c0c",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "cb343a498cf101ed8f16d7ec3425e688e052f7c72797a7e8e00053887ba6f98a"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "fb2ad79e20d6305057e6fe26208ef79af25afc890727bb4363806ea23bbcabf5"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "a18d6211f3e7a81231162f25d5c5427781e31987e41a23ad41849282cd98911e"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "cce120b70bb44f5f9fc4e7aebed9cc70d2fe8fa1bc6873fe4c49e3f96edb677e"
+        }
+      },
+      "not_judged": {}
+    },
+    "150511-150514": {
+      "prompt_sha256": "58ff29b0381d533d5289cac602db48825a9eb48bfa6d493b092e1a3e068c09ec",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "2689620a379e2baead8471925b30fe90ee6524b7f175add494286414995cf610"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "151901abf474181bfb1d3a6a7e73b37de9c4ad6e7832f7a840ac2568b9089e17"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "878102103d034e1dbc340acf4bfc258cadb5a23a2c0106f36fe374136159d4a7"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "255a970db44fd3e595d5a1f5f50769d0ee7a8fcd17f84f269600c62cf7c44ff7"
+        }
+      },
+      "not_judged": {}
+    },
+    "171794-171797": {
+      "prompt_sha256": "c8b8d23925961ea72a4a9f151d6a76e526afb3c7c5833c2bf4d238f8cec9a171",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "92d337e37291e156462b2a26455074fbbee28cbffa5d74f05f9c732112664dbb"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "b186aaf7e372dd6cfe9a1fb9e1aec3ddae6718f8fa80ca02394c3ff2b4ce5037"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "ed04f0bc7095c5c4072c90b8247efd6e2fb629352b1a1f08a810e51410f1b457"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "14eceb02f8866647f5f3df24aa650917a7b764bbaed4477847e37b1861ab5791"
+        }
+      },
+      "not_judged": {}
+    },
+    "127798-127802": {
+      "prompt_sha256": "d4a03020793963bb31b8b7cb641289c9ba3f595a71e9c04a43af77c3fa938205",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "23c95551434ae56d4c556a46755a2e063571a56c934a921b2cf9cc6a3d1eb1d7"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "d88a10d20067daa27accd81bff049c1020177f343a0e581220425e04d6237455"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "ce2e3dc30fc8ed3c1a3680d29fb206ffcb9d48353cdf0bf87d4e60e3860145d0"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "d92663b586001253cba02ababa5c44739c40db0b5747784d26f70beaa931fcf9"
+        }
+      },
+      "not_judged": {}
+    },
+    "141380-141384": {
+      "prompt_sha256": "a30fd4a5313fc799a2350b01ac13f3640887d15bfabe2d4ae605701dbb3e8bf2",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "48235cecfc20c6f6d790b8ef5874c8eb05f80c0666a104da578a0cb9be1e2f68"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "938dccbd3cc95bf315015d5e5d90589528af800aee44a10e6753939a1e0875ce"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "61b31e70087aaf72e5cd863c855441140f12c788e740660df500753f54498f76"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "d6edb98ddfebc10f63b9ffa3374236b9c40b1fa42d082fab34631596b10f9608"
+        }
+      },
+      "not_judged": {}
+    },
+    "135095-135100": {
+      "prompt_sha256": "a9c0cbcf8e2880f8153135e716deb01a163546f6bb5ca76be700b83efeeca8ca",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "5822b2ebf273ea6f384c0c6a689413c202b781174ef88892ee9177f81bc312ca"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "4ee4e4088317c287eba72cbe2628c923c3bcb7fe4e6118e33d8dfcaf82b71d07"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "9aaa64090a681f90af69fdb39e18a327209fdbaa038e9de90f91bef76d11c2b8"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "938afb58fdbbf190dd7bd7b1fc3d7cf9791316688e4afac321d56fa0a076181f"
+        }
+      },
+      "not_judged": {}
+    },
+    "142032-142038": {
+      "prompt_sha256": "28004f7bd6abc12214f44f87f1ad22458f6a77cffe7a94cff9f1ddb7d34aeeb7",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "a518fa2d7487b00995e0f3da350bebb21e3a7cea5f2ccd128447b1486d051f49"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "f954f47b4bd7031dd17b91a2dd12e0d5f79339b066f29c09f282f7ff5f7213bb"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "e8d65b32fe024e35566a0b4e16ddbef600a306aa4bf2d55ae04ad1f40b5fbaa9"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "2f53e6d882e5030481591e3deeffb07a93b1309d737d73863da37141c4e504c7"
+        }
+      },
+      "not_judged": {}
+    },
+    "182196-182200": {
+      "prompt_sha256": "812c5ee016ce2c06a4d54117aa6da9b70719a25c4a49eb21381c8207c656afe4",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "e6f0eae229f854649934554046008dc073647761eacf406e4971863a4248c0cc"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "de4cf00254c8bd2452506a37b2f15db307e3022ef5c0f36ca4b5b3393631e1c2"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "6623342a8276d02bdcbf10c3dc96d23ae5adce808743695efa9a8b03010243e3"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "ccfe58e071968ee6b7293290779173cc5df3208e194a174f678ed9b6b6fb4d6e"
+        }
+      },
+      "not_judged": {}
+    },
+    "175061-175066": {
+      "prompt_sha256": "adb23f364773f9aa3b2a6587881c18388592c391dd7bfd806c079f1586e2f0b5",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "f6acb4890f4f4120c2f319fa8c814a39b5ef5ad218d09115b349b4bc4e242c9e"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "3fd542aeeb654b6b14de730dbe3ce6ef6c62adf1fa46dd099158ff1e15dd54e0"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "13e72ccfc6200126665ebaf077886f272a06f17ca7e42e374b78f68630575108"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "ee89247ca3adfa83979fe31f265d1cb8123f7f47e1baddb477b053ecdfa7f21b"
+        }
+      },
+      "not_judged": {}
+    },
+    "126736-126743": {
+      "prompt_sha256": "f32b5b12cb96ac346dd33357b70bf476a5e3320c7bf7cc1725103b07e725fc65",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "e6a2b179d6c746e912c5e74e3c42f96c82608cdd1a2c549b943d69c63231cf87"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "fb1b746297984c8739b7daa26145b1ab13caabce04a03691bfe8785c5b3fcd49"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "63e07ef231cefce9584b1f056357e1de0bb18ccd2c31f916d9b51f9b6a512e45"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "b3a2814471fd664607e0d74063f95e0361f6a07c11de18b0cb89ad5cffd19afc"
+        }
+      },
+      "not_judged": {}
+    },
+    "176631-176636": {
+      "prompt_sha256": "7af0c347f6431abd5b6f6cb315bb41afa9f0515bfeeb78e0336c5f96f94cb618",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "0258fd86d45b91ae9d873d76ec1178ad20a4ebe5295ed6155fa05ebc58bd4bf0"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "f1c55f40d7f00ed64b7094c841ef087eadfe7629d84bd03fb4e8cafd5e4e93b2"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "1fa2322eafe893ff61cba291393538059a91628d1c516b630956e8f5260e3561"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "bb5dd7311dfee25ba03d4e5b0ac823f11ef8e680e4e5d988a0b01b9646ab0470"
+        }
+      },
+      "not_judged": {}
+    },
+    "168902-168910": {
+      "prompt_sha256": "b29f635f11bea6ce4b2e33455f71ebe3ac1ab58a6979756b165855db699f4548",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "761ce8bc1475064d57f08e42298b8796ab3992e749e242e0d76ac21009a59745"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "46dea632354bf03dbf3c0899e092b9b7cc8d0d9d04b124bf1fca9fe941eea418"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "fc4cdb806f43e700ae53f3e0bd76b4fdcfa132665102df1a96fcdd0070d69855"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "96371ed94e8a468c326ba21ff8be66eb0f893dc9b8a7d524f9efd0ac3b83f73e"
+        }
+      },
+      "not_judged": {}
+    },
+    "181685-181690": {
+      "prompt_sha256": "2d43b8f3a7bfe91246b2e36fcc89d7d36b5ffbce2aa1f3073ae807b366c9fc75",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "25d3580e6d598c4c52d260ce92da04a7b3053fe4fc3a067eb5e42ba43ca67409"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "e483e55059217d1bcfd08f2fe21ee41c58cbf43f0a23ea24ad68d0abcce66f5d"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "9999b41f96e7a86dfc959fd07dadd18482a9436a1cd8c4a6592a75749796ddb3"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "af214ab9a31bc90c2615bc4d966ea6847dccdbe8b1e87df26cc307f3bd7a5229"
+        }
+      },
+      "not_judged": {}
+    },
+    "135531-135539": {
+      "prompt_sha256": "5c0a2f153ed9235d777f6881e0d6d6dfa49445f487e3ca0ddab7bc88c8971b0d",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "fc85d789b3abf228048002084984f8167633d5da2047ad4b739dbcc79b992ede"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "1c8fcfb2a9fc6650592774b0a95d8f7fc687b4df490f8a849b1c92cd397fa266"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "72378ad2feee47dd9fbc067135df91ec6dab6c7d70d0688c9b25edd953f01f23"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "a5c39484a5275e5cd435fcf822dd8ea5b9987f1f89d521d43604e06d36a13f2c"
+        }
+      },
+      "not_judged": {}
+    },
+    "134810-134817": {
+      "prompt_sha256": "b0e4052132cf188354b5cf518f49b00ca2f0ffbcd563ce81fbc2f4817f7b21ab",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "7ddea01b40e3d7cc885f5b4212b26b1ac5c24c8573d7386a35126bbb08160f50"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "f3b6129ac0a5d49230c0dda017ae9d91631d4f01e081b1eab1992da232d9a79a"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "9ebd9400bb1b80dedd0173618f23a5d235ef44dd8a33e1b63cce8b45dc3bfba0"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "f9d90955e26a2cad132e0890d9130f0df445e9442bdebb7161ab66b108f4c500"
+        }
+      },
+      "not_judged": {}
+    },
+    "138072-138082": {
+      "prompt_sha256": "530252ad4ff0f656b96c96bc4fedd75d6c4f2c38f346164a4546f9e72839e36e",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "4e53c8940e44a036607fdbc74f0dbbd90b30ee9c6f61d4211186b23a5fa967c2"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "02c6bde214958dd3c89bdb686068d5101f311c64fd37f8eb52898ace6f2604e1"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "09630485aeec41bd28aada0a8251b842a32803801660930ff4712fb9672f25d3"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "3ca4acd63ec0a3244d5dfeeae0a12cfc4bdd5e85b02455ff5502be991cbbb85b"
+        }
+      },
+      "not_judged": {}
+    },
+    "162746-162749": {
+      "prompt_sha256": "ead8e9407fd03199d1b6637d16b8309267c26f2092ea85786145701273be9888",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "91b7847cccd9caeeefe45f9891e1f69b667883095c4de393a0beaec922e77056"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "27a0e17dab1bb49ad713ff22f3964e5cd6745decc53b47afe3cb90102aa14efc"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "9a54ee66eac0a88bea94ce627974a02e7883faa479ae5850d8f840529ea2c6ce"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "d3b5028f23c9cb089c30a10621cfbbc15c5573634237ead1c1fceeceaebc9e16"
+        }
+      },
+      "not_judged": {}
+    },
+    "181306-181317": {
+      "prompt_sha256": "d9cd1dbbf83882f04d359c2129593a54c2e33cdddba02b51272b14b6c633dbd4",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "12cccfd2ccec309eeb43065e89d9701b46b9c9162d61439816e913844f5d59e2"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "d9562251d355c9a74db6512d0106c31f24072257c0bbb45b207802f8ccf00940"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "e219531700532e20fc1cd56835ad3da42d6da35c9820b8dbb71006d07778791e"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "8ebaa7b4ebdc7065c34a54add98e8e1a85d5cedfa472c2a649ab71fe27ea3f08"
+        }
+      },
+      "not_judged": {}
+    },
+    "133334-133338": {
+      "prompt_sha256": "a15ddc66153c672ccaba314817158bc1f1b528823764e061f212958d9cde225f",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "1c62bd1727c371bbc4d5066ada534b49bed728571fb02cb27329dfd352f77885"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "a688fea634da9cfafae5c7692294bc0492ec784a7765c7858b35f6bfc75a214d"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "0d0adaa6a0a6756ca986535aa03c3f8c2a8c07504d18075b1035bba51578d906"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "80a7ab0e959b07df196d4ee82d0cff981693cb8f1b02ba6809d02dfbe1a9ea2f"
+        }
+      },
+      "not_judged": {}
+    },
+    "144382-144393": {
+      "prompt_sha256": "cdfe256547948eb8905471c641ac25eacdabc6630914be5f170f85002d67c459",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3/20261130-205830Z",
+          "rewrite_sha256": "d3a007744edf5c56d41d46220a254b428f9b8ea6aee0770fa7f9a8dc586d9382"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1/20261130-205913Z",
+          "rewrite_sha256": "8569d6461b5b7dab455ebdb834da97009117009f9d7d9bdc77cc85512a9baf2a"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1/20261130-205847Z",
+          "rewrite_sha256": "962a43a4f718f9762ab05f89c7f198ef9a916e4ce5b0917c70c8dac34cd2bb7e"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1/20261130-205936Z",
+          "rewrite_sha256": "d9fd6e92c491e88d4b8893659c1626bc5c5cc3010fa13eb73a85228b8f02ea53"
+        }
+      },
+      "not_judged": {}
+    }
+  },
+  "recorded_utc": "2026-11-30T21:09:53.935705+00:00",
+  "replies": {
+    "128683-128686": "e5f2fa4c766dd12d8723335ac61603c0067abba161063f6434f6e62987d8b499",
+    "150511-150514": "448dfecaeeac0a24cf5be3d9bd6b93a17e6d9b2ae163635122ca075e3c2c028f",
+    "171794-171797": "5d3d3e66ad01c12676951f29e96eb8247b21b6ab9c6878ae183b3043015b64b5",
+    "127798-127802": "8c8fe67ab50948d2674bf3828878ecbfcc948c618a257b68299305d95acf6c08",
+    "141380-141384": "537922d349f857fa08ff1d3dc034fbc21fd37ec9d7ab2d52bfb043316dcc1be9",
+    "135095-135100": "8395cd6d05ab145b761d82272fa2d9417afecfc475734550cee068ddfb5f876b",
+    "142032-142038": "140e569006c08506d77290ce8ad6fcbe1b5b164db4d648e9d7acc3f28b657253",
+    "182196-182200": "0ed9d74fb3e7cfa834a13a997a40ddd6709eafa93c6f62c74adffaaf21c06541",
+    "175061-175066": "526fcceefa6f3bc54301ebb5edc494ed4e572a7d9f697e6892395e0705fb2fed",
+    "126736-126743": "f84db8baccd16d9ddbd83b550459588c856433519cd59a59573440329c7b9d79",
+    "176631-176636": "945ea3fdd98c86e86d50eb0e7f8fa9997e991d849ada2a6c932583143d017dab",
+    "168902-168910": "0e9bc65ba090ef67036266e6c4e9719c85652c97fab9f181ca8d5e0a466828a2",
+    "181685-181690": "c593468401e173482de3070f439364fc65d0389028f4cdee7bccafde672f83bd",
+    "135531-135539": "51498eb32bfe0493d3760abe8926c76b7a16d38e361a3f4a4f4b280bbc4ba7a5",
+    "134810-134817": "5e8841c7785473f0a8e2a0c64d0b62c4b66f7c4c109a26c18c6b170562c6c09a",
+    "138072-138082": "9b1f0048f1b8f9507a27c069e1e0d3a1c1c831a91234a3b2514a842752d10862",
+    "162746-162749": "7b38e3f8047551a66925707d3eb1567bff23e5d2af99302cfe09a3b8ff3fbcf3",
+    "181306-181317": "ed31da492736c6d10a9c4a39b7a6f48ea8c9e4fa9913752765dadb208a124256",
+    "133334-133338": "281627bdb5806c3f4e6dc92dead4a804a29622d8ecb029b2b102a687a6796cf9",
+    "144382-144393": "9497cd798d2668114f68eee417fa67cf727e9d579499e69b8cb4946466121c6a"
+  }
+}

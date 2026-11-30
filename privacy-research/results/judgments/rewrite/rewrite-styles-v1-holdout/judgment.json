@@ -1,0 +1,514 @@
+{
+  "schema_version": 1,
+  "task": "rewrite",
+  "name": "rewrite-styles-v1-holdout",
+  "status": "recorded",
+  "created_utc": "2026-11-30T21:02:14.814836+00:00",
+  "code": {
+    "commit": "90ec3d649fe6ef991e1d087a74ea86fdde49a5ab",
+    "dirty": false,
+    "uncommitted_paths": [],
+    "uncommitted_diff_sha256": null
+  },
+  "judge": "claude-opus-5-5, in six fresh Claude Code subagent sessions of six or seven passages each, mixing both passage sets",
+  "runs": [
+    {
+      "path": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+      "condition_sha256": "bbc0c757c4666ab7767c30e2dfa3632b4daac952fd71666fdc9803a6e0c046ec"
+    },
+    {
+      "path": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+      "condition_sha256": "7fa91d8c85011894f54d12dbd560e4b0fc82134659098fa8d7cd1a2511c2ba74"
+    },
+    {
+      "path": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+      "condition_sha256": "73a530a048f9f6b6894debf6fd1dae3a30c8372a854ef4956d014a221f5daa10"
+    },
+    {
+      "path": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+      "condition_sha256": "195d57005e6477341f54cc02af5d9bdf14054421c2a49acd850dabf74043ff88"
+    }
+  ],
+  "items": {
+    "passages": {
+      "name": "appsi139-sections-20-holdout",
+      "sha256": "c01a76aced12af91278f348ad32415b3015f9965027507faea25dea30bbf80c8",
+      "n": 20
+    }
+  },
+  "checklist": {
+    "name": "appsi139-sections-20-holdout",
+    "sha256": "2ebf8d9dbfd0e035a047dff47a5def972f2009c00db6ec5fa657a4934d94ca9d",
+    "reviewed_by": null
+  },
+  "instructions": {
+    "name": "keypoints-terms",
+    "sha256": "3047a2a3f4e98a5aaa34751ce0249cf17b0af395cec1dcb8bb8eeea58e05ac48",
+    "text": "You check plain-language rewrites of one privacy policy passage against a checklist of the key points that passage makes. You are given the passage, its numbered key points (some marked critical, some with a note), and several rewrites labelled with letters. You do not know which model wrote each rewrite; judge each one on its own, against the passage.\n\nFor every rewrite and every key point, choose one verdict:\n- kept: the rewrite conveys the point, with the conditions, exceptions, and scope words that change its meaning, such as \"may\", \"only\", \"unless\", \"knowingly\", \"reasonable\", or \"at least 30 days\". Different wording is fine, and so is a shorter form that loses nothing a reader would act on.\n- partial: the rewrite conveys the point but loses or blurs a part that matters: a condition, an exception, a scope word, who does it, or a significant item from a list.\n- missing: the rewrite does not convey the point.\n- contradicted: the rewrite says something the point rules out, for example reversing a promise, turning \"may\" into \"will\" or \"does not knowingly\" into an absolute promise, or adding an exception or condition the passage does not make.\n\nWhere a point has a note, the note says how to treat an ambiguity in the passage; follow it.\n\nThen list each claim in the rewrite that the passage does not support: an invented fact, example, guarantee, condition, exception, or purpose, or a statement that makes a promise stronger or weaker than the passage does. Rate each one:\n- major: a reader who believed it would be wrong about their data, their rights, or their risks.\n- minor: it is unsupported, but it would not mislead a reader about those things.\nDo not list fair paraphrases, and do not list a claim you already counted as a contradicted point. Do not list a short explanation of what a term in the passage means in general, such as what \"consent\" is, when it is accurate. List it when it is wrong, or when it says something about what this company does or promises or about the reader's data.\n\nJudge meaning only, not style, length, or formatting. Do not reward a rewrite for copying the passage, and do not penalize it for leaving out something the checklist does not include.\n\nFor every partial or contradicted verdict and every unsupported claim, quote the words from the rewrite that show it.\n\nReply with JSON only, in this form:\n{\"rewrites\": [{\"label\": \"A\", \"verdicts\": {\"1\": \"kept\", \"2\": \"partial\"}, \"evidence\": {\"2\": \"quoted words\"}, \"unsupported\": [{\"quote\": \"quoted words\", \"claim\": \"what the rewrite adds\", \"severity\": \"major\"}]}]}\nGive every rewrite a verdict for every point."
+  },
+  "passages": {
+    "153863-153865": {
+      "prompt_sha256": "44a719c02926696b2480cb04dfb5d30f773caf6b35ade9b0844f3b24a33516c7",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "2934096e899488384d702379ff0b88bc9a8ab03f1a5112de8226db1925403b6d"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "bc4c3f7aa24b441f7547e0f2bd8deb7f790fa0a48ed08fd1dec8f7216418c43d"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "845c0c25441ae2a46d6b15343664e2c01dbc3e7f0329d2733afe04518efe5f33"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "bd7a579894ac23e57de2f211295c456f068dba2699262ad32b8eafcd13398416"
+        }
+      },
+      "not_judged": {}
+    },
+    "138537-138545": {
+      "prompt_sha256": "53c9eef5856cae8844686bf26b8b8f8df47b7269e1b51c17adf92ee189e69df4",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "4ff0d14e984efded5f9a2a6bee3d75888e73c83a8de46ee37cf0b983ffd7e2b9"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "79e0420be0512ed858089a44f49091392b079dc4063de675ab7b41573d8a2c7d"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "6a2740f4d8549d80f3bd40ef44b7d9e1a75a31b3814b190031ff182305368822"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "977ffe2eadf02bcf8931bd61273344c7201130f8c9d6ed4eef7a82c447df9b38"
+        }
+      },
+      "not_judged": {}
+    },
+    "145918-145922": {
+      "prompt_sha256": "87a63e21a9b85a4259c14b0397b2ba935fdcab0aa8ff8f0d521439808cb95d3e",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "a6eede95a62d487b9be20b53800aa6b6657af13bdfaf8cc12d663e4ea1952d04"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "0db1d902405bec15316f46324c1f58b674c89ae2a9fceb8db39c74fc5676b5e5"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "e0cc21d3c6fdf01ee114140c4b41e4f7ac1a465f23ebdd69547f529dbf5e0280"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "7bf595ecdc0bd71a544ce92c9af287341c96ae8532637481539cd2324a9c4b98"
+        }
+      },
+      "not_judged": {}
+    },
+    "127522-127526": {
+      "prompt_sha256": "a52a0079b03efdb4c187d049a0b0cbb0c149777d569d0e2d76517113d3ad3331",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "d6943e9b08d9497d532a403760aa516039d52ce1b132a398199a759d1a220585"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "e04d1856a59b62d1743413b63c22dab044ebfeeb7d203b65bc2915c0c7906197"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "64bee0cd5ea128e86113c13b62f8ad478093c6ee22ca27eaca05d073f3002259"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "de86ee9191b1374354e4b233e4fc474e636686145d1b0c124647bb421deaed0e"
+        }
+      },
+      "not_judged": {}
+    },
+    "175498-175504": {
+      "prompt_sha256": "f77bc0f97d57dca2377f22e3da0d3a8cd7ef4faa8d07d2fc308a7d3652f1d503",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "0009b809f3bba9cfe26c30fe8411f9ab7e4c1b25c151b3a4e348745d1e4d6883"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "4a573aa4ac000a604a1693899cb78dd7fdc15402cbddda1265aaa1c596b37d21"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "db211d25c88d68709f322b7965df606be4e90967214005df92786cff73f49276"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "5b99a7422d8e028614fb07b94f07b727a4306b6e1d1a3f761f70cb0d96292ca6"
+        }
+      },
+      "not_judged": {}
+    },
+    "183961-183964": {
+      "prompt_sha256": "362a6540f80b29511aef1835ddf00c66ce549b6be4ddd513cd3b649baffb7f20",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "ed9a0254567485f6d7ca232e068be6ff1b739e1369e0bcf165f20977144bd9ec"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "7480386564b57e8f3e7fc20a3d6ce261578740bf9e88d516945b4c10acbec645"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "7a41617f95d6a47b4d8dc4518c5d94f9b7102fd5e9b65d881156f7473f16234a"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "4a21daa29521f78f1de1ab51c458d6b2f65cb91d89bd5cec2b70b2b4beeba9f4"
+        }
+      },
+      "not_judged": {}
+    },
+    "130997-131003": {
+      "prompt_sha256": "647f771d110b6f05e94cdefd44250515bf9421a99fda2a3b2e5a86779cb79312",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "39b0bfe3188b191b0844bdec1b27f4dc10ad3440ec20c6da802724f3f93a1fc5"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "a09cfb1d49f91c98923315f7182ec1c83dd3a39eb20942ba39ba9dba0306531b"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "4464a0b4411fe3af1642d22bcb59088d44b0209c87eb71d97ed6e556da3cdd81"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "08ac3eb8188269dc725211a7076135afee7ff081797213f885d09ee3e3522b36"
+        }
+      },
+      "not_judged": {}
+    },
+    "174125-174130": {
+      "prompt_sha256": "7aa8cfed40ed231b405e7dac33d61c5bf546667dd3cdfc72b741990f8b63ce49",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "41749653edd4fe8d1bb717326490b0822bc922e64247da1572a5e4c4f276089d"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "3fa5bd1aff63d381643b21d7557bc0621502558db41a9a902b2e7026425e149c"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "89809d47763246b299855e037cc9751bf5c61a71187f047819a6fd93e98069d8"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "0f5529beeb232e5ccfa2e6325f1d7ed5d2681e949b1a0fbfd24ddbb7d663a936"
+        }
+      },
+      "not_judged": {}
+    },
+    "126639-126641": {
+      "prompt_sha256": "5f3e68a25868107b6d7a91230222e37498c1a85946be2593f87cdbd56718bf7d",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "c423f35319b248d65ad354c626d0994e87abf1576148dcfff604210de7b688e3"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "05f218217b2c33f3837faaf722cdf0f336022a32fd2cf62d236a5f3de1b0e8e7"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "62f5d1ae453aafbc3f2635e148d5b5d47159d2ca59ef5d06e9a98e0609a96b23"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "69398ff8c52158f87ee6495a38b53ee64d006a763b105a1e684326b55d9bae29"
+        }
+      },
+      "not_judged": {}
+    },
+    "133007-133016": {
+      "prompt_sha256": "2ee47eeff9ccf37968ec8a81f4d779910a8768c125f1a8496e44a8095b05464c",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "c42d636cb9ee53ece050a72d5304b67b14206270867124cfd9afb2699158a54d"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "b0a0de92c09c72fd69a52360c68631a58b9a5cdb84c160138ad4f4e0da70a8e9"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "9dc8e4e214dfd092a1452f6c4fbd97c94917984bd755044f11df10613355f1ae"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "044b009ea90fcb615881f19ad25b554ffdde3787c0954a4f00eb6cd42210c277"
+        }
+      },
+      "not_judged": {}
+    },
+    "151754-151759": {
+      "prompt_sha256": "503874b6860ee2bdbf9ef84dc040bee48fce80b217c98ba53dcc5e05ebef1fec",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "d31e53714fd3bd980a64ce0b04884f60265f518f969b7b109aaa8dce7de06302"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "ef091c8d6dad6915d6753ea8105197dcdf2fcc5809de8aae12df7b2dfc40af40"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "800c574eb69b94612deec2af328ae91b5ee7d9ec1bd047ae351f065017cccd05"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "35f828b346faddd08b0f1396d968331bc4ca8c21a92757116a95b2f76c6c97af"
+        }
+      },
+      "not_judged": {}
+    },
+    "146092-146097": {
+      "prompt_sha256": "4cecc2a24275e67968f4e6b8ba8f3fa8ec110c098d9b0de7aca980d516809338",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "d3dbed313ed9acffecc568fcc7233838584cd73d92ddbcbd97da62e9bbb49ee8"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "b744a3d9d273699b31374c6b4afc8f5271666d9170efc40a447b8a918bf133e8"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "4c2d5c515db79f09356051553f12723006a33cc978f26c21a1a1daeaa31636f0"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "c7c13f30ffb1df0c9e82ad649d69cfc135608a6f748544f1bd1395fa62dc6cb9"
+        }
+      },
+      "not_judged": {}
+    },
+    "158575-158585": {
+      "prompt_sha256": "25846d2e79e90b5a202d610f228a2c3373c0b2a583c10242cbd587d923ebecc3",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "e0018f0d2529f760e4cb7674fb23c0339667e1a136184df690dd7eee3767d2cb"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "6f63c702b84433b1387657ea48507aa7f9e19f935314816ebaba0a9baedb2051"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "facd10f2b2ddbf16b640918b670d3931a4164d02ad079e9ea271362467ff53c5"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "cdec489768b8559ea3721644273bf4b98adc0411b5c1033700ab1e4e14e5ce07"
+        }
+      },
+      "not_judged": {}
+    },
+    "154033-154041": {
+      "prompt_sha256": "96bd84b155080f5ccddda810d76d02d11b87b730554923095e59990f4174636a",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "9f85e3182513ada3d3b81eb84844e3ebf820b79d94be70f016e28220c4fbb427"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "5949eb0777beab9b0195a5551f1cd0eb093bd9f16d3472135b8aa08ff9463ad3"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "465462d6f67dbceb35a83a83e0a09f2a83feb6211f2265aa3d4ff878e0ba1e63"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "3cd3ade762cbc8a5408ff8aed4c554c686b60a291223835540bd941de35c8251"
+        }
+      },
+      "not_judged": {}
+    },
+    "124839-124848": {
+      "prompt_sha256": "d107873340880108113fd684c8dbb6c7d11fe49bbe65648fc13506054552a2e4",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "b3fab9fd16fd16e65806beecec432707589011c7ddb5ffea66e61dbf2263966d"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "c816eeb50a97107ba9974d190dcf2dd97513b1d4c09f7a21cd8bc395a40b6e11"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "aabeec97a3f4a598cffd5ab5f6440c2bca4130ad12443b9aa4062f3a09f4d9c2"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "317fe1947bbd3c0ae95faa14c5ee84092458a8a343e2c05666b3f8be9ed2682d"
+        }
+      },
+      "not_judged": {}
+    },
+    "134424-134431": {
+      "prompt_sha256": "bf1f81815ec3f8c2f51210cdfabc091667648cda093a973635ff0b91b645558f",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "a2a66c72243a787b28a2518f6e4b712ecec8892381d5a0dc04c0dd3185d8a77e"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "3ac869475d7c79edab95196ea80acea626ea2b7f105ea62b1066e473c62c7aef"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "a2968b18df83cc5fcd44863f98d0b0f904a15197a4bf40a5ca25d81af130cad6"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "9ab2d9310fd2f2c5d2d944509ea0656b08b0eff46c30be936361bf411d3dd801"
+        }
+      },
+      "not_judged": {}
+    },
+    "166926-166932": {
+      "prompt_sha256": "0c6612a2cf50ad31660a2b02f5014878dc53164b83fe681ca813902db865cbd7",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "319a57a1e09f3853c08a0d9a4b752072741143bc8a8e5d23d0c91077be93e651"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "d784832fdcd0497cfba09c234a0841230c58cf200e28fa37802aa7b909cdf7a4"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "5c01e337821ed8fad131e70fd607e7db8e2ac589f6ac7d887f46ff6745599a38"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "a367aaeaec1c40a84a28f5aa50fef4e1d6e5e770439899dbae9ca7d6df3b2053"
+        }
+      },
+      "not_judged": {}
+    },
+    "134609-134616": {
+      "prompt_sha256": "8717eb2b60479b90246388275e55b71e45ee091d91f2102ba9a20de2e516d9f1",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "ebacfa1fcd733f4444fb1c9ec95cdd037a44bbb1bb9e4c3346edd71d35863589"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "de34a96bbe1f95852e6a83425989d37a7e3678c0d6c5ab378a2cbfb15c0f315d"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "47b51c05613b5321b787bc10f81cfbf9918f665276fc7ef326b65c6bfbe91632"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "90b532d5debcd58d8b6d50e0fd2f6536a1b4e2265c827dd7af6b9ef00d0e327f"
+        }
+      },
+      "not_judged": {}
+    },
+    "130910-130918": {
+      "prompt_sha256": "fc9fefe742c3fc07d870b69295e622a672be07cb50ad153e9659d6b004189457",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "ee7808c240fdc6907146535da3a7611d0fed895acbf38a9a4256f46498eb9efe"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "03296bee3c4eaf3206623d6525492cce48da7c16647463643202b01cbeee1729"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "41a1e85946821ed524d4aafe9c5fef7bf1cc8cf75738f9cdba45cb679a9a04af"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "869344831656905f5470ca025be095f90613176a64b915c7c1cbb59ac1afeeb8"
+        }
+      },
+      "not_judged": {}
+    },
+    "125707-125710": {
+      "prompt_sha256": "f5426d560d84f8855b0e824a57c4067af00d3a53504eff2573e8a785b4952e21",
+      "labels": {
+        "A": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-summary-v3-holdout/20261130-205958Z",
+          "rewrite_sha256": "0a65099444032557fba24cb6da5d6d596ed37b50c93c319d5aadbb3d1549aa3d"
+        },
+        "B": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-adults-v1-holdout/20261130-210102Z",
+          "rewrite_sha256": "3bf25afe36944665b0c171561a1dff1ff6ba0bb556131e9b6dadcb49e7410538"
+        },
+        "C": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-kids-v1-holdout/20261130-210039Z",
+          "rewrite_sha256": "d29f4ebe1060ddb4e37cb97360cab58c4ef04844ce63138e3ba313ea8cc20f56"
+        },
+        "D": {
+          "run": "rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1-holdout/20261130-210015Z",
+          "rewrite_sha256": "19334c8f360c2c7f10abf67411187ce35a0e18bb653431553a19924d7447eb2e"
+        }
+      },
+      "not_judged": {}
+    }
+  },
+  "recorded_utc": "2026-11-30T21:09:56.847968+00:00",
+  "replies": {
+    "153863-153865": "c965705ef4609e7e88e71a2cf731a32e29461823a7517b2ebe52d60daea26849",
+    "138537-138545": "f54795c4a6f88035fe20bcbf3e360ffd779e45afb95988ed6d8ac3c662408410",
+    "145918-145922": "d8f6c1f3a8262ff11925d56b1cd7382594a9af0c2f621bb9e9eca548368ac33f",
+    "127522-127526": "9ac8724f6373675028290f1e023cbb88f6e1e89b6107ee1c745049bbf82c3552",
+    "175498-175504": "653f47c423af8792f0ae48b3b2eb33fe113c8720d9492652e09fb17b283ee46b",
+    "183961-183964": "7a5fa42cd1dbb633b4a58e389d5eec3aa6d0474352f8e22b487f97f9858ba498",
+    "130997-131003": "c47e2618f18ae666d797fa6cb8b44704ec3a605cdf6105d9130218096d8c1560",
+    "174125-174130": "7b3149bb07350efa211c63f5d23e0961fd3a44482e776c56407a8503bb56331f",
+    "126639-126641": "7cbb45351a8405424c80cb5789a5f5e3b1f9a5df66c9e73c4d7acb381a9709b6",
+    "133007-133016": "ab8147f387f28d8f2e5d0fc37397eff0e4749d69021fcce9260d3aa510b155ee",
+    "151754-151759": "c48d06dddede82e1d4f72ed5269778f25afc16bd83855a293c8d3122c6c1eb0c",
+    "146092-146097": "4d167f4e4d3e30d524c39f1c07f0344ebd5f6e740a602503cb33d3e77b7454e5",
+    "158575-158585": "030506665bf8a3aaedde2956f95057aadb9216ed43b1afe597f432160cbe8ff5",
+    "154033-154041": "d7e3c3d7d8eca4ef7c312616c168abde151d07edae8bdc29ea151ad33a451154",
+    "124839-124848": "b784ae8111ffb8eed2f54363fb1c14a26ec3b0e727ff48d9d3ae98e016b8f205",
+    "134424-134431": "a4060b4bbe4c29db5dce39f3cc7e3a6ec62a3dc3682e0aa555aac5ca01edbedb",
+    "166926-166932": "289e91254e23d5ab76c1cff7b1dc1a384772fd07c35c00bd23e18b6cb5cc27a4",
+    "134609-134616": "94610612731f3b8bafdf242e553022fa4be8c3a96ad3d09feed997d8393abda2",
+    "130910-130918": "7ed0cfc032f9ec391f034607de59259084e236923fad0a949a63a9ee6bcfd39b",
+    "125707-125710": "c42fdeffad63c59d886f0e917f5aee892cbf04f8ed8f8d0dbeb8691d7d4311a0"
+  }
+}

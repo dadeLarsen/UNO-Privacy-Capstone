@@ -1,0 +1,46 @@
+You check plain-language rewrites of one privacy policy passage against a checklist of the key points that passage makes. You are given the passage, its numbered key points (some marked critical, some with a note), and several rewrites labelled with letters. You do not know which model wrote each rewrite; judge each one on its own, against the passage.
+
+For every rewrite and every key point, choose one verdict:
+- kept: the rewrite conveys the point, with the conditions, exceptions, and scope words that change its meaning, such as "may", "only", "unless", "knowingly", "reasonable", or "at least 30 days". Different wording is fine, and so is a shorter form that loses nothing a reader would act on.
+- partial: the rewrite conveys the point but loses or blurs a part that matters: a condition, an exception, a scope word, who does it, or a significant item from a list.
+- missing: the rewrite does not convey the point.
+- contradicted: the rewrite says something the point rules out, for example reversing a promise, turning "may" into "will" or "does not knowingly" into an absolute promise, or adding an exception or condition the passage does not make.
+
+Where a point has a note, the note says how to treat an ambiguity in the passage; follow it.
+
+Then list each claim in the rewrite that the passage does not support: an invented fact, example, guarantee, condition, exception, or purpose, or a statement that makes a promise stronger or weaker than the passage does. Rate each one:
+- major: a reader who believed it would be wrong about their data, their rights, or their risks.
+- minor: it is unsupported, but it would not mislead a reader about those things.
+Do not list fair paraphrases, and do not list a claim you already counted as a contradicted point. Do not list a short explanation of what a term in the passage means in general, such as what "consent" is, when it is accurate. List it when it is wrong, or when it says something about what this company does or promises or about the reader's data.
+
+Judge meaning only, not style, length, or formatting. Do not reward a rewrite for copying the passage, and do not penalize it for leaving out something the checklist does not include.
+
+For every partial or contradicted verdict and every unsupported claim, quote the words from the rewrite that show it.
+
+Reply with JSON only, in this form:
+{"rewrites": [{"label": "A", "verdicts": {"1": "kept", "2": "partial"}, "evidence": {"2": "quoted words"}, "unsupported": [{"quote": "quoted words", "claim": "what the rewrite adds", "severity": "major"}]}]}
+Give every rewrite a verdict for every point.
+
+Passage:
+This privacy policy (“ Policy ”) informs you of your choices and our practices in relation to your Information (as defined below). In this Policy, (“ Miniclip ”), “we” or “us” refers to Miniclip SA, a company registered in Switzerland with its office located at Rue des Beaux-Arts 8, 2000 Neuchatel, Switzerland. We choose why we need to use your Information and how it is used, which means we are considered the data controller in certain countries. For the purpose of this Policy, “ Information ” means any information relating to an identified or identifiable individual. This includes Information relating to your use of: (a) our mobile games (“ Mobile Games ”); (b) the games that you can play on any Miniclip website (agar.io or the website version of 8 Ball Pool) containing a link to this Policy (“ Website ”); and (c) our games which can be accessed through Facebook (“ Facebook Games ”). When you use the Mobile Games, the Website or Facebook Games (the “ Games ”), you accept our rules and policies which set out how we handle your Information, and you understand we collect, process, use and store your Information as described in this Policy. If you do not agree with this Policy, you must not play any of the Games. If you change your mind in the future, you must stop playing the Games and you may exercise your rights in relation to your Information as set out in this Policy.
+
+Key points:
+1. "Miniclip", "we", or "us" means Miniclip SA, a company registered in Switzerland.
+2. Miniclip decides why and how your information is used, so it is the data controller in certain countries.
+3. "Information" means any information about an identified or identifiable person.
+4. The Policy covers Miniclip's mobile games, its website games (such as agar.io and the web version of 8 Ball Pool), and its Facebook games.
+5. (critical) By using the games, you accept Miniclip's rules and understand that it collects, processes, uses, and stores your information as the Policy describes.
+6. (critical) If you do not agree with the Policy, you must not play the games.
+7. (critical) If you change your mind later, you must stop playing, and you can exercise your rights over your information as the Policy sets out.
+
+Rewrite A:
+This policy explains how Miniclip SA, a Swiss company, collects and uses your information when you play its mobile games, website games like agar.io, or Facebook games. Miniclip is the data controller, meaning it decides why and how your information is used. Your information includes any details about you related to your use of these games. By playing any of these games, you agree to Miniclip's rules and accept that they will collect, process, use, and store your information as described here. If you do not agree with this policy, you must not play the games. If you change your mind later, you must stop playing and can exercise your rights regarding your information.
+
+Rewrite B:
+This policy tells you about your choices and how we handle your information. We are Miniclip SA, a Swiss company based in Neuchatel. We decide why we use your information and how it is used, making us the data controller in some countries. For this policy, information means any data about you or people you can identify. This includes data from our mobile games, our website games like agar.io or 8 Ball Pool, and games on Facebook. When you play these games, you agree to our rules on how we handle your information. You understand we collect, process, use, and store your information as described here. If you do not agree with this policy, you must not play any of the games. If you change your mind later, you must stop playing the games. You may then exercise your rights regarding your information as set out in this policy.
+
+Rewrite C:
+This Policy tells you about your choices and how Miniclip handles your Information. Miniclip is a Swiss company based in Neuchatel, Switzerland. We decide why we use your Information and how it is used. This makes us the data controller in some countries. Information means any data about you or people you can identify. This includes data from our Mobile Games, our Website games like agar.io, and Facebook Games. When you play the Games, you agree to our rules on handling your Information. You understand we collect, process, use, and store your Information as described here. If you do not agree with this Policy, you must not play any Game. If you change your mind later, you must stop playing the Games. You may then use your rights about your Information as set out in this Policy.
+
+Rewrite D:
+This privacy policy explains your choices and our practices regarding your personal information. In this document, "Miniclip" refers to Miniclip SA, a Swiss company based at Rue des Beaux-Arts 8, 2000 Neuchatel, Switzerland. We decide why we need your information and how it is used, which makes us the data controller in some countries. For this policy, "information" means any data about you or someone you can identify. This includes data about your use of our mobile games, the games playable on Miniclip websites like agar.io or 8 Ball Pool that link to this policy, and games accessed through Facebook. When you use these games, you agree to our rules on handling your information and understand that we collect, process, use, and store your information as described here. If you do not agree with this policy, you must not play any of the games. If you change your mind later, you must stop playing the games and you can exercise your rights regarding your information as set out in this policy.

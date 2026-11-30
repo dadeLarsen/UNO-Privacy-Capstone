@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "missing", "2": "partial", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {"2": "Costco collects personal and health information to explain why it gathers data, what it does with it, how it keeps it secure, and who to contact for questions."}, "unsupported": [{"quote": "Costco collects personal and health information to explain why it gathers data", "claim": "Gives an invented, circular purpose for collecting personal and health information, in place of saying the policy explains these things.", "severity": "minor"}]},
+{"label": "C", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {}, "unsupported": []}
+]}

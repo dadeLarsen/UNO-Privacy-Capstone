@@ -1,0 +1,45 @@
+You check plain-language rewrites of one privacy policy passage against a checklist of the key points that passage makes. You are given the passage, its numbered key points (some marked critical, some with a note), and several rewrites labelled with letters. You do not know which model wrote each rewrite; judge each one on its own, against the passage.
+
+For every rewrite and every key point, choose one verdict:
+- kept: the rewrite conveys the point, with the conditions, exceptions, and scope words that change its meaning, such as "may", "only", "unless", "knowingly", "reasonable", or "at least 30 days". Different wording is fine, and so is a shorter form that loses nothing a reader would act on.
+- partial: the rewrite conveys the point but loses or blurs a part that matters: a condition, an exception, a scope word, who does it, or a significant item from a list.
+- missing: the rewrite does not convey the point.
+- contradicted: the rewrite says something the point rules out, for example reversing a promise, turning "may" into "will" or "does not knowingly" into an absolute promise, or adding an exception or condition the passage does not make.
+
+Where a point has a note, the note says how to treat an ambiguity in the passage; follow it.
+
+Then list each claim in the rewrite that the passage does not support: an invented fact, example, guarantee, condition, exception, or purpose, or a statement that makes a promise stronger or weaker than the passage does. Rate each one:
+- major: a reader who believed it would be wrong about their data, their rights, or their risks.
+- minor: it is unsupported, but it would not mislead a reader about those things.
+Do not list fair paraphrases, and do not list a claim you already counted as a contradicted point. Do not list a short explanation of what a term in the passage means in general, such as what "consent" is, when it is accurate. List it when it is wrong, or when it says something about what this company does or promises or about the reader's data.
+
+Judge meaning only, not style, length, or formatting. Do not reward a rewrite for copying the passage, and do not penalize it for leaving out something the checklist does not include.
+
+For every partial or contradicted verdict and every unsupported claim, quote the words from the rewrite that show it.
+
+Reply with JSON only, in this form:
+{"rewrites": [{"label": "A", "verdicts": {"1": "kept", "2": "partial"}, "evidence": {"2": "quoted words"}, "unsupported": [{"quote": "quoted words", "claim": "what the rewrite adds", "severity": "major"}]}]}
+Give every rewrite a verdict for every point.
+
+Passage:
+The laws in some jurisdictions require companies to tell you about the legal ground they rely on to use or disclose your “personal data” as such term is defined under applicable law. To the extent that those laws apply, our legal grounds are as follows: * To honor our contractual commitments to you: Much of our processing of personal data is to meet our contractual obligations to our customers, or to take steps at customers’ requests in anticipation of entering into a contract with them. For example, we handle personal data on this basis to provide you with tickets to events. * Consent: Where required by law, and in some other cases, we handle personal data on the basis of your implied or express consent. * Legitimate interests: In many cases, we handle personal data on the ground that it furthers our legitimate interests in ways that are not overridden by the interests or fundamental rights and freedoms of the affected individuals: * Customer service * Marketing * Protecting our customers, personnel, and property * Analyzing and improving our business * Managing legal issues * We may also process personal data for the legitimate interests of our business partners, such as to assist with marketing. * Legal compliance: We need to use and disclose personal data in certain ways to comply with our legal obligations. * To protect the vital interests of the individual or others: For example, we may collect or disclose personal data to help resolve an urgent medical situation.
+
+Key points:
+1. Some laws require the company to state its legal grounds for using your personal data; where those laws apply, its grounds are as follows.
+2. Contract: much of its processing is to meet its contractual obligations to customers or to take steps toward a contract, such as providing event tickets.
+3. (critical) Consent: where the law requires it, and in some other cases, it relies on your implied or express consent.
+4. (critical) Legitimate interests: in many cases it relies on its legitimate interests where your interests or fundamental rights and freedoms do not override them, such as customer service, marketing, protecting people and property, improving its business, and managing legal issues.
+5. (critical) It may also process personal data for its business partners' legitimate interests, such as marketing.
+6. It also processes data to comply with the law, and to protect someone's vital interests, such as in an urgent medical situation.
+
+Rewrite A:
+Some laws require companies to explain the legal basis they use to process or share your personal data, which is defined by the applicable law. If those laws apply to us, our legal grounds are as follows. We process your personal data to honor our contractual commitments to you. Much of our processing is needed to meet our obligations to customers or to take steps at their request before a contract is formed. For example, we use this basis to provide you with event tickets. We also process your personal data based on your consent where required by law or in other cases. This consent can be implied or express. In many cases, we process your personal data because it serves our legitimate interests without being overridden by your interests or fundamental rights and freedoms. These interests include providing customer service, conducting marketing, protecting our customers and their property, analyzing and improving our business, and managing legal issues. We may also process your personal data for the legitimate interests of our business partners, such as to assist with marketing. We use and disclose your personal data in specific ways to comply with our legal obligations. We may also collect or disclose your personal data to protect the vital interests of you or others, such as resolving an urgent medical situation.
+
+Rewrite B:
+Some laws require us to explain the legal reasons we use or share your personal data. When those laws apply, our grounds are: honoring our contractual commitments to you, such as providing event tickets; obtaining your consent where required or implied; pursuing our legitimate interests like customer service, marketing, protecting people and property, analyzing our business, managing legal issues, or assisting business partners; complying with legal obligations; and protecting vital interests, such as resolving urgent medical situations.
+
+Rewrite C:
+Some laws require us to tell you why we use your personal data. When those laws apply, our legal grounds are these: We use your data to honor our contracts with you. This includes giving you event tickets or taking steps to make a contract happen. We also use your data when you consent to it, either by saying yes or by acting in a way that shows you agree. In many cases, we use your data because it helps our legitimate interests. These include customer service, marketing, protecting people and property, analyzing our business, and managing legal issues. We may also use your data for our business partners, like to help with marketing. We must use your data to follow the law. We may collect or share your data to protect vital interests, like in an urgent medical situation.
+
+Rewrite D:
+Some laws say companies must explain why they use your personal data, which means information about you like your name or address. If those laws apply, here are the reasons we use your data: First, we use it to keep our promises to you, like giving you tickets for events when you ask. Second, we use it when you agree to it, either by saying yes or by doing something that shows you agree. Third, we use it when it helps our business in ways that do not hurt your rights, such as helping with customer service, marketing, or protecting people and property. We might also use it to improve our business or handle legal problems. We can share your data with our business partners to help them with marketing if it fits our legitimate interests. Fourth, we must use your data to follow the law. Fifth, we may use your data if it is needed to save a life or help in an urgent medical situation.

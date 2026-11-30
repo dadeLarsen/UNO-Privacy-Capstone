@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "kept", "2": "kept", "3": "partial", "4": "kept"}, "evidence": {"3": "sometimes your location or route data if it can be reasonably linked to you"}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "kept", "3": "partial", "4": "kept"}, "evidence": {"3": "Sometimes this also includes your location and route data if Waze can reasonably link it to your other info"}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "kept", "2": "kept", "3": "partial", "4": "kept"}, "evidence": {"3": "Sometimes, this also includes your location and route data if Waze can reasonably link it to your identity"}, "unsupported": []}
+]}

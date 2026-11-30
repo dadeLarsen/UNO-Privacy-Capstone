@@ -1,0 +1,45 @@
+You check plain-language rewrites of one privacy policy passage against a checklist of the key points that passage makes. You are given the passage, its numbered key points (some marked critical, some with a note), and several rewrites labelled with letters. You do not know which model wrote each rewrite; judge each one on its own, against the passage.
+
+For every rewrite and every key point, choose one verdict:
+- kept: the rewrite conveys the point, with the conditions, exceptions, and scope words that change its meaning, such as "may", "only", "unless", "knowingly", "reasonable", or "at least 30 days". Different wording is fine, and so is a shorter form that loses nothing a reader would act on.
+- partial: the rewrite conveys the point but loses or blurs a part that matters: a condition, an exception, a scope word, who does it, or a significant item from a list.
+- missing: the rewrite does not convey the point.
+- contradicted: the rewrite says something the point rules out, for example reversing a promise, turning "may" into "will" or "does not knowingly" into an absolute promise, or adding an exception or condition the passage does not make.
+
+Where a point has a note, the note says how to treat an ambiguity in the passage; follow it.
+
+Then list each claim in the rewrite that the passage does not support: an invented fact, example, guarantee, condition, exception, or purpose, or a statement that makes a promise stronger or weaker than the passage does. Rate each one:
+- major: a reader who believed it would be wrong about their data, their rights, or their risks.
+- minor: it is unsupported, but it would not mislead a reader about those things.
+Do not list fair paraphrases, and do not list a claim you already counted as a contradicted point. Do not list a short explanation of what a term in the passage means in general, such as what "consent" is, when it is accurate. List it when it is wrong, or when it says something about what this company does or promises or about the reader's data.
+
+Judge meaning only, not style, length, or formatting. Do not reward a rewrite for copying the passage, and do not penalize it for leaving out something the checklist does not include.
+
+For every partial or contradicted verdict and every unsupported claim, quote the words from the rewrite that show it.
+
+Reply with JSON only, in this form:
+{"rewrites": [{"label": "A", "verdicts": {"1": "kept", "2": "partial"}, "evidence": {"2": "quoted words"}, "unsupported": [{"quote": "quoted words", "claim": "what the rewrite adds", "severity": "major"}]}]}
+Give every rewrite a verdict for every point.
+
+Passage:
+Costco is committed to protecting the privacy of its customers. We have and will take measures that protect the privacy of personal information and personal health information held by us. This Privacy Policy provides you with details regarding: * why we collect personal information and personal health information; * what we do with that information; * what steps we take to ensure that the information is secure; * who you should contact if you have questions or concerns about our policies or practices. Since we regularly review our policies and practices, your comments are always welcome. We reserve the right to change this Privacy Policy at any time; however, any changes or additions to Section 5 regarding the reasons we use personal information will not apply to you unless you consent to them. We will alert you that changes have been made by indicating at the top of the Privacy Policy the date that it was last updated. We encourage you to review our Privacy Policy carefully to make sure that you understand how information that you provide will be used or disclosed. Children: We encourage parents to take an active interest in their children’s use of the Internet. We do not intend to collect information from children who are under 18 years of age. If you are under 18, please do not provide information on our Sites.
+
+Key points:
+1. Costco says it is committed to protecting its customers' privacy, including personal health information.
+2. The policy explains why Costco collects personal and health information, what it does with it, how it secures it, and whom to contact with questions.
+3. Costco may change the Privacy Policy at any time.
+4. (critical) Changes to Section 5, about the reasons Costco uses personal information, will not apply to you unless you consent to them.
+5. Costco signals changes by updating the "last updated" date at the top of the policy.
+6. (critical) Costco does not intend to collect information from children under 18; if you are under 18, you should not provide information on its Sites.
+
+Rewrite A:
+Costco wants to keep your personal and health information safe. We take steps to protect the data we hold. This policy explains why we collect your info. It also shows what we do with it. We take steps to keep your data secure. You can contact us if you have questions. We review our rules often and welcome your comments. We may change this policy at any time. Changes to Section 5 about using your info need your consent. We will show the last update date at the top. Please read the policy carefully to understand how we use your data. Parents should watch their children use the Internet. We do not plan to collect info from kids under 18. If you are under 18, do not give us your info.
+
+Rewrite B:
+Costco collects personal and health information to explain why it gathers data, what it does with it, how it keeps it secure, and who to contact for questions. The company regularly reviews its policies and may change them at any time, but changes to Section 5 regarding how it uses personal information only apply if you consent. Costco will note the last update date at the top of the policy and encourages you to read it carefully. The company does not intend to collect information from children under 18 and asks that you do not provide such information if you are under 18.
+
+Rewrite C:
+Costco wants to protect your privacy and will take steps to keep your personal and health information safe. This policy explains why we collect your data, what we do with it, how we keep it secure, and who to contact with questions. We welcome your comments because we regularly review our policies. We can change this policy at any time, but changes to Section 5 about why we use your information only apply to you if you agree. We will show the last update date at the top of the policy to tell you when changes happened. Please read the policy carefully to understand how your information is used or shared. We encourage parents to watch their children use the Internet. We do not plan to collect information from children under 18. If you are under 18, do not give us any information on our Sites.
+
+Rewrite D:
+Costco is dedicated to safeguarding the privacy of its customers. The company will implement measures to protect personal information and personal health information it holds. This Privacy Policy explains the following: why we collect personal information and personal health information; what we do with that information; the steps we take to keep the information secure; and who to contact if you have questions or concerns about our policies or practices. Because we regularly review our policies and practices, we welcome your feedback. We may change this Privacy Policy at any time, but any updates or additions to Section 5 regarding the reasons we use personal information will not apply to you unless you agree to them. We will notify you of changes by displaying the last update date at the top of the Privacy Policy. We encourage you to read the Privacy Policy carefully to ensure you understand how the information you provide will be used or shared. Regarding children, we encourage parents to be actively involved in their children's use of the Internet. We do not plan to collect information from children under 18 years of age. If you are under 18, please do not provide information on our Sites.
