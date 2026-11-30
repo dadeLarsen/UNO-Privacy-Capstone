@@ -34,7 +34,8 @@ DEFAULT_CONDITIONS = {
 REWRITE_CONDITIONS = REPO_ROOT / "privacy-research" / "conditions" / "rewrite"
 # The styles a rewrite request may name. A request never names a prompt or a file.
 RewriteStyle = Literal["paraphrase", "simplify_for_kids", "simplify_for_adults"]
-REWRITE_PROMPTS = dict(zip(get_args(RewriteStyle), ("summary-v3", "summary-v3", "summary-v3")))
+# Each style's prompt file under privacy-research/prompts/rewrite/.
+REWRITE_PROMPTS = dict(zip(get_args(RewriteStyle), ("paraphrase-v1", "kids-v1", "adults-v1")))
 DEFAULT_REWRITE_CONDITIONS = {
     device: {style: REWRITE_CONDITIONS / f"qwen3.5-4b-q4km-{device}-{prompt}.toml"
              for style, prompt in REWRITE_PROMPTS.items()}

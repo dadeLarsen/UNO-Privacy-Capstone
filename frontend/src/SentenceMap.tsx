@@ -163,7 +163,7 @@ function SentenceMap({
   // Without a rewrite there is nothing to switch between.
   const shown = blocks.length ? view : 'original'
   const written = blocks.flatMap((block) => (block.rewrite ? [block.rewrite] : []))
-  // A warning on every section, such as the note on the style prompt, shows once above them.
+  // A warning that every section carries shows once above them.
   const shared = written.length
     ? written[0].warnings.filter((warning) => written.every((item) => item.warnings.includes(warning)))
     : []

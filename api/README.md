@@ -46,10 +46,10 @@ block points back to the original sentence spans.
   the API never downloads a model. A job selects the classified sentences named in
   `sentence_ids` and `context_sentence_ids` (or the whole policy), sends only their
   exact text to modelService, and stores each returned rewrite with its sentences' IDs
-  as `source_sentence_ids`. modelService runs one prompt, the evaluated `summary-v3`,
-  for every style; the API says so in each rewrite's `warnings` rather than pretending
-  the styles were evaluated separately, and adds a warning when modelService marks the
-  rewrite `truncated` or `reasoning`. If the GGUF file has not been downloaded, the job
+  as `source_sentence_ids`. The API passes the job's `style` to modelService, which
+  has one prompt for each style; the result's `model.prompt` names the prompt that
+  wrote it. A rewrite's `warnings` are empty unless modelService marks the rewrite
+  `truncated` or `reasoning`. If the GGUF file has not been downloaded, the job
   fails with `model_service_error` and modelService's message, which says to run
   `pbench download`.
 

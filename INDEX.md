@@ -32,9 +32,9 @@ Data, configuration, and results entries have a status:
 | [.gitignore](.gitignore) | Ignores for the whole repository; `privacy-research/` adds its own |
 
 The browser interface calls `api/`, which calls `modelService/`. Classification,
-extractive category summaries, and GGUF rewrites work locally. The rewriter uses one
-evaluated `summary-v3` prompt for all three UI styles; style-specific prompts are not
-yet evaluated.
+extractive category summaries, and GGUF rewrites work locally. Each of the three UI
+styles has its own rewrite prompt (`paraphrase-v1`, `kids-v1`, `adults-v1`), and one
+loaded model writes all three.
 
 ## Frontend-facing API: [api/](api/)
 
@@ -42,8 +42,9 @@ A small FastAPI service in its own folder. The browser talks only to this API; i
 forwards text to `modelService/`, returns classifications first, and later returns
 source-linked summaries and rewrites through pollable jobs. Policies and jobs live in
 memory and expire after an hour without use. Summaries are extractive; rewrites call
-the pinned GGUF rewriter in `modelService/`, one section of about 2,000 characters at
-a time, with progress by section and a cancel that keeps the finished sections.
+the pinned GGUF rewriter in `modelService/` with the job's style, one section of about
+2,000 characters at a time, with progress by section and a cancel that keeps the
+finished sections.
 
 | File | Status | Contents |
 | --- | --- | --- |
@@ -58,7 +59,8 @@ A small FastAPI service that reuses the benchmark's pinned classifier and rewrit
 binds to localhost only, never downloads at request time, and returns exact character
 offsets for every sentence. It runs the same fitted head on the same GGUF file through
 llama.cpp, on a GPU or on the CPU, and chooses between them at startup. The rewriter is
-a second GGUF file, and only one of the two models is in memory at a time.
+a second GGUF file with one prompt for each rewrite style, and only one of the two
+models is in memory at a time.
 
 | File | Status | Contents |
 | --- | --- | --- |
@@ -166,10 +168,10 @@ One-time scripts that froze data files or imported runs. Each refuses to overwri
 | Path | Status | Contents |
 | --- | --- | --- |
 | [conditions/classification/appsi139/](privacy-research/conditions/classification/appsi139/) | Current | The ten classification conditions, all on APPSI-139 samples and named `…-appsi139-<sample>`. Each runs the tuned balanced head, prior-shifted at the tuned strength, on a GGUF build of EmbeddingGemma 2 through llama.cpp. Eight run the `bf16` and the `q8` file, each on the CPU and on the GPU, on the test half and on the balanced sample. The two `limit2048` conditions are the model service's defaults: the `q8` file on the GPU and on the CPU, with an input limit of 2,048 tokens where the others take 8,192. The conditions of the OPP-115 pilot, of privacy-model, of embedding similarity, of the torch build of EmbeddingGemma 2, of Qwen3-14B, and of JEV-9B went with their retired backends; each of their runs keeps its own copy as `condition.toml`. |
-| [conditions/rewrite/](privacy-research/conditions/rewrite/) | Current | Rewrite conditions on the 20 passages, named `<model>-<precision>-<prompt>`. The two `q4km` conditions run a 4-bit GGUF build of Qwen3.5-4B through llama.cpp, on the CPU or, with `-gpu`, on its GPU backend. The 37 conditions of the transformers runs went with that backend; each of those runs keeps its own copy as `condition.toml`. |
-| [conditions/rewrite/holdout/](privacy-research/conditions/rewrite/holdout/) | Current | The same two `q4km` conditions on the held-out passages, named `…-holdout`. The 28 transformers conditions went the same way. |
-| [prompts/rewrite/](privacy-research/prompts/rewrite/) | Current | Rewrite prompt files, editable: each run copies the prompt it used into its `input.json`. `summary-baseline` is a generic summary prompt for a first comparison; `summary-v2` adds length, format, and faithfulness instructions; `summary-v3` also forbids making a promise stronger or weaker. |
-| [prompts/rewrite/judge/](privacy-research/prompts/rewrite/judge/) | Current | Judge instructions, editable: each judgment copies the text it used. `keypoints` grades every rewrite against the key points and lists unsupported claims, with quotes. |
+| [conditions/rewrite/](privacy-research/conditions/rewrite/) | Current | Rewrite conditions on the 20 passages, named `<model>-<precision>-<device>-<prompt>`. The eight `q4km` conditions run a 4-bit GGUF build of Qwen3.5-4B through llama.cpp, on the CPU or, with `-gpu`, on its GPU backend, one for each of four prompts: `summary-v3`, and `paraphrase-v1`, `kids-v1`, and `adults-v1` for the app's three rewrite styles. The six style conditions differ only in the prompt and the device, and they are the model service's defaults. The 37 conditions of the transformers runs went with that backend; each of those runs keeps its own copy as `condition.toml`. |
+| [conditions/rewrite/holdout/](privacy-research/conditions/rewrite/holdout/) | Current | Conditions on the held-out passages, named `…-holdout`: `summary-v3` on the CPU and on the GPU, and the three style prompts on the GPU. The 28 transformers conditions went the same way. |
+| [prompts/rewrite/](privacy-research/prompts/rewrite/) | Current | Rewrite prompt files, editable: each run copies the prompt it used into its `input.json`. `summary-baseline` is a generic summary prompt for a first comparison; `summary-v2` adds length, format, and faithfulness instructions; `summary-v3` also forbids making a promise stronger or weaker. `paraphrase-v1`, `kids-v1`, and `adults-v1` are the prompts of the app's Paraphrase, Simplify for Kids, and Simplify for Adults (FR-09 to FR-11): each keeps `summary-v3`'s faithfulness paragraphs, adds what its style writes and must keep, and frames the passage as data, in `<passage>` tags with the task repeated after it. |
+| [prompts/rewrite/judge/](privacy-research/prompts/rewrite/judge/) | Current | Judge instructions, editable: each judgment copies the text it used. `keypoints` grades every rewrite against the key points and lists unsupported claims, with quotes. `keypoints-terms` is the same with one sentence added, for rewrites that may explain a term: an accurate, general explanation of a term the passage uses is not an unsupported claim. |
 | [comparisons/](privacy-research/comparisons/) | Current | Each file backs a table or finding in the research README: `pilot-embeddinggemma2-heads` and `pilot-models-embeddinggemma2` (OPP-115 pilot), `appsi139-random-1000`, `appsi139-balanced-50`, and `appsi139-all` (APPSI-139), `appsi139-test-half` and `appsi139-balanced-50-prior-shift` (prior shift), `appsi139-test-half-cpu` and `appsi139-balanced-50-cpu` (the tuned balanced head on the CPU, beside its GPU run and privacy-model), `appsi139-test-half-torch215` and `appsi139-balanced-50-torch215` (the same GPU and CPU runs repeated on torch 2.15.0, beside privacy-model), `appsi139-test-half-llama-cpp` and `appsi139-balanced-50-llama-cpp` (that head on the BF16 and Q8_0 GGUF builds of EmbeddingGemma 2 through llama.cpp, on the GPU and on the CPU, beside those torch runs and privacy-model), `appsi139-balanced-50-llama-cpp-macbook` (the Q8_0 file on a MacBook's CPU and GPU, beside the desktop's torch runs and privacy-model), and `embeddinggemma2-instructions` (instruction prefixes). `rewrite-summary-prompts` (baseline and v2), `rewrite-summary-v2`, `rewrite-summary-v3` (v2 and v3), and `rewrite-summary-holdout` (v2 and v3 on the held-out passages) compare the candidate rewriters, `rewrite-precision-v3` and `rewrite-precision-v3-holdout` compare six of them at NF4 with their earlier precisions, and `rewrite-keypoints-v3` and `rewrite-keypoints-v3-holdout` score all nine, each at its tier's precision, from judgments of the same names. `rewrite-llama-cpp-v3` and `rewrite-llama-cpp-v3-holdout` put Qwen3.5-4B's Q4_K_M GGUF file, run through llama.cpp on the CPU, beside its BF16 and NF4 runs on the GPU from torch 2.8.0, and their `-torch215` twins beside the NF4 run on the GPU repeated on torch 2.15.0. Their `-0337` twins put that NF4 run beside the Q4_K_M file's CPU and GPU runs repeated under llama-cpp-python 0.3.37, the version in `uv.lock`; the earlier llama.cpp runs are from 0.3.36. `rewrite-cpu-runtimes-v3` and `rewrite-cpu-runtimes-v3-fp32` put it beside the NF4 run on the CPU through bitsandbytes, computing in bf16 and in float32. Each file holds one NF4 run, because one comparison cannot hold two runs of the same model, precision, device, and prompt. `rewrite-keypoints-llama-cpp-v3` and `rewrite-keypoints-llama-cpp-v3-holdout` are judging sets, not comparisons: each names the six runs of Qwen3.5-4B that one judgment of the same name grades side by side (NF4 through bitsandbytes from torch 2.8.0 and from 2.15.0, and the Q4_K_M file through llama.cpp on the desktop's and a MacBook's CPU and GPU), and `pbench compare` refuses them for that same rule. Their `-desktop` twins score the desktop's three runs on torch 2.15.0 from that judgment, and their `-macbook` twins score the MacBook's two runs beside the NF4 run judged in October. No README result uses the rewrite comparisons yet; `docs/rewriting-findings.md` reports the key-point, precision, llama.cpp, and CPU runtime ones. |
 | [comparisons/qwen-privacy-jev.toml](privacy-research/comparisons/qwen-privacy-jev.toml) | Historical | The imported runs, made under transformers 5.16.1. |
 

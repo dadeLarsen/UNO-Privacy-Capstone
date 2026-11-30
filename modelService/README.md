@@ -14,12 +14,15 @@ come from a Q8_0 GGUF build of EmbeddingGemma 2 (296 MiB) through llama.cpp. The
 service has one condition for the GPU and one for the CPU, with the same file and
 head, and picks between them at startup, so every computer gets the same classifier.
 
-The rewriter is a condition too. By default it is Qwen3.5-4B in a 4-bit GGUF file
-(Q4_K_M, 2.55 GiB) with the benchmark's `summary-v3` prompt, the pair whose rewrites
-`privacy-research/docs/rewriting-findings.md` judged. AR-02 has not settled the
-rewriter, and the prompt is still being tuned; another prompt is another condition
-file, with no change to the service. The classifier and the rewriter are never in
-memory together.
+The rewriter runs conditions too, one for each rewrite style: Paraphrase with the
+benchmark's `paraphrase-v1` prompt, Simplify for Kids with `kids-v1`, and Simplify for
+Adults with `adults-v1`. All of them run Qwen3.5-4B in a 4-bit GGUF file (Q4_K_M,
+2.55 GiB) and differ only in the prompt, so the service loads the model once and
+writes every style with it. It checks that at startup: it refuses to start if a
+style's condition differs from the others in anything but the prompt, or if a prompt
+file is missing. The prompts are read at startup, so restart the service to try an
+edited one. `privacy-research/docs/rewriting-findings.md` reports how each style's
+rewrites were judged. The classifier and the rewriter are never in memory together.
 
 ## What it does
 
@@ -74,8 +77,9 @@ tests, together with the setup of `api/` and `frontend/`: the first when it find
 run `uv` in this folder yourself.
 
 Choose one of the two setups. Each installs the service, caches the two pinned model
-files while online (296 MiB and 2.55 GiB), and runs the tests. A model's two default
-conditions pin the same file, so either pair of downloads serves the GPU and the CPU.
+files while online (296 MiB and 2.55 GiB), and runs the tests. A model's default
+conditions all pin the same file, so either pair of downloads serves the GPU and the
+CPU, and the one rewrite download serves all three styles.
 
 **With an NVIDIA GPU.** This installs the CUDA 13.2 build of llama.cpp and the NVIDIA
 libraries it needs. CUDA 13.2 needs a recent NVIDIA driver: NVIDIA names 595.45.04 as
@@ -85,7 +89,7 @@ the oldest for Linux and gives no number for Windows, where it was checked on dr
 ```powershell
 uv sync
 uv run pbench download ../privacy-research/conditions/classification/appsi139/embeddinggemma2-gguf-q8-gpu-head-linear-balanced-tuned-limit2048-appsi139-test-half.toml
-uv run pbench download ../privacy-research/conditions/rewrite/qwen3.5-4b-q4km-gpu-summary-v3.toml
+uv run pbench download ../privacy-research/conditions/rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1.toml
 uv run pytest
 ```
 
@@ -101,7 +105,7 @@ of NVIDIA's libraries:
 $env:UV_NO_SYNC = "1"    # keep `uv run` from installing the CUDA build; set it in your profile
 uv sync --no-group cu132 --group cpu
 uv run pbench download ../privacy-research/conditions/classification/appsi139/embeddinggemma2-gguf-q8-cpu-head-linear-balanced-tuned-limit2048-appsi139-test-half.toml
-uv run pbench download ../privacy-research/conditions/rewrite/qwen3.5-4b-q4km-cpu-summary-v3.toml
+uv run pbench download ../privacy-research/conditions/rewrite/qwen3.5-4b-q4km-cpu-paraphrase-v1.toml
 uv run pytest
 ```
 
@@ -218,8 +222,8 @@ Example `/rewrite` response (abridged):
     "precision": "q4_k_m",
     "device": "gpu",
     "strategy": "prompted",
-    "prompt": "summary-v3",
-    "max_new_tokens": 1024
+    "max_new_tokens": 1024,
+    "prompt": "kids-v1"
   }
 }
 ```
@@ -229,7 +233,7 @@ Example `/rewrite` response (abridged):
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `MODEL_SERVICE_CONDITION` | unset | Condition TOML to run instead of a default condition. It must name a GGUF file. It names its own device, so it cannot be combined with a device |
-| `MODEL_SERVICE_REWRITE_CONDITION` | unset | Rewrite condition TOML to run instead of a default one. It names its own device, and a device may be set beside it |
+| `MODEL_SERVICE_REWRITE_CONDITION` | unset | One rewrite condition TOML to run for every style instead of the three default ones, so all three styles then use its prompt. It names its own device, and a device may be set beside it |
 | `MODEL_SERVICE_DEVICE` | the detected hardware | `gpu` or `cpu`: which default conditions to run, for the classifier and for the rewriter. Cannot be combined with `MODEL_SERVICE_CONDITION` |
 | `MODEL_SERVICE_HOST` | `127.0.0.1` | Must be a loopback address |
 | `MODEL_SERVICE_PORT` | `8000` | Listening port |
@@ -260,7 +264,7 @@ tests/
   test_api.py        routes with a fake classifier and rewriter (no model or GPU needed)
   test_classifier.py default conditions, the label and its scores, and releasing the model
   test_idle.py       when a model is released, with fake models and a fake clock
-  test_rewriter.py   default rewrite conditions, the rewrite's text and status, and releasing the model
+  test_rewriter.py   each style's default rewrite condition and prompt, the rewrite's text and status, and releasing the model
   test_sentences.py  splitter behavior and offsets
   test_settings.py   the GPU or CPU choice, and the condition and device rule
   test_taxonomy.py   taxonomy.json names exactly the benchmark's ten categories
@@ -268,8 +272,8 @@ tests/
 
 ## Not implemented yet
 
-- **The rest of rewriting.** `/rewrite` rewrites one passage with one summary prompt.
-  It has none of the three styles (FR-09 to FR-11). The service itself does not link a
+- **The rest of rewriting.** `/rewrite` rewrites one passage in one of the three styles
+  (FR-09 to FR-11). The service itself does not link a
   rewrite to its source sentences (FR-12), cut a policy into sections (FR-13), report
   progress, or stop a generation (FR-17, FR-18); `api/` does the first three around
   it. It cuts a policy into sections of about 2,000 characters, sends one `/rewrite`
