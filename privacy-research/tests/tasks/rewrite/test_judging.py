@@ -10,6 +10,7 @@ from privacy_bench.core.harness import execute
 from privacy_bench.report.comparisons import parse_comparison
 from privacy_bench.report.summary import summarize
 from privacy_bench.tasks.rewrite import task as task_module
+from privacy_bench.tasks.rewrite.chart import run_labels
 from privacy_bench.tasks.rewrite.data import load_passages
 from privacy_bench.tasks.rewrite.judging import load_checklist, parse_reply, unquoted
 from privacy_bench.tasks.rewrite.strategy import PromptedRewriteStrategy
@@ -114,6 +115,14 @@ def test_recorded_judgments_score_each_run_and_draw_the_chart(judged, tmp_path):
     reply.write_text(reply.read_text(encoding="utf-8").replace("missing", "partial", 1), encoding="utf-8")
     with pytest.raises(ValueError, match="differs from the hash"):
         summarize(task, comparison, runs_root=runs_root)
+
+
+def test_the_chart_names_the_prompt_of_rows_that_would_share_a_label():
+    rows = [{"legend_label": None, "model": "o/m", "precision": "q4_k_m", "condition_label": prompt}
+            for prompt in ("summary-v3", "kids-v1")]
+    other = {"legend_label": "Another model", "model": "o/n", "precision": "bf16", "condition_label": "kids-v1"}
+    assert run_labels([*rows, other]) == ["o/m · Q4_K_M · summary-v3", "o/m · Q4_K_M · kids-v1", "Another model"]
+    assert run_labels(rows[:1]) == ["o/m · Q4_K_M"]
 
 
 def test_record_refuses_quotes_the_rewrite_does_not_contain(judged):
