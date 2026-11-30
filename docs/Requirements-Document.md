@@ -187,7 +187,7 @@ The change is stored as the user's correction, separate from the model's label, 
 
 No rewrite may drop a condition or hedge to read more simply. From W4, sentence 7, *"We may retain account records for up to 30 days after you delete your account, except where a longer period is required by law,"* becomes *"After you delete your account, BrightCart may keep records about it for up to 30 days. If a law says they have to, they may keep them longer."* "Your data is deleted within 30 days" would fail: it drops *may*, widens *account records*, and loses the exception.
 
-The thesis doesn't define an age range or reading level for Kids or Adults, and it describes Adults as aimed at older readers. Reading targets will be set with the client and checked in AR-02.
+The thesis doesn't define an age range or reading level for Kids or Adults, and it describes Adults as aimed at older readers. Simplify for Kids is written for a 13-year-old, which is about US grade 7 to 8 on the Flesch–Kincaid grade. Thirteen is the youngest age most online services accept, because of the US Children's Online Privacy Protection Act (COPPA), so it is the age at which a reader first meets a privacy policy of their own. Simplify for Adults is for readers without a legal background and has no numeric reading target yet: AR-02 measures and reports the grade it reaches, and the target is still to be set with the client.
 
 **FR-12 [Must]** As a user, so that I can check a rewrite against what the policy actually says, I want it shown beside the original, with each part linked to the sentences it came from. *(G3, T8, Q4)*
 
@@ -380,7 +380,7 @@ Policies and results are processed on the user's computer. Nothing is saved unle
 - **Goal:** Analyze rewrites to accept a rewriter and its prompts, with respect to faithfulness and readability, from the reader's and client's point of view, on policy passages with numbers, exceptions, negations, and permissions.
 - **Questions:** Does the rewrite keep every fact and condition? Does it add anything the source doesn't say? Is it easier to read than the source for its audience?
 - **Metrics:** per-rewrite reviewer counts of omitted facts or conditions, changed numbers, dates, or parties, lost negations or hedges, and unsupported additions; readability scores (such as Flesch–Kincaid grade) of the rewrite against the source; reviewer clarity ratings per audience.
-- **Target:** no changed numbers, parties, or negations on the review set. The acceptable omission and addition rate, and the reading levels for Kids and Adults, are set with the client after the first review.
+- **Target:** no changed numbers, parties, or negations on the review set. Simplify for Kids reads at about US grade 7 to 8 on the Flesch–Kincaid grade, the level of a 13-year-old (FR-11). Simplify for Adults has no numeric reading target yet; its grade is measured and reported. The acceptable omission and addition rate, and the reading level for Adults, are set with the client after the first review.
 
 **NFR-07 [Should] Usable and accessible.** *(Q2)*
 
