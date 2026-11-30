@@ -8,13 +8,13 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from .classifier import Classifier, PrivacyBenchClassifier
 from .idle import IdleRelease
 from .rewriter import PrivacyBenchRewriter, Rewriter
 from .sentences import split_sentences
-from .settings import Settings
+from .settings import RewriteStyle, Settings
 from .taxonomy import TAXONOMY
 
 logger = logging.getLogger(__name__)
@@ -26,14 +26,18 @@ class AnalyzeRequest(BaseModel):
 
 
 class RewriteRequest(BaseModel):
+    # The style picks one of the service's own prompts. A request that names a prompt or a file is refused.
+    model_config = ConfigDict(extra="forbid")
+
     text: str = Field(..., min_length=1, description="The passage to rewrite, unchanged.")
+    style: RewriteStyle = Field(..., description="The rewrite style, which picks the prompt.")
 
 
 def create_app(settings: Settings | None = None, classifier: Classifier | None = None,
                rewriter: Rewriter | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     service = classifier or PrivacyBenchClassifier(settings.condition_path, cache_size=settings.cache_size)
-    rewrite_service = rewriter or PrivacyBenchRewriter(settings.rewrite_condition_path)
+    rewrite_service = rewriter or PrivacyBenchRewriter(settings.rewrite_condition_paths)
     idle = IdleRelease((service, rewrite_service), settings.idle_release_seconds)
 
     @asynccontextmanager
@@ -108,7 +112,7 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
     def rewrite(request: RewriteRequest):
         # This waits for an analysis under way, then releases the classifier before the rewriter loads.
         with idle.in_use(rewrite_service):
-            return _rewrite(rewrite_service, settings, request.text)
+            return _rewrite(rewrite_service, settings, request.text, request.style)
 
     return app
 
@@ -170,7 +174,7 @@ def _analyze(service: Classifier, settings: Settings, text: str, include_scores:
     }
 
 
-def _rewrite(service: Rewriter, settings: Settings, text: str) -> dict:
+def _rewrite(service: Rewriter, settings: Settings, text: str, style: str) -> dict:
     if len(text) > settings.max_characters:
         raise HTTPException(
             status_code=413,
@@ -185,7 +189,7 @@ def _rewrite(service: Rewriter, settings: Settings, text: str) -> dict:
         logger.exception("Rewriter failed to load")
         raise HTTPException(status_code=503, detail=f"Rewriter model unavailable: {exc}") from exc
     try:
-        result = service.rewrite(text)
+        result = service.rewrite(text, style)
     except ValueError as exc:
         # The passage and the output do not fit the model's context. Nothing is truncated; the reason says by how much.
         raise HTTPException(status_code=413, detail=str(exc)) from exc
@@ -198,5 +202,6 @@ def _rewrite(service: Rewriter, settings: Settings, text: str) -> dict:
         "rewrite": result.text,
         "status": result.status,
         "output_tokens": result.output_tokens,
-        "model": metadata,
+        # The model's metadata lists every style's prompt; a rewrite names the one that produced it.
+        "model": {**{key: value for key, value in metadata.items() if key != "prompts"}, "prompt": result.prompt},
     }

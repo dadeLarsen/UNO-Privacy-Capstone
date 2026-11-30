@@ -155,24 +155,18 @@ def rewritten_section(
     style: RewriteStyle,
     model_client: ModelServiceClient,
 ) -> tuple[ModelProfile, Rewrite]:
-    body = model_client.rewrite(" ".join(sentence.text for sentence in section))
+    # The style picks modelService's prompt; the model profile it returns names the prompt that wrote the rewrite.
+    body = model_client.rewrite(" ".join(sentence.text for sentence in section), style.value)
     model = ModelProfile.model_validate(body["model"])
     status = body["status"]
     if status == "empty":
         raise ValueError("The model service returned an empty rewrite.")
     if status not in STATUS_WARNINGS:
         raise ValueError(f"The model service returned an unknown rewrite status: {status!r}.")
-    # modelService runs one prompt, so the style changes nothing yet; say so rather than imply otherwise.
-    warnings = [
-        f"Every style uses the evaluated {model.prompt} prompt, including {style.value}; "
-        "style-specific prompts have not been evaluated."
-    ]
-    if STATUS_WARNINGS[status]:
-        warnings.append(STATUS_WARNINGS[status])
 
     return model, Rewrite(
         id=uuid4(),
         text=body["rewrite"],
         source_sentence_ids=[sentence.id for sentence in section],
-        warnings=warnings,
+        warnings=[STATUS_WARNINGS[status]] if STATUS_WARNINGS[status] else [],
     )

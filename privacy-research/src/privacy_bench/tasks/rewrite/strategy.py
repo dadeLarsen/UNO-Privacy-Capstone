@@ -49,8 +49,10 @@ class PromptedRewriteStrategy:
         identity = snapshot_identity(self.model["id"], self.model["revision"], snapshot)
         return {**identity, **self._backend.load()}
 
-    def prepare(self, passage) -> dict:
-        messages = render(self.prompt, passage)
+    def prepare(self, passage, prompt: dict | None = None) -> dict:
+        # A run renders the condition's prompt. The model service passes another loaded prompt, so that one
+        # model in memory writes for several conditions that differ only in their prompt.
+        messages = render(prompt or self.prompt, passage)
         return {"messages": messages, "chat": self._backend.encode(messages["user"], system=messages["system"])}
 
     def describe(self, prepared) -> dict:

@@ -172,7 +172,7 @@ def with_rewrite(default_handler, **changes):
     return handler
 
 
-def test_rewrite_job_returns_source_linked_text_and_warnings(
+def test_rewrite_job_returns_source_linked_text_from_the_prompt_of_its_style(
     default_model_service_handler,
     model_client_factory,
 ) -> None:
@@ -188,16 +188,15 @@ def test_rewrite_job_returns_source_linked_text_and_warnings(
         policy_id, job = rewrite_job(client, {"style": "simplify_for_kids", "sentence_ids": [1]})
         snapshot = client.get(f"/api/v1/policies/{policy_id}/results").json()
 
-    assert sent == [{"text": "We share it with marketing partners."}]
+    assert sent == [{"text": "We share it with marketing partners.", "style": "simplify_for_kids"}]
     assert job["status"] == "succeeded", job
     result = job["result"]
     assert result["kind"] == "rewrite"
     assert result["style"] == "simplify_for_kids"
-    assert result["model"]["prompt"] == "summary-v3"
+    assert result["model"]["prompt"] == "prompt-of-simplify_for_kids"
     assert result["model"]["taxonomy_id"] is None
     assert result["rewrites"][0]["source_sentence_ids"] == [1]
-    [warning] = result["rewrites"][0]["warnings"]
-    assert "summary-v3" in warning and "simplify_for_kids" in warning
+    assert result["rewrites"][0]["warnings"] == []
     assert snapshot["rewrites"][0]["text"] == "We use your email for promotions."
 
 
@@ -380,7 +379,7 @@ def test_rewrite_status_adds_a_warning(
     with TestClient(app) as client:
         _, job = rewrite_job(client, {"style": "paraphrase"})
     assert job["status"] == "succeeded", job
-    assert len(job["result"]["rewrites"][0]["warnings"]) == 2
+    assert len(job["result"]["rewrites"][0]["warnings"]) == 1
 
 
 @pytest.mark.parametrize("changes", [{"status": "empty", "rewrite": ""}, {"status": "missing"}])

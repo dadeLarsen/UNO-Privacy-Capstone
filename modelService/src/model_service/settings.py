@@ -9,13 +9,16 @@ head and the same GGUF file through llama.cpp on the GPU or on the CPU. The devi
 picks between them and is detected when unset. A condition names its own device, so
 it cannot be combined with one.
 
-The rewriter has two default conditions of its own, picked by the same device. A
-rewrite condition replaces them and names its own device too.
+The rewriter has one default condition per rewrite style for each device, and the same
+device picks among them. They differ only in the prompt, so one model writes every
+style. A rewrite condition replaces all of a device's defaults, so every style then
+uses its prompt, and it names its own device too.
 """
 
 from dataclasses import dataclass
 import os
 from pathlib import Path
+from typing import Literal, get_args
 
 from privacy_bench.models.gguf_chat_model import gpu_offload_supported
 
@@ -29,9 +32,13 @@ DEFAULT_CONDITIONS = {
     "cpu": CONDITIONS / "embeddinggemma2-gguf-q8-cpu-head-linear-balanced-tuned-limit2048-appsi139-test-half.toml",
 }
 REWRITE_CONDITIONS = REPO_ROOT / "privacy-research" / "conditions" / "rewrite"
+# The styles a rewrite request may name. A request never names a prompt or a file.
+RewriteStyle = Literal["paraphrase", "simplify_for_kids", "simplify_for_adults"]
+REWRITE_PROMPTS = dict(zip(get_args(RewriteStyle), ("summary-v3", "summary-v3", "summary-v3")))
 DEFAULT_REWRITE_CONDITIONS = {
-    "gpu": REWRITE_CONDITIONS / "qwen3.5-4b-q4km-gpu-summary-v3.toml",
-    "cpu": REWRITE_CONDITIONS / "qwen3.5-4b-q4km-cpu-summary-v3.toml",
+    device: {style: REWRITE_CONDITIONS / f"qwen3.5-4b-q4km-{device}-{prompt}.toml"
+             for style, prompt in REWRITE_PROMPTS.items()}
+    for device in ("gpu", "cpu")
 }
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 DEFAULT_CORS_ORIGINS = (
@@ -104,7 +111,7 @@ class Settings:
                 "default conditions. Check --condition, --device, MODEL_SERVICE_CONDITION, and "
                 "MODEL_SERVICE_DEVICE."
             )
-        for path in (self.condition_path, self.rewrite_condition_path):
+        for path in (self.condition_path, *self.rewrite_condition_paths.values()):
             if not path.is_file():
                 raise ValueError(f"Condition file does not exist: {path}")
         if self.host not in LOOPBACK_HOSTS:
@@ -126,9 +133,11 @@ class Settings:
         return self.condition or DEFAULT_CONDITIONS[self.device or detect_device()]
 
     @property
-    def rewrite_condition_path(self) -> Path:
-        """The rewrite condition to run: the one given, else the default for the device, detected when unset."""
-        return self.rewrite_condition or DEFAULT_REWRITE_CONDITIONS[self.device or detect_device()]
+    def rewrite_condition_paths(self) -> dict[str, Path]:
+        """Each style's rewrite condition: the one given for all of them, else the defaults for the device."""
+        if self.rewrite_condition is not None:
+            return dict.fromkeys(get_args(RewriteStyle), self.rewrite_condition)
+        return DEFAULT_REWRITE_CONDITIONS[self.device or detect_device()]
 
     @classmethod
     def from_env(cls) -> "Settings":

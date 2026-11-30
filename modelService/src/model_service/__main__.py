@@ -21,7 +21,8 @@ def main(argv=None) -> None:
         "--condition", type=Path, help="Classification condition TOML to run instead of a default one."
     )
     parser.add_argument(
-        "--rewrite-condition", type=Path, help="Rewrite condition TOML to run instead of a default one."
+        "--rewrite-condition", type=Path,
+        help="Rewrite condition TOML to run for every style instead of the default ones.",
     )
     parser.add_argument(
         "--device",

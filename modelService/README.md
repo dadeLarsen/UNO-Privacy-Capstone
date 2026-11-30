@@ -29,7 +29,7 @@ memory together.
 | `GET /categories` | — | The ten categories, definitions, display names, and colors |
 | `POST /analyze` | JSON `{"text": "...", "include_scores": false}` | One label per sentence, with exact character offsets |
 | `POST /analyze/upload` | multipart `.txt` file, optional `include_scores` query | Same response as `/analyze` |
-| `POST /rewrite` | JSON `{"text": "..."}` | One plain-language rewrite of the passage |
+| `POST /rewrite` | JSON `{"text": "...", "style": "paraphrase"}` | One rewrite of the passage in that style |
 
 Each sentence in the response has `id`, `text`, `start`, `end`, `label_id`, and
 `label`. `start` and `end` are offsets into the policy exactly as submitted, so the
@@ -43,8 +43,14 @@ an `error` that gives the reason, and every other sentence keeps its label. With
 `include_scores`, its `scores` is `null` too. The default conditions take 2,048 tokens
 per sentence; the longest sentence in the benchmark's two datasets has 472.
 
+`/rewrite` needs a `style`: `paraphrase`, `simplify_for_kids`, or
+`simplify_for_adults`. The style picks one of the service's own prompts. A request
+cannot name a prompt or a file, and one with any other field is refused with status 422.
+
 `/rewrite` returns `rewrite`, the text, with `status`, `output_tokens`, and the `model`
-that wrote it, which names the prompt. `status` is the benchmark's check of the output:
+that wrote it, whose `prompt` names the prompt file that produced this rewrite.
+`/health` lists every style's prompt under `rewriter.prompts` once the rewriter has
+loaded. `status` is the benchmark's check of the output:
 `valid`, `truncated` when the output limit of 1,024 tokens cut it, `empty`, or
 `reasoning` when the model left reasoning tags in it. The passage, the prompt, and the
 output must fit the model's context of 4,096 tokens together. A passage that does not
@@ -158,7 +164,7 @@ curl.exe http://127.0.0.1:8000/health
 
 curl.exe -X POST "http://127.0.0.1:8000/analyze/upload?include_scores=true" -F "file=@policy.txt"
 
-'{"text":"We may retain account records for up to 30 days after you delete your account, except where a longer period is required by law."}' |
+'{"style":"simplify_for_kids","text":"We may retain account records for up to 30 days after you delete your account, except where a longer period is required by law."}' |
   curl.exe -X POST http://127.0.0.1:8000/rewrite -H "Content-Type: application/json" -d "@-"
 ```
 

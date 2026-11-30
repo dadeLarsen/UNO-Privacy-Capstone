@@ -1,8 +1,10 @@
 """Adapter between the HTTP service and the benchmark's rewrite strategy.
 
-Like the classifier, the rewriter is a pinned ``privacy_bench`` condition: it names the
-GGUF file, the prompt file, the seed, and the output limit, so the service rewrites a
-passage exactly as a benchmark run of that condition does.
+Like the classifier, the rewriter runs pinned ``privacy_bench`` conditions, one per
+rewrite style: each names the GGUF file, the prompt file, the seed, and the output
+limit, so the service rewrites a passage exactly as a benchmark run of that style's
+condition does. The conditions differ only in the prompt, so one loaded model writes
+every style.
 """
 
 from dataclasses import dataclass
@@ -23,6 +25,8 @@ class Rewrite:
     # The benchmark's verdict on the output: valid, truncated (the output limit cut it), empty, or reasoning.
     status: str
     output_tokens: int
+    # The name of the prompt file that produced the text.
+    prompt: str
 
 
 class Rewriter(Protocol):
@@ -32,22 +36,40 @@ class Rewriter(Protocol):
     def metadata(self) -> dict | None:
         """Return the model's metadata, or None before its first load. A release keeps it, and it never waits."""
 
-    def rewrite(self, text: str) -> Rewrite:
-        """Rewrite one passage. Raises ValueError for a passage that does not fit the model's context."""
+    def rewrite(self, text: str, style: str) -> Rewrite:
+        """Rewrite one passage in one style. Raises ValueError for a passage that does not fit the model's context."""
 
     def release(self) -> None:
         """Free the model's memory. The next load brings the model back."""
 
 
-class PrivacyBenchRewriter:
-    """Run one pinned rewrite condition on arbitrary passages."""
+def _apart_from_the_prompt(condition) -> dict:
+    values = condition.as_dict()
+    return {**values, "name": None, "options": {**values["options"], "prompt": None}}
 
-    def __init__(self, condition_path: Path):
-        condition = load_condition(condition_path)
-        if condition.task != "rewrite":
-            raise ValueError(f"The rewrite route needs a rewrite condition, not {condition.task!r}: {condition_path}")
-        self._condition = condition
-        self._strategy = get_task(condition.task).build_strategy(condition)
+
+class PrivacyBenchRewriter:
+    """Run each style's pinned rewrite condition on arbitrary passages, with one model for all of them."""
+
+    def __init__(self, condition_paths: dict[str, Path]):
+        conditions = {style: load_condition(path) for style, path in condition_paths.items()}
+        for style, condition in conditions.items():
+            if condition.task != "rewrite":
+                raise ValueError(f"The rewrite route needs a rewrite condition, not {condition.task!r}: "
+                                 f"{condition_paths[style]}")
+        # The model is loaded from the first condition and writes for all of them.
+        self._condition = next(iter(conditions.values()))
+        shared = _apart_from_the_prompt(self._condition)
+        for condition in conditions.values():
+            other = _apart_from_the_prompt(condition)
+            differing = [key for key in shared if shared[key] != other[key]]
+            if differing:
+                raise ValueError(f"The rewrite conditions of the styles may differ only in their prompt, but "
+                                 f"{condition.name} differs from {self._condition.name} in: {', '.join(differing)}")
+        task = get_task(self._condition.task)
+        # Building a strategy reads its prompt file and loads no model, so a missing prompt fails here, at startup.
+        self._prompts = {style: task.build_strategy(condition).prompt for style, condition in conditions.items()}
+        self._strategy = task.build_strategy(self._condition)
         self._lock = RLock()
         self._loaded = False
         self._metadata: dict | None = None
@@ -68,7 +90,7 @@ class PrivacyBenchRewriter:
                 "precision": loaded.get("precision"),
                 "device": loaded.get("device"),
                 "strategy": self._strategy.name,
-                "prompt": self._strategy.prompt["name"],
+                "prompts": {style: prompt["name"] for style, prompt in self._prompts.items()},
                 "max_new_tokens": loaded.get("max_new_tokens"),
             }
             self._loaded = True
@@ -88,12 +110,13 @@ class PrivacyBenchRewriter:
             # reference cycle. llama.cpp then returns its memory, whichever thread releases.
             gc.collect()
 
-    def rewrite(self, text: str) -> Rewrite:
+    def rewrite(self, text: str, style: str) -> Rewrite:
         if not isinstance(text, str) or not text.strip():
             raise ValueError("text must be a nonempty string")
+        prompt = self._prompts[style]
         with self._lock:
             self.load()
             # prepare() refuses a passage whose prompt and output do not fit the context; nothing is truncated.
-            response = self._strategy.predict(self._strategy.prepare(SimpleNamespace(text=text)))
+            response = self._strategy.predict(self._strategy.prepare(SimpleNamespace(text=text), prompt))
             return Rewrite(text=output_text(response), status=status(response),
-                           output_tokens=response["output_tokens"])
+                           output_tokens=response["output_tokens"], prompt=prompt["name"])
