@@ -426,7 +426,8 @@ button.rail-toggle:hover {
 
 .sentence-num {
   font-size: var(--text-meta);
-  line-height: 23px;
+  /* One line of the sentence beside it, so the number sits on the sentence's first line. */
+  line-height: calc(var(--text-read) * 1.55);
   color: var(--ink-muted);
 }
 
@@ -448,7 +449,7 @@ button.rail-toggle:hover {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding-top: 3px;
+  padding-top: 4px;
   font-size: var(--text-meta);
   font-weight: 600;
   line-height: 1.3;
