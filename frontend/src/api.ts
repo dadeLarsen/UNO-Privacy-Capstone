@@ -36,6 +36,8 @@ export type Sentence = {
   text: string
   start: number
   end: number
+  // A line the policy marks as a heading with `# `. The text is without the mark, and a rewrite keeps it as it is.
+  heading: boolean
   label_id: number | null
   label: string | null
   scores?: number[] | null

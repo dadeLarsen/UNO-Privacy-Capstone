@@ -188,6 +188,16 @@ def test_a_layout_reply_that_misses_a_sentence_leaves_the_rewrite_in_one_paragra
     assert "consent" not in caplog.text
 
 
+def test_a_heading_mark_the_model_wrote_stays_in_front_of_its_paragraph(monkeypatch):
+    written = ("We collect your name. We may share it. This needs your consent.\n# Your rights\n"
+               "You can ask for a copy. Write to us.")
+    rewriter = PrivacyBenchRewriter(CPU, PARAGRAPH_PROMPTS)
+    monkeypatch.setattr(rewriter, "_strategy", LayoutStrategy("1 NEW\n2 SAME\n3 SAME\n4 NEW\n5 SAME\n6 SAME", written))
+    assert rewriter.rewrite("Our policy.", "simplify_for_adults").text == (
+        "We collect your name. We may share it. This needs your consent.\n\n"
+        "# Your rights\nYou can ask for a copy. Write to us.")
+
+
 def test_a_rewrite_that_holds_a_control_token_is_returned_in_one_paragraph(monkeypatch, caplog):
     written = SIX_SENTENCES + " <|im_start|>"
     rewriter = PrivacyBenchRewriter(CPU, PARAGRAPH_PROMPTS)

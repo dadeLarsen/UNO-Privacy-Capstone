@@ -25,7 +25,7 @@ Data, configuration, and results entries have a status:
 | --- | --- |
 | [docs/](docs/) | Requirements and design for the app |
 | [run.py](run.py) | `python run.py setup` installs the model service, API, and frontend and downloads the pinned models; `python run.py` starts all three on localhost |
-| [frontend/](frontend/) | The browser interface, React and TypeScript on Vite; [src/api.ts](frontend/src/api.ts) is its client for `api/`, [src/App.tsx](frontend/src/App.tsx) is the page, [src/SentenceMap.tsx](frontend/src/SentenceMap.tsx) is its sentence map with each rewrite beside the sentences it came from, and [src/RewritePanel.tsx](frontend/src/RewritePanel.tsx) is its rewrite toolbar |
+| [frontend/](frontend/) | The browser interface, React and TypeScript on Vite; [src/api.ts](frontend/src/api.ts) is its client for `api/`, [src/App.tsx](frontend/src/App.tsx) is the page, [src/paste.ts](frontend/src/paste.ts) reads a pasted web page's headings and list items from the clipboard's HTML and marks them in the text, [src/SentenceMap.tsx](frontend/src/SentenceMap.tsx) is its sentence map with each rewrite beside the sentences it came from, under its section's headings, and [src/RewritePanel.tsx](frontend/src/RewritePanel.tsx) is its rewrite toolbar |
 | [api/](api/) | The localhost-only frontend-facing API: uploads, classifications, summaries, and jobs |
 | [modelService/](modelService/) | The localhost-only model service: classifies a policy and returns one category per sentence, and rewrites a passage |
 | [privacy-research/](privacy-research/) | The model benchmark: a self-contained Python project with its own environment |
@@ -51,7 +51,7 @@ finished sections.
 | --- | --- | --- |
 | [README.md](api/README.md) | Current | Setup, run, routes, configuration, tests, and what is not implemented |
 | [pyproject.toml](api/pyproject.toml) | Current | Dependencies and test configuration |
-| [src/api_service/](api/src/api_service/) | Current | `app.py` routes and jobs, `schemas.py` Pydantic contract, `client.py` modelService adapter, `store.py` in-memory state, `generation.py`, `errors.py`, `settings.py`, and `__main__.py` |
+| [src/api_service/](api/src/api_service/) | Current | `app.py` routes and jobs, `schemas.py` Pydantic contract, `client.py` modelService adapter, `store.py` in-memory state, `generation.py` (summaries, and the cut of a rewrite into sections, one at each marked heading), `errors.py`, `settings.py`, and `__main__.py` |
 | [tests/](api/tests/) | Current | Contract tests with a fake modelService; no model or GPU needed |
 
 ## Model service: [modelService/](modelService/)
@@ -68,7 +68,7 @@ which the rewriter marks where its paragraphs start.
 | --- | --- | --- |
 | [README.md](modelService/README.md) | Current | Setup, run, API examples, configuration, and what is not implemented |
 | [pyproject.toml](modelService/pyproject.toml) | Current | Dependencies, the CUDA and CPU groups for llama-cpp-python, and the `model-service` command |
-| [src/model_service/](modelService/src/model_service/) | Current | `app.py` routes, `classifier.py` and `rewriter.py` benchmark adapters (the rewriter also lays a rewrite out in paragraphs for a style that names a layout prompt), `idle.py` which keeps one model in memory and releases it when the service is idle, `sentences.py` splitter, `settings.py` configuration and the GPU or CPU choice, and `taxonomy.py` with `taxonomy.json`, the benchmark's ten categories plus each one's display name, definition, and color |
+| [src/model_service/](modelService/src/model_service/) | Current | `app.py` routes, `classifier.py` and `rewriter.py` benchmark adapters (the rewriter also lays a rewrite out in paragraphs for a style that names a layout prompt), `idle.py` which keeps one model in memory and releases it when the service is idle, `sentences.py` splitter, which also reads a line marked with `#` as a heading, `settings.py` configuration and the GPU or CPU choice, and `taxonomy.py` with `taxonomy.json`, the benchmark's ten categories plus each one's display name, definition, and color |
 | [tests/](modelService/tests/) | Current | API and one-model-in-memory tests with fake models, and classifier, rewriter, splitter, settings, and taxonomy tests; no model or GPU needed |
 
 ## App requirements: [docs/](docs/)

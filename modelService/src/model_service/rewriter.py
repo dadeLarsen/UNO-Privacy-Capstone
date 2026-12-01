@@ -179,5 +179,6 @@ class PrivacyBenchRewriter:
             logger.warning("The layout reply did not mark all %d sentences; the rewrite stays in one paragraph",
                            len(sentences))
             return rewrite
-        cuts = [sentences[number - 1].start for number in starts]
+        # A paragraph starts where the sentence before it ends, so a mark in front of its first sentence stays with it.
+        cuts = [sentences[number - 2].end for number in starts]
         return "\n\n".join(rewrite[start:end].strip() for start, end in zip([0, *cuts], [*cuts, len(rewrite)]))

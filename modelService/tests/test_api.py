@@ -129,6 +129,18 @@ def test_analyze_returns_sentence_offsets_and_labels(client):
     assert first["label"] == "First Party Collection/Use"
     assert second["label_id"] == 1
     assert second["label"] == "Third Party Sharing/Collection"
+    assert (first["heading"], second["heading"]) == (False, False)
+
+
+def test_analyze_marks_a_heading_line_and_gives_its_text_without_the_mark(client, classifier):
+    text = "# What we collect\nWe collect your email."
+    heading, sentence = client.post("/analyze", json={"text": text}).json()["sentences"]
+    assert (heading["text"], heading["heading"], text[heading["start"]:heading["end"]]) == (
+        "What we collect", True, "What we collect")
+    assert (sentence["text"], sentence["heading"]) == ("We collect your email.", False)
+    # A heading gets a label like any sentence, from its words alone.
+    assert classifier.calls == ["What we collect", "We collect your email."]
+    assert heading["label_id"] == 8
 
 
 def test_scores_are_optional(client):

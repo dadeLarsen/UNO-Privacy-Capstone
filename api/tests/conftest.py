@@ -79,12 +79,17 @@ def model_service_handler(request: httpx.Request) -> httpx.Response:
             if not span:
                 continue
             start = match.start() + match.group().index(span)
+            # Also like the splitter: a line marked with "# " is a heading, and its text is without the mark.
+            heading = span.startswith("# ")
+            if heading:
+                start, span = start + 2, span[2:]
             label_id = 8 if "collect" in span.lower() else 1
             sentence = {
                 "id": len(sentences),
                 "text": span,
                 "start": start,
                 "end": start + len(span),
+                "heading": heading,
                 "label_id": label_id,
                 "label": NAMES[label_id],
             }

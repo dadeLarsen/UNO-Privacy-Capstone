@@ -46,11 +46,17 @@ own because asking for them in the rewrite prompt made the model drop key facts
 | `POST /analyze/upload` | multipart `.txt` file, optional `include_scores` query | Same response as `/analyze` |
 | `POST /rewrite` | JSON `{"text": "...", "style": "paraphrase"}` | One rewrite of the passage in that style |
 
-Each sentence in the response has `id`, `text`, `start`, `end`, `label_id`, and
-`label`. `start` and `end` are offsets into the policy exactly as submitted, so the
+Each sentence in the response has `id`, `text`, `start`, `end`, `heading`, `label_id`,
+and `label`. `start` and `end` are offsets into the policy exactly as submitted, so the
 UI can highlight the original text without re-splitting it. `label_id` follows
 `privacy_bench.tasks.classification.taxonomy`, the category order the model was
 fitted on.
+
+A blank line ends a sentence, also in a file with Windows line ends. A line that starts
+with one to six `#` and a space is a heading, as in Markdown. It is one sentence
+whatever punctuation it holds, `heading` is true for it, and its `text` and offsets
+leave out the mark. A heading gets a label like any sentence. The service does not
+guess at headings: a line without the mark is ordinary text.
 
 A sentence the model cannot classify, such as one over the condition's token limit,
 does not fail the request. It comes back with `label_id` and `label` set to `null` and

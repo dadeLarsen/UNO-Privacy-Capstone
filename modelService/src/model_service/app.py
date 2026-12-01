@@ -149,7 +149,8 @@ def _analyze(service: Classifier, settings: Settings, text: str, include_scores:
 
     results = []
     for sentence in sentences:
-        item = {"id": sentence.index, "text": sentence.text, "start": sentence.start, "end": sentence.end}
+        item = {"id": sentence.index, "text": sentence.text, "start": sentence.start, "end": sentence.end,
+                "heading": sentence.heading}
         try:
             classification = service.classify(sentence.text)
         except ValueError as exc:

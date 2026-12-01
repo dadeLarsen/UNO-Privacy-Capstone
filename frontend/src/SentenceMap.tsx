@@ -160,6 +160,10 @@ function SentenceMap({
   }
 
   const blocks = blocksOf(rewriteJob, rewrites)
+  // A rewrite keeps the headings of its section as they are, so the page puts them above it.
+  const headingsOf = (ids: number[]) => sentences.filter((sentence) => sentence.heading && ids.includes(sentence.id))
+  const headingLines = (headings: Sentence[]) =>
+    headings.map((heading) => <p className="rewrite-heading" key={heading.id}>{heading.text}</p>)
   // Without a rewrite there is nothing to switch between.
   const shown = blocks.length ? view : 'original'
   const written = blocks.flatMap((block) => (block.rewrite ? [block.rewrite] : []))
@@ -175,10 +179,14 @@ function SentenceMap({
   const style = rewriteJob?.result?.kind === 'rewrite' ? rewriteJob.result.style : null
   const ending = rewriteJob?.status === 'cancelled' ? ', cancelled' : rewriteJob?.status === 'failed' ? ', failed' : ' so far'
 
-  // Copies the rewrite as the page shows it: the sections that have one, in order, a blank line between them.
+  // Copies the rewrite as the page shows it: the sections that have one, in order, each under its headings,
+  // a blank line between them.
   async function copyRewrite() {
+    const parts = blocks.flatMap((block) =>
+      block.rewrite ? [...headingsOf(block.ids).map((heading) => heading.text), block.rewrite.text] : [],
+    )
     try {
-      await navigator.clipboard.writeText(written.map((rewrite) => rewrite.text).join('\n\n'))
+      await navigator.clipboard.writeText(parts.join('\n\n'))
       setCopyNote('Copied')
       setTimeout(() => setCopyNote(''), 3000)
     } catch (cause: unknown) {
@@ -204,7 +212,7 @@ function SentenceMap({
     return (
       <div
         aria-pressed={isSelected}
-        className={`sentence ${isVisible ? 'is-highlighted' : ''} ${isSelected ? 'is-selected' : ''} ${isCited ? 'is-cited' : ''}`}
+        className={`sentence ${sentence.heading ? 'is-heading' : ''} ${isVisible ? 'is-highlighted' : ''} ${isSelected ? 'is-selected' : ''} ${isCited ? 'is-cited' : ''}`}
         id={`sentence-${sentence.id + 1}`}
         key={sentence.id}
         onClick={(event) => onPick(sentence.id, event.shiftKey)}
@@ -240,6 +248,7 @@ function SentenceMap({
       <div className={`row-rewrite ${block.rewrite ? '' : 'is-pending'}`}>
         {/* Shown where the rewrite stands under its sentences and no column head names it. */}
         <span className="rewrite-label">Rewrite</span>
+        {headingLines(headingsOf(block.ids))}
         <p>{block.rewrite ? block.rewrite.text : pendingNote(rewriteJob, index)}</p>
         {sourceLinks(block.ids)}
         {own.length > 0 && (
@@ -336,7 +345,14 @@ function SentenceMap({
             <div className="policy-row policy-card" key={row.sentences[0].id}>
               {shown !== 'rewrite' && <div className="sentence-list">{row.sentences.map(sentenceRow)}</div>}
               {shown !== 'original' &&
-                (row.block ? blockCell(row.block, row.index) : <p className="row-outside">Not selected for this rewrite.</p>)}
+                (row.block ? (
+                  blockCell(row.block, row.index)
+                ) : row.sentences.every((sentence) => sentence.heading) ? (
+                  // Headings with nothing under them have nothing to rewrite, and stand as they are.
+                  <div className="row-rewrite">{headingLines(row.sentences)}</div>
+                ) : (
+                  <p className="row-outside">Not selected for this rewrite.</p>
+                ))}
             </div>
           ),
         )}

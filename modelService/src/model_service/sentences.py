@@ -4,7 +4,8 @@ The splitter never rewrites or normalizes the policy. It only chooses spans, so 
 label can point back to the exact characters the model saw (FR-01, FR-04). Punctuation
 inside common abbreviations and decimals, or after a section number, does not end a
 sentence, and a blank line is a hard boundary so headings without punctuation stay
-separate.
+separate. A line that starts with one to six ``#`` and a space is a heading, as in
+Markdown: its text is one span whatever it holds, and its mark is in no span.
 """
 
 from dataclasses import dataclass
@@ -12,7 +13,8 @@ import re
 
 TERMINATORS = ".!?"
 CLOSERS = "\"')]}\u201d\u2019"
-PARAGRAPH_BREAK = re.compile(r"\n[ \t]*\n")
+# A blank line, also with Windows line ends, or a heading line. Both bound the spans that are split further.
+BOUNDARY = re.compile(r"\n[ \t\r]*\n|^[ \t]*#{1,6}[ \t]+(?P<heading>\S[^\n]*)", re.MULTILINE)
 # Lowercase, without surrounding punctuation. Keep this list small and conservative.
 ABBREVIATIONS = frozenset(
     {
@@ -31,6 +33,8 @@ class Sentence:
     text: str
     start: int
     end: int
+    # A heading line of the policy, without its mark.
+    heading: bool = False
 
 
 def split_sentences(text: str) -> list[Sentence]:
@@ -38,8 +42,10 @@ def split_sentences(text: str) -> list[Sentence]:
         raise TypeError("text must be a string")
     sentences: list[Sentence] = []
     cursor = 0
-    for match in PARAGRAPH_BREAK.finditer(text):
+    for match in BOUNDARY.finditer(text):
         _split_span(text, cursor, match.start(), sentences)
+        if match["heading"]:
+            _append(text, match.start("heading"), match.end("heading"), sentences, heading=True)
         cursor = match.end()
     _split_span(text, cursor, len(text), sentences)
     return sentences
@@ -66,13 +72,13 @@ def _split_span(text: str, start: int, end: int, sentences: list[Sentence]) -> N
     _append(text, cursor, end, sentences)
 
 
-def _append(text: str, start: int, end: int, sentences: list[Sentence]) -> None:
+def _append(text: str, start: int, end: int, sentences: list[Sentence], heading: bool = False) -> None:
     while start < end and text[start].isspace():
         start += 1
     while end > start and text[end - 1].isspace():
         end -= 1
     if start < end:
-        sentences.append(Sentence(index=len(sentences), text=text[start:end], start=start, end=end))
+        sentences.append(Sentence(index=len(sentences), text=text[start:end], start=start, end=end, heading=heading))
 
 
 def _is_abbreviation(text: str, punctuation_start: int, sentence_start: int) -> bool:

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent } from 'react'
 import {
   ApiError,
   cancelJob,
@@ -16,6 +16,7 @@ import {
   type RewriteStyle,
 } from './api'
 import './App.css'
+import { markedText } from './paste'
 import RewritePanel from './RewritePanel'
 import SentenceMap from './SentenceMap'
 
@@ -178,6 +179,17 @@ function App() {
     })
   }
 
+  // A page copied in a browser brings its markup. Where that names headings or list items, the text box
+  // gets the text with them marked; any other paste goes in as the browser's own plain text.
+  function onPaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+    const marked = markedText(event.clipboardData.getData('text/html'))
+    if (marked === null) return
+    event.preventDefault()
+    const box = event.currentTarget
+    box.setRangeText(marked, box.selectionStart, box.selectionEnd, 'end')
+    load({ text: box.value, typed: true })
+  }
+
   async function onFileChange(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target
     const file = input.files?.[0]
@@ -336,7 +348,15 @@ function App() {
             aria-label="Privacy policy text"
             value={source.text}
             onChange={(event) => load({ text: event.target.value, typed: true })}
+            onPaste={onPaste}
           />
+          {/* Explains the marks only to a reader who has some, such as after a paste from a web page. */}
+          {sentences?.some((sentence) => sentence.heading) && (
+            <p className="input-hint">
+              Lines that start with <code>#</code> are headings. A rewrite keeps each heading as it is and starts a new
+              section under it.
+            </p>
+          )}
           <div className="action-row">
             <span className="character-count">
               {source.text.length.toLocaleString()} characters
