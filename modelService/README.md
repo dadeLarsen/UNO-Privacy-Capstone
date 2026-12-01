@@ -26,6 +26,16 @@ rewrites were judged. Checked on the desktop's GPU, the service's rewrites of 80
 benchmark passages, asked for in the three styles in turn, equal the benchmark runs'
 word for word. The classifier and the rewriter are never in memory together.
 
+A Simplify for Adults rewrite gets a second step, which lays it out in short paragraphs
+(FR-11). The same loaded model reads the finished rewrite as numbered sentences, under
+the `paragraphs-v1` prompt, and marks each sentence as the start of a paragraph or as
+part of the one before. The service then puts a blank line before each sentence marked
+as a start, in the rewrite's own text, so the step cannot change a word. It skips a
+rewrite of four sentences or fewer. If the reply does not mark every sentence, the
+rewrite stays in one paragraph and the log says so. The paragraphs are a step of their
+own because asking for them in the rewrite prompt made the model drop key facts
+(`privacy-research/docs/rewriting-findings.md`).
+
 ## What it does
 
 | Route | Input | Output |
@@ -55,7 +65,9 @@ cannot name a prompt or a file, and one with any other field is refused with sta
 `/rewrite` returns `rewrite`, the text, with `status`, `output_tokens`, and the `model`
 that wrote it, whose `prompt` names the prompt file that produced this rewrite.
 `/health` lists every style's prompt under `rewriter.prompts` once the rewriter has
-loaded. `status` is the benchmark's check of the output:
+loaded, and the layout prompt of each style that has one under
+`rewriter.paragraph_prompts`. A blank line in `rewrite` separates two paragraphs.
+`status` is the benchmark's check of the output:
 `valid`, `truncated` when the output limit of 1,024 tokens cut it, `empty`, or
 `reasoning` when the model left reasoning tags in it. The passage, the prompt, and the
 output must fit the model's context of 4,096 tokens together. A passage that does not
@@ -150,7 +162,9 @@ rewrite, the process's working set peaked at 4.4 GiB on the CPU, and its GPU mem
 at 3.6 GiB on the GPU. These figures are from the `summary-v3` prompt, which the
 service ran for every style before. The style prompts write longer rewrites, and in
 the benchmark a passage takes about one and a half times as long with them
-(`privacy-research/docs/rewriting-findings.md`).
+(`privacy-research/docs/rewriting-findings.md`). The layout step of Simplify for Adults
+comes on top: on the benchmark's passages it added 0.16 s a passage on the GPU and
+2.9 s on the CPU, about a fifth of the CPU's time for the rewrite.
 
 The service also releases the loaded model after 300 seconds without an analyze or
 rewrite request, on the GPU and on the CPU; `MODEL_SERVICE_IDLE_RELEASE_SECONDS`

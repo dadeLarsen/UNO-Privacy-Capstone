@@ -48,7 +48,9 @@ block points back to the original sentence spans.
   exact text to modelService, and stores each returned rewrite with its sentences' IDs
   as `source_sentence_ids`. The API passes the job's `style` to modelService, which
   has one prompt for each style; the result's `model.prompt` names the prompt that
-  wrote it. A rewrite's `warnings` are empty unless modelService marks the rewrite
+  wrote it. A rewrite's `text` is passed on unchanged: modelService lays a Simplify
+  for Adults rewrite out in short paragraphs, and a blank line separates two of them.
+  A rewrite's `warnings` are empty unless modelService marks the rewrite
   `truncated` or `reasoning`. If the GGUF file has not been downloaded, the job
   fails with `model_service_error` and modelService's message, which says to run
   `pbench download`.

@@ -12,7 +12,8 @@ it cannot be combined with one.
 The rewriter has one default condition per rewrite style for each device, and the same
 device picks among them. They differ only in the prompt, so one model writes every
 style. A rewrite condition replaces all of a device's defaults, so every style then
-uses its prompt, and it names its own device too.
+uses its prompt, and it names its own device too. Whatever the condition, the same
+model lays out a Simplify for Adults rewrite in paragraphs afterwards.
 """
 
 from dataclasses import dataclass
@@ -40,6 +41,9 @@ REWRITE_PROMPTS = {
     "simplify_for_kids": "kids-v1",
     "simplify_for_adults": "adults-v1",
 }
+# The styles whose rewrite is then laid out in paragraphs (FR-11), and the prompt of that second step. It only
+# places the paragraph breaks: asking for paragraphs in the rewrite prompt itself cost key facts.
+PARAGRAPH_PROMPTS = {"simplify_for_adults": "paragraphs-v1"}
 DEFAULT_REWRITE_CONDITIONS = {
     device: {style: REWRITE_CONDITIONS / f"qwen3.5-4b-q4km-{device}-{prompt}.toml"
              for style, prompt in REWRITE_PROMPTS.items()}

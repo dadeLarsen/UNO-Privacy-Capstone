@@ -14,7 +14,7 @@ from .classifier import Classifier, PrivacyBenchClassifier
 from .idle import IdleRelease
 from .rewriter import PrivacyBenchRewriter, Rewriter
 from .sentences import split_sentences
-from .settings import RewriteStyle, Settings
+from .settings import PARAGRAPH_PROMPTS, RewriteStyle, Settings
 from .taxonomy import TAXONOMY
 
 logger = logging.getLogger(__name__)
@@ -37,7 +37,7 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
                rewriter: Rewriter | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     service = classifier or PrivacyBenchClassifier(settings.condition_path, cache_size=settings.cache_size)
-    rewrite_service = rewriter or PrivacyBenchRewriter(settings.rewrite_condition_paths)
+    rewrite_service = rewriter or PrivacyBenchRewriter(settings.rewrite_condition_paths, PARAGRAPH_PROMPTS)
     idle = IdleRelease((service, rewrite_service), settings.idle_release_seconds)
 
     @asynccontextmanager
@@ -202,6 +202,7 @@ def _rewrite(service: Rewriter, settings: Settings, text: str, style: str) -> di
         "rewrite": result.text,
         "status": result.status,
         "output_tokens": result.output_tokens,
-        # The model's metadata lists every style's prompt; a rewrite names the one that produced it.
-        "model": {**{key: value for key, value in metadata.items() if key != "prompts"}, "prompt": result.prompt},
+        # The model's metadata lists every style's prompts; a rewrite names the one that wrote its words.
+        "model": {**{key: value for key, value in metadata.items() if key not in ("prompts", "paragraph_prompts")},
+                  "prompt": result.prompt},
     }

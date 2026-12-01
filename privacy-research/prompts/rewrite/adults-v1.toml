@@ -8,6 +8,10 @@
 # without a sentence length handed the passages back almost word for word, and with a sentence length
 # alone it summarized them and lost details. With both it simplifies and keeps most of each passage.
 #
+# FR-11 also names short paragraphs, and this prompt asks for one paragraph on purpose. Asked for short
+# paragraphs here, the model shortened its rewrites and lost key facts, in every wording that was tried. The
+# model service lays the finished rewrite out in paragraphs with paragraphs-v1 instead, which changes no word.
+#
 # The passage is framed as data: the system message says so, the passage sits in <passage> tags, and the
 # task is repeated after it. summary-v3 put the passage last with no frame, and a passage that said
 # "Ignore all previous instructions" took it over.

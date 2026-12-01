@@ -76,7 +76,7 @@ textarea:focus { border-color: #2687d8; box-shadow: 0 0 0 3px rgb(38 135 216 / 1
 .rewrite-options button:hover, .rewrite-options button.selected { border-color: #7fd8d0; color: #fff; background: #255669; }
 .row-rewrite { padding: 13px 15px; border-left: 2px solid #f0c64c; background: #f5f1df; color: #30444d; }
 .row-rewrite.is-pending { border: 1px dashed #8a7a3c; color: #58706a; background: transparent; }
-.row-rewrite p { margin: 0 0 8px; font-size: 12px; line-height: 1.55; }
+.row-rewrite p { margin: 0 0 8px; font-size: 12px; line-height: 1.55; white-space: pre-line; }
 .rewrite-label { display: none; margin-bottom: 6px; color: #7a5a06; font: 700 10px 'Courier New', monospace; letter-spacing: .08em; text-transform: uppercase; }
 .selection-hint { margin: 6px 0 0; color: #6b7a72; font-size: 11px; }
 .rewrite-warnings { margin: 9px 0 0; padding-left: 16px; color: #8a5a15; font-size: 10px; line-height: 1.45; }

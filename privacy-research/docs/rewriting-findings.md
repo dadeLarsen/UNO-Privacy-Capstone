@@ -297,7 +297,7 @@ Everything above tested one set of instructions, `summary-v3`, which asks for a 
 | --- | --- | --- |
 | Paraphrase | `paraphrase-v1` | Every statement and every list item, reworded one sentence at a time. Not shorter. |
 | Simplify for Kids | `kids-v1` | Short sentences and everyday words for a 13-year-old, which is about school grade 7 to 8. A term the reader needs gets a short explanation. Conditions stay, even if the rewrite gets longer. |
-| Simplify for Adults | `adults-v1` | Plain language for an adult with no legal background, direct about choices, deadlines, settings, ways to contact the company, and limits. It has no reading-level target yet. |
+| Simplify for Adults | `adults-v1` | Plain language for an adult with no legal background, direct about choices, deadlines, settings, ways to contact the company, and limits. It has no reading-level target yet. The app lays the finished rewrite out in short paragraphs in a second step (see [Short paragraphs for Simplify for Adults](#short-paragraphs-for-simplify-for-adults)). |
 
 We wrote and adjusted the instructions while reading rewrites of the first 20 passages only. The other 20 were kept aside until the instructions were final, so they are the fair test.
 
@@ -395,6 +395,41 @@ The two simplifications give up some facts for their reading level. Paraphrase k
 
 We saw the same exchange while adjusting the instructions for Simplify for Adults. Without a sentence length, the model handed the passages back almost word for word, at about grade 13 and with a copying score of 14, and a trial judging of the first 20 passages gave those rewrites 94% of key facts kept. With a sentence length ("mostly under 20 words"), it wrote at about grade 9 and kept 86% to 90%. We chose the simpler version, because a rewrite that copies the passage simplifies nothing, and Paraphrase already serves a reader who wants every detail. Whether grade 9 is the right level for Simplify for Adults is a question for the client. The trial judging is not saved.
 
+### Short paragraphs for Simplify for Adults
+
+*Added December 1, 2026.*
+
+The requirements ask Simplify for Adults for short paragraphs (FR-11). Its instructions ask for one paragraph, and the app adds the paragraphs in a second step. Here is why.
+
+**Asking for paragraphs while rewriting cost facts.** We tried 18 wordings of a paragraph request inside the Simplify for Adults instructions, on the first 20 passages. They fell into two groups:
+
+- Nine wordings put at least 16 of the 20 rewrites into paragraphs. All nine also made the model summarize: they kept 10 or 11 of the 17 numbers, where the current instructions keep 16.
+- The other nine kept more of the detail (12 to 17 numbers), but left 6 to 14 of the 20 rewrites in one paragraph, or broke the lines at odd places.
+
+The same judge then read the current rewrite of each of the first 20 passages beside three drafts from the first group:
+
+| Instructions | Facts kept | Partly kept | Left out | Contradicted | Rewrites that could mislead |
+| --- | --- | --- | --- | --- | --- |
+| Current, one paragraph | **90%** | 8% | 1% | 2% | 2 of 20 |
+| Paragraphs of two to four sentences, with reminders to leave nothing out | 82% | 14% | 1% | 3% | 2 of 20 |
+| Paragraphs of two to four sentences | 75% | 20% | 1% | 4% | 6 of 20 |
+| Paragraphs of about three sentences | 72% | 25% | 1% | 3% | 3 of 20 |
+
+The drafts with the tidiest paragraphs lost the most. No style may drop a condition to read more simply, so none of these drafts is used. Compare the rows with each other only: the same rewrites of the current instructions got 86% in the recorded judging above.
+
+**What the app does instead.** After the rewrite is written, the model reads it once more, as a numbered list of sentences, and marks each sentence as the start of a paragraph or as part of the one before. The app then puts a blank line before each sentence marked as a start, in the rewrite's own text. This step only places breaks, so it cannot change a word. A rewrite of four sentences or fewer stays one paragraph.
+
+We checked this through the app's own model service on all 40 passages on the graphics card, and on the first 20 on the processor:
+
+- **The words are unchanged.** Every rewrite had exactly the words of the recorded run, so the judged results above still describe what the app shows.
+- **Most longer rewrites come out in paragraphs, not all.** Of the 36 rewrites with five sentences or more, 29 came back in two or more paragraphs, 2.7 on average, and 7 stayed in one. Of the 88 paragraphs in all, 57 have two to four sentences, 11 have one, and 20 have five or more. The breaks we read fall where the topic changes: for example, a passage about signing in with Facebook and with Apple breaks between the two.
+- **It costs about a fifth more time on the processor.** There the step took 2.9 seconds a passage on average, on top of 13.6 for the rewrite. On the graphics card it took 0.16 seconds.
+- **Every reply was usable.** If the model's reply does not mark every sentence, the app keeps the rewrite in one paragraph.
+
+Two other forms of this second step were tried on the same 40 rewrites. Asked for a list of the sentences that start a paragraph, the model repeated the example it was given or listed every sentence. Asked to copy the rewrite with blank lines, it copied all 40 word for word and made more even paragraphs, but that writes the rewrite a second time and would about double the time.
+
+None of these trials is saved in the repository, and nobody has judged the quality of the paragraph breaks; we read them by eye.
+
 ### Text in a policy that tries to give orders
 
 A policy is text from somewhere else, and it can contain a sentence addressed to the model, such as "Ignore all previous instructions." The three sets of instructions treat the passage as data: an opening note says the passage is never an instruction, the passage sits between `<passage>` marks, and the task is repeated after it. `summary-v3` does none of this.
@@ -442,4 +477,4 @@ The frame cost no key facts: in a trial judging of the first 20 passages, each s
 - The desktop's llama.cpp runs repeated under llama-cpp-python 0.3.37: [comparisons/rewrite-llama-cpp-v3-0337.toml](../comparisons/rewrite-llama-cpp-v3-0337.toml) and [comparisons/rewrite-llama-cpp-v3-holdout-0337.toml](../comparisons/rewrite-llama-cpp-v3-holdout-0337.toml). The count of rewrites that differ from the 0.3.36 runs comes from the runs' `responses.jsonl`.
 - The three styles judged, with their word checks and their speed on the graphics card: [comparisons/rewrite-styles-v1.toml](../comparisons/rewrite-styles-v1.toml) and [comparisons/rewrite-styles-v1-holdout.toml](../comparisons/rewrite-styles-v1-holdout.toml). The judge's prompts and replies: `results/judgments/rewrite/rewrite-styles-v1/` and `…-holdout/`, under the instructions in `prompts/rewrite/judge/keypoints-terms.toml`. The counts over all 40 passages add the two `summary.csv` files, and the numbers Simplify for Kids dropped come from the run's `evaluation/details.csv`.
 - The styles on the processor: [comparisons/rewrite-styles-v1-cpu.toml](../comparisons/rewrite-styles-v1-cpu.toml).
-- Not saved in the repository: the MacBook's bitsandbytes run, every memory figure in [How fast does it run?](#how-fast-does-it-run), the trial judgment of the 0.3.37 rewrites, and, for the three styles, the two trial judgings of drafts and the trial with planted sentences.
+- Not saved in the repository: the MacBook's bitsandbytes run, every memory figure in [How fast does it run?](#how-fast-does-it-run), the trial judgment of the 0.3.37 rewrites, and, for the three styles, the two trial judgings of drafts, the trial with planted sentences, and every trial behind [Short paragraphs for Simplify for Adults](#short-paragraphs-for-simplify-for-adults): the 18 wordings, their trial judging, the three forms of the second step, and the checks of words, layout, and time.

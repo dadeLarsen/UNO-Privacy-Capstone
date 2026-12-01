@@ -5,18 +5,33 @@ rewrite style: each names the GGUF file, the prompt file, the seed, and the outp
 limit, so the service rewrites a passage exactly as a benchmark run of that style's
 condition does. The conditions differ only in the prompt, so one loaded model writes
 every style.
+
+A style may also name a layout prompt. The same model then reads the finished rewrite
+as numbered sentences and marks where a paragraph starts, and the breaks are put into
+the rewrite's own text. The layout changes spacing only, never a word.
 """
 
 from dataclasses import dataclass
 import gc
+import logging
 from pathlib import Path
+import re
 from threading import RLock
 from types import SimpleNamespace
 from typing import Protocol
 
 from privacy_bench.core.conditions import load_condition
 from privacy_bench.tasks import get_task
+from privacy_bench.tasks.rewrite.data import load_prompt
 from privacy_bench.tasks.rewrite.scoring import output_text, status
+
+from .sentences import split_sentences
+
+logger = logging.getLogger(__name__)
+# One line of a layout reply: a sentence's number, then whether it starts a paragraph.
+MARK = re.compile(r"(\d+) (NEW|SAME)")
+# The layout prompt asks for paragraphs of two to four sentences, so a rewrite this short is one paragraph.
+ONE_PARAGRAPH_SENTENCES = 4
 
 
 @dataclass(frozen=True)
@@ -48,10 +63,24 @@ def _apart_from_the_prompt(condition) -> dict:
     return {**values, "name": None, "options": {**values["options"], "prompt": None}}
 
 
+def paragraph_starts(reply: str, count: int) -> list[int] | None:
+    """The numbers of the sentences after the first that start a paragraph.
+
+    None unless the reply marks every one of the `count` sentences, in order, and holds nothing else.
+    """
+    marks = [MARK.fullmatch(line.strip()) for line in reply.splitlines()]
+    if not all(marks) or [int(mark[1]) for mark in marks] != list(range(1, count + 1)):
+        return None
+    return [int(mark[1]) for mark in marks[1:] if mark[2] == "NEW"]
+
+
 class PrivacyBenchRewriter:
     """Run each style's pinned rewrite condition on arbitrary passages, with one model for all of them."""
 
-    def __init__(self, condition_paths: dict[str, Path]):
+    def __init__(self, condition_paths: dict[str, Path], paragraph_prompts: dict[str, str] | None = None):
+        unknown = sorted(set(paragraph_prompts or {}) - set(condition_paths))
+        if unknown:
+            raise ValueError(f"A layout prompt needs a style that has a rewrite condition, not: {', '.join(unknown)}")
         conditions = {style: load_condition(path) for style, path in condition_paths.items()}
         for style, condition in conditions.items():
             if condition.task != "rewrite":
@@ -69,6 +98,7 @@ class PrivacyBenchRewriter:
         task = get_task(self._condition.task)
         # Building a strategy reads its prompt file and loads no model, so a missing prompt fails here, at startup.
         self._prompts = {style: task.build_strategy(condition).prompt for style, condition in conditions.items()}
+        self._layouts = {style: load_prompt(name) for style, name in (paragraph_prompts or {}).items()}
         self._strategy = task.build_strategy(self._condition)
         self._lock = RLock()
         self._loaded = False
@@ -91,6 +121,7 @@ class PrivacyBenchRewriter:
                 "device": loaded.get("device"),
                 "strategy": self._strategy.name,
                 "prompts": {style: prompt["name"] for style, prompt in self._prompts.items()},
+                "paragraph_prompts": {style: prompt["name"] for style, prompt in self._layouts.items()},
                 "max_new_tokens": loaded.get("max_new_tokens"),
             }
             self._loaded = True
@@ -118,5 +149,24 @@ class PrivacyBenchRewriter:
             self.load()
             # prepare() refuses a passage whose prompt and output do not fit the context; nothing is truncated.
             response = self._strategy.predict(self._strategy.prepare(SimpleNamespace(text=text), prompt))
-            return Rewrite(text=output_text(response), status=status(response),
+            rewrite = output_text(response)
+            if style in self._layouts:
+                rewrite = self._in_paragraphs(rewrite, self._layouts[style])
+            return Rewrite(text=rewrite, status=status(response),
                            output_tokens=response["output_tokens"], prompt=prompt["name"])
+
+    def _in_paragraphs(self, rewrite: str, prompt: dict) -> str:
+        """The rewrite with a blank line before each sentence the model marks as the start of a paragraph."""
+        sentences = split_sentences(rewrite)
+        if len(sentences) <= ONE_PARAGRAPH_SENTENCES:
+            return rewrite
+        numbered = "\n".join(f"[{number}] {sentence.text}" for number, sentence in enumerate(sentences, 1))
+        reply = output_text(self._strategy.predict(self._strategy.prepare(SimpleNamespace(text=numbered), prompt)))
+        starts = paragraph_starts(reply, len(sentences))
+        if starts is None:
+            # The layout is not worth failing a finished rewrite for. The count is logged, never the text.
+            logger.warning("The layout reply did not mark all %d sentences; the rewrite stays in one paragraph",
+                           len(sentences))
+            return rewrite
+        cuts = [sentences[number - 1].start for number in starts]
+        return "\n\n".join(rewrite[start:end].strip() for start, end in zip([0, *cuts], [*cuts, len(rewrite)]))
