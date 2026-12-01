@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { Job, RewriteStyle } from './api'
+import JobProgress from './JobProgress'
 import SourceLinks from './SourceLinks'
+import Spinner from './Spinner'
 import { blocksOf, isRunning, sharedWarnings, styleResultLabels } from './rewriteBlocks'
 
 type Props = {
@@ -67,8 +69,9 @@ function RewriteReply({ style, job, onCite, onCancel }: Props) {
       )}
       {running && (
         <div className="job-status" role="status">
+          <Spinner />
           <span>{progress?.message ?? (total ? `Rewriting section 1 of ${total}…` : 'Starting the rewrite…')}</span>
-          {total > 1 && <progress max={total} value={progress?.completed ?? 0} />}
+          <JobProgress progress={progress} />
           <button className="button button-small" onClick={onCancel} type="button">Cancel</button>
         </div>
       )}

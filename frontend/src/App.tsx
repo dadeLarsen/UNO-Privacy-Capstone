@@ -22,7 +22,9 @@ import ActionBar from './ActionBar'
 import CategoryRail from './CategoryRail'
 import ClassifiedReply from './ClassifiedReply'
 import Composer, { type Draft } from './Composer'
+import JobProgress from './JobProgress'
 import RewriteReply from './RewriteReply'
+import Spinner from './Spinner'
 import SummaryReply from './SummaryReply'
 import Thread from './Thread'
 import { blocksOf, isRunning, styleActions } from './rewriteBlocks'
@@ -85,6 +87,8 @@ function App() {
   const [cited, setCited] = useState<number[] | null>(null)
   const [working, setWorking] = useState<Working | null>(null)
   const [activeJob, setActiveJob] = useState<Job | null>(null)
+  // The action whose job is running, so its button can show the work in progress.
+  const [runningAction, setRunningAction] = useState<RewriteStyle | 'summary' | null>(null)
   // Bumped when the reader acts, so the thread follows to the newest message.
   const [follow, setFollow] = useState(0)
   // Counts the conversations the page has held. A request compares it with the count at its start, and
@@ -141,6 +145,7 @@ function App() {
     // The cancel fails when the job has ended already, which is as good.
     if (running) cancelJob(running.id).catch(() => undefined)
     setActive(null)
+    setRunningAction(null)
     setLog([])
     setPolicyId(null)
     setSnapshot(null)
@@ -254,6 +259,7 @@ function App() {
     const id = policyId
     setCited(null)
     push({ kind: 'request', text: request })
+    setRunningAction(style ?? 'summary')
     setWorking({ message: style ? 'Starting the rewrite…' : 'Summarizing each category…' })
     setFollow((count) => count + 1)
     try {
@@ -272,6 +278,8 @@ function App() {
         setWorking(null)
         showFailure(cause)
       }
+    } finally {
+      if (mine === generation.current) setRunningAction(null)
     }
   }
 
@@ -464,10 +472,9 @@ function App() {
             <div className="msg msg-ai">
               <span className="sender">Classifier</span>
               <div className="bubble bubble-ai bubble-working" role="status">
+                <Spinner />
                 <span>{working.message}</span>
-                {working.job?.progress && working.job.progress.total > 1 && (
-                  <progress max={working.job.progress.total} value={working.job.progress.completed} />
-                )}
+                {working.job && <JobProgress progress={working.job.progress} />}
                 {working.job && (
                   <button className="button button-small" onClick={cancelActiveJob} type="button">Cancel</button>
                 )}
@@ -483,6 +490,8 @@ function App() {
             highlighted={highlighted}
             labeling={labeling}
             lastStyle={lastStyle}
+            progress={activeJob?.progress ?? null}
+            running={runningAction}
             onClearSelection={() => setSelected(new Set())}
             onHighlight={setHighlighted}
             onRewrite={rewrite}

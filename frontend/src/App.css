@@ -554,6 +554,23 @@ progress {
   box-shadow: 0 2px 6px rgb(35 36 39 / 12%);
 }
 
+/* Work in progress: a turning arc beside the status, and on the button of the running action. */
+.spinner {
+  flex: none;
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.job-status .spinner,
+.bubble-working .spinner {
+  color: var(--pen);
+}
+
 /* Actions and message box */
 .chat-foot {
   display: flex;
@@ -604,6 +621,25 @@ progress {
 
 .action.is-last:hover:enabled {
   background: var(--pen-deep);
+}
+
+/* While its job runs, the action that started it stays at full strength; the others fade. */
+.action.is-running:disabled {
+  opacity: 1;
+  gap: 7px;
+}
+
+.action.is-running .spinner {
+  color: var(--pen);
+}
+
+.action.is-last.is-running .spinner {
+  color: #ffffff;
+}
+
+.action-count {
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
 }
 
 .action.is-toggled {
