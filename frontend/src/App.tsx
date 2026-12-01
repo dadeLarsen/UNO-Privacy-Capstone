@@ -391,8 +391,8 @@ function App() {
               <p className="empty-title">Ready for a policy</p>
               <p>
                 {draft.text.trim()
-                  ? 'The policy is in the message box. Press send and each sentence comes back labeled with its category.'
-                  : 'Paste a privacy policy into the message box, or open a .txt file, then press send.'}
+                  ? 'The policy is in the message box. Press Label Policy and each sentence comes back labeled with its category.'
+                  : 'Paste a privacy policy into the message box, or open a .txt file, then press Label Policy.'}
               </p>
             </div>
           )}
@@ -425,6 +425,7 @@ function App() {
                       cited={cited}
                       hidden={hidden}
                       highlighted={highlighted}
+                      onHighlight={setHighlighted}
                       onPick={pickSentence}
                       selected={selected}
                       sentences={sentences}
@@ -486,14 +487,14 @@ function App() {
         <div className="chat-foot">
           <ActionBar
             busy={busy}
+            canLabel={!busy && (draft.file !== undefined || draft.text.trim().length > 0)}
             citing={cited !== null}
-            highlighted={highlighted}
             labeling={labeling}
             lastStyle={lastStyle}
             progress={activeJob?.progress ?? null}
             running={runningAction}
             onClearSelection={() => setSelected(new Set())}
-            onHighlight={setHighlighted}
+            onLabel={() => void send()}
             onRewrite={rewrite}
             onShowAll={() => setCited(null)}
             onSummarize={summarize}

@@ -10,7 +10,8 @@ type Props = {
   busy: boolean
   selectedCount: number
   citing: boolean
-  highlighted: boolean
+  // True when the message box holds a policy that can be labeled now.
+  canLabel: boolean
   // The style of the newest rewrite in the conversation, shown as pressed.
   lastStyle: RewriteStyle | null
   // The action whose job is running, and how far it has got.
@@ -18,17 +19,21 @@ type Props = {
   progress: Job['progress']
   onRewrite: (style: RewriteStyle) => void
   onSummarize: () => void
-  onHighlight: (highlighted: boolean) => void
+  // Label the policy in the message box, the same as pressing send.
+  onLabel: () => void
   onClearSelection: () => void
   onShowAll: () => void
 }
 
-// The line that says what a rewrite will take, and the five thesis actions above the message box.
+// The line that says what a rewrite will take, and the actions above the message box, in the order they are used:
+// label the policy first, then rewrite or summarize it.
 function ActionBar(props: Props) {
-  const { ready, labeling, busy, selectedCount, citing, highlighted, lastStyle, running, progress } = props
+  const { ready, labeling, busy, canLabel, selectedCount, citing, lastStyle, running, progress } = props
   const blocked = !ready || busy
+  // Labeled, with no new policy waiting in the message box.
+  const labelDone = ready && !canLabel && !labeling
   let hint: string
-  if (!ready) hint = labeling ? 'Labeling the policy…' : 'Send a policy to label it. The actions below unlock once it is labeled.'
+  if (!ready) hint = labeling ? 'Labeling the policy…' : 'Press Label Policy to label the policy in the message box. The other actions unlock once it is labeled.'
   else if (citing) hint = 'Showing the sentences that answer came from; the others are dimmed.'
   else if (selectedCount) {
     hint = `${selectedCount} ${selectedCount === 1 ? 'sentence' : 'sentences'} selected. A rewrite uses only ${selectedCount === 1 ? 'it' : 'those'}.`
@@ -59,6 +64,28 @@ function ActionBar(props: Props) {
         )}
       </div>
       <div aria-label="Actions" className="action-bar" role="group">
+        <button
+          className={`button action ${!ready && canLabel ? 'is-next' : ''} ${labeling ? 'is-running' : ''}`}
+          disabled={!canLabel}
+          onClick={props.onLabel}
+          type="button"
+        >
+          Label Policy
+          {labeling && (
+            <>
+              <Spinner />
+              <span className="visually-hidden">, working</span>
+            </>
+          )}
+          {labelDone && (
+            <>
+              <svg aria-hidden="true" className="action-done" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" viewBox="0 0 24 24" width="16">
+                <path d="M4 12.5l5 5L20 6.5" />
+              </svg>
+              <span className="visually-hidden">, done</span>
+            </>
+          )}
+        </button>
         {styles.map((style) => (
           <button
             aria-pressed={lastStyle === style}
@@ -72,14 +99,6 @@ function ActionBar(props: Props) {
             {working(style)}
           </button>
         ))}
-        <button
-          aria-pressed={highlighted}
-          className={`button action ${highlighted ? 'is-toggled' : ''}`}
-          onClick={() => props.onHighlight(!highlighted)}
-          type="button"
-        >
-          Highlight Categories
-        </button>
         <button className={`button action ${running === 'summary' ? 'is-running' : ''}`} disabled={blocked} onClick={props.onSummarize} type="button">
           Summarize Categories
           {working('summary')}

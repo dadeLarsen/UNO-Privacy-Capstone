@@ -6,6 +6,8 @@ type Props = {
   categories: Map<number, Category>
   hidden: Set<number>
   highlighted: boolean
+  // Shows or hides every category's highlight.
+  onHighlight: (highlighted: boolean) => void
   selected: Set<number>
   // The sources of the link followed last; every other sentence dims. Null shows them all.
   cited: number[] | null
@@ -14,16 +16,26 @@ type Props = {
 }
 
 // The labeled policy: each sentence highlighted in its category's colour, its category named on the right.
-function ClassifiedReply({ sentences, categories, hidden, highlighted, selected, cited, onPick }: Props) {
+function ClassifiedReply({ sentences, categories, hidden, highlighted, onHighlight, selected, cited, onPick }: Props) {
   const found = new Set(sentences.flatMap((sentence) => (sentence.label_id === null ? [] : [sentence.label_id])))
   const failed = sentences.filter((sentence) => sentence.error).length
   return (
     <div className="bubble bubble-ai bubble-wide">
-      <p className="bubble-lead">
-        I labeled your policy’s {sentences.length} {sentences.length === 1 ? 'sentence' : 'sentences'}. They fall
-        into {found.size} of the {categories.size} categories.
-        {failed > 0 && ` ${failed} could not be labeled; each says why.`}
-      </p>
+      <div className="bubble-lead lead-row">
+        <p>
+          I labeled your policy’s {sentences.length} {sentences.length === 1 ? 'sentence' : 'sentences'}. They fall
+          into {found.size} of the {categories.size} categories.
+          {failed > 0 && ` ${failed} could not be labeled; each says why.`}
+        </p>
+        <button
+          aria-pressed={highlighted}
+          className="button button-small button-pen highlight-toggle"
+          onClick={() => onHighlight(!highlighted)}
+          type="button"
+        >
+          {highlighted ? 'Highlights on' : 'Highlights off'}
+        </button>
+      </div>
       <div aria-label="Labeled sentences" className="sentence-list" role="group">
         {sentences.map((sentence) => {
           const category = sentence.label_id === null ? undefined : categories.get(sentence.label_id)

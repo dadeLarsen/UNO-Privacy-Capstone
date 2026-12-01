@@ -623,6 +623,41 @@ progress {
   background: var(--pen-deep);
 }
 
+/* Label Policy, while it is the next thing to do: the one filled button. */
+.action.is-next {
+  border-color: var(--pen);
+  background: var(--pen);
+  color: #ffffff;
+}
+
+.action.is-next:hover:enabled {
+  background: var(--pen-deep);
+}
+
+.action .action-done {
+  flex: none;
+  margin-left: 6px;
+}
+
+/* The labeled reply's first line, with the highlights switch beside it. */
+.lead-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.lead-row p {
+  flex: 1 1 280px;
+  margin: 0;
+}
+
+.highlight-toggle[aria-pressed='true'] {
+  background: var(--pen-wash);
+  color: var(--pen-deep);
+}
+
 /* While its job runs, the action that started it stays at full strength; the others fade. */
 .action.is-running:disabled {
   opacity: 1;
@@ -640,12 +675,6 @@ progress {
 .action-count {
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
-}
-
-.action.is-toggled {
-  border-color: var(--pen);
-  background: var(--pen-wash);
-  color: var(--pen-deep);
 }
 
 /* The message box, as in the Concept C mock: one bordered box holding the open-file button, the text and
