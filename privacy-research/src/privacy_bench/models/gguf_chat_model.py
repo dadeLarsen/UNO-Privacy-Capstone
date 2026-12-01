@@ -22,6 +22,10 @@ FILE_TYPES = {"q4_k_m": "15"}
 CONTEXT_TOKENS = 4096
 
 
+class ControlTokenError(ValueError):
+    """A message holds text that the model's vocabulary reads as a control token, such as <|im_end|>."""
+
+
 def chat_messages(prompt: str, system: str | None) -> list:
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("prompt must be a nonempty string")
@@ -110,10 +114,21 @@ class GgufChatModel:
         return json.loads(json.dumps(metadata, default=str))
 
     def encode(self, prompt: str, system: str | None = None) -> dict:
-        """Render one user turn, after an optional system turn, and tokenize it without truncation."""
+        """Render one user turn, after an optional system turn, and tokenize it without truncation.
+
+        Raises ControlTokenError for a message that holds a control token.
+        """
+        messages = chat_messages(prompt, system)
+        # The rendered chat is tokenized as one text, so a control token written out in a message would
+        # count as the template's own: it could end the turn and open another. Only the template may.
+        for message in messages:
+            for token in self._llm.tokenize(message["content"].encode("utf-8"), add_bos=False, special=True):
+                if llama_cpp.llama_vocab_is_control(self._vocab, token):
+                    raise ControlTokenError(f"The {message['role']} message holds the control token "
+                                            f"{self._decode([token])}, which the chat format keeps for marking "
+                                            "turns. It was not sent to the model.")
         variables = {name: value for name, value in CHAT_TEMPLATE_KWARGS.items() if name != "tokenize"}
-        rendered = self._template.render(messages=chat_messages(prompt, system), tools=None, documents=None,
-                                         **variables)
+        rendered = self._template.render(messages=messages, tools=None, documents=None, **variables)
         ids = self._llm.tokenize(rendered.encode("utf-8"), add_bos=False, special=True)
         if len(ids) + self.max_new_tokens > self._context:
             raise ValueError(f"Input has {len(ids)} tokens; plus {self.max_new_tokens} requested output tokens "

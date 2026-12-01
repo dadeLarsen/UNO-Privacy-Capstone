@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from privacy_bench.models.gguf_chat_model import ControlTokenError
 from pydantic import BaseModel, ConfigDict, Field
 
 from .classifier import Classifier, PrivacyBenchClassifier
@@ -190,6 +191,9 @@ def _rewrite(service: Rewriter, settings: Settings, text: str, style: str) -> di
         raise HTTPException(status_code=503, detail=f"Rewriter model unavailable: {exc}") from exc
     try:
         result = service.rewrite(text, style)
+    except ControlTokenError as exc:
+        # Policy text must not mark the turns of the chat. The reason names the token and no other text.
+        raise HTTPException(status_code=422, detail=f"The passage was not rewritten. {exc}") from exc
     except ValueError as exc:
         # The passage and the output do not fit the model's context. Nothing is truncated; the reason says by how much.
         raise HTTPException(status_code=413, detail=str(exc)) from exc

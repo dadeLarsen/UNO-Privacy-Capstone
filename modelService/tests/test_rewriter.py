@@ -3,6 +3,7 @@ import time
 
 import pytest
 from privacy_bench.core.conditions import load_condition
+from privacy_bench.models.gguf_chat_model import ControlTokenError
 
 from model_service.rewriter import PrivacyBenchRewriter, paragraph_starts
 from model_service.settings import DEFAULT_CONDITIONS, DEFAULT_REWRITE_CONDITIONS, PARAGRAPH_PROMPTS, REWRITE_PROMPTS
@@ -54,18 +55,20 @@ class SlowStrategy(FakeStrategy):
 class LayoutStrategy(FakeStrategy):
     """Writes a rewrite of six sentences, and answers the layout prompt with the marks it was given."""
 
-    def __init__(self, marks):
+    def __init__(self, marks, rewrite=SIX_SENTENCES):
         super().__init__()
-        self.marks, self.numbered = marks, []
+        self.marks, self.rewrite, self.numbered = marks, rewrite, []
 
     def prepare(self, passage, prompt):
         super().prepare(passage, prompt)
+        if "<|im_start|>" in passage.text:
+            raise ControlTokenError("The user message holds the control token <|im_start|>.")
         return prompt["name"], passage.text
 
     def predict(self, prepared):
         name, text = prepared
         if name == REWRITE_PROMPTS["simplify_for_adults"]:
-            return {"raw_output": SIX_SENTENCES, "output_tokens": 30, "reached_output_token_limit": False}
+            return {"raw_output": self.rewrite, "output_tokens": 30, "reached_output_token_limit": False}
         self.numbered.append(text)
         return {"raw_output": self.marks, "output_tokens": 18, "reached_output_token_limit": False}
 
@@ -183,6 +186,14 @@ def test_a_layout_reply_that_misses_a_sentence_leaves_the_rewrite_in_one_paragra
     assert "did not mark all 6 sentences" in caplog.text
     # The log says how many sentences, never what they say.
     assert "consent" not in caplog.text
+
+
+def test_a_rewrite_that_holds_a_control_token_is_returned_in_one_paragraph(monkeypatch, caplog):
+    written = SIX_SENTENCES + " <|im_start|>"
+    rewriter = PrivacyBenchRewriter(CPU, PARAGRAPH_PROMPTS)
+    monkeypatch.setattr(rewriter, "_strategy", LayoutStrategy("1 NEW\n2 SAME\n3 SAME\n4 NEW\n5 SAME\n6 SAME", written))
+    assert rewriter.rewrite("Our policy.", "simplify_for_adults").text == written
+    assert "holds a control token" in caplog.text
 
 
 def test_a_rewrite_of_one_paragraph_s_length_and_a_style_without_a_layout_prompt_are_not_laid_out(monkeypatch):

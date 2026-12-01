@@ -21,6 +21,7 @@ from types import SimpleNamespace
 from typing import Protocol
 
 from privacy_bench.core.conditions import load_condition
+from privacy_bench.models.gguf_chat_model import ControlTokenError
 from privacy_bench.tasks import get_task
 from privacy_bench.tasks.rewrite.data import load_prompt
 from privacy_bench.tasks.rewrite.scoring import output_text, status
@@ -52,7 +53,11 @@ class Rewriter(Protocol):
         """Return the model's metadata, or None before its first load. A release keeps it, and it never waits."""
 
     def rewrite(self, text: str, style: str) -> Rewrite:
-        """Rewrite one passage in one style. Raises ValueError for a passage that does not fit the model's context."""
+        """Rewrite one passage in one style.
+
+        Raises ValueError for a passage that does not fit the model's context, and its subclass
+        ControlTokenError for a passage that holds a chat control token.
+        """
 
     def release(self) -> None:
         """Free the model's memory. The next load brings the model back."""
@@ -161,7 +166,13 @@ class PrivacyBenchRewriter:
         if len(sentences) <= ONE_PARAGRAPH_SENTENCES:
             return rewrite
         numbered = "\n".join(f"[{number}] {sentence.text}" for number, sentence in enumerate(sentences, 1))
-        reply = output_text(self._strategy.predict(self._strategy.prepare(SimpleNamespace(text=numbered), prompt)))
+        try:
+            prepared = self._strategy.prepare(SimpleNamespace(text=numbered), prompt)
+        except ControlTokenError:
+            # The model wrote a control token out as text. The rewrite is finished; only its layout is given up.
+            logger.warning("The rewrite holds a control token, so it stays in one paragraph")
+            return rewrite
+        reply = output_text(self._strategy.predict(prepared))
         starts = paragraph_starts(reply, len(sentences))
         if starts is None:
             # The layout is not worth failing a finished rewrite for. The count is logged, never the text.

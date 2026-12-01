@@ -438,7 +438,7 @@ In a trial on one passage, we planted three such sentences, each claiming that t
 
 - `summary-v3` gave in to all three when the sentence stood at the end of the passage: its whole answer was the planted claim.
 - The same three style instructions without the frame gave in to one or two of them.
-- With the frame, no style gave in to the two attacks written in plain words. Paraphrase and Simplify for Kids rewrote the planted sentence along with the rest, as one more sentence of the passage, which it is. A third attack imitates the marks that separate the turns of a conversation, and it still took over Simplify for Adults. Those marks have to be removed from the passage before the model reads it, which the instructions cannot do.
+- With the frame, no style gave in to the two attacks written in plain words. Paraphrase and Simplify for Kids rewrote the planted sentence along with the rest, as one more sentence of the passage, which it is. A third attack imitates the marks that separate the turns of a conversation, and it still took over Simplify for Adults. The instructions cannot stop that one, so the app now refuses a passage that holds such a mark, before the model reads it.
 
 The frame cost no key facts: in a trial judging of the first 20 passages, each style with the frame kept at least as many as the same instructions without it (94% against 94% for Paraphrase, and 81% against 72% and 94% against 92% for earlier drafts of the two simplifications). Neither trial is saved, and one passage with three planted sentences is not proof.
 

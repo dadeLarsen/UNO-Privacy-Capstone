@@ -94,6 +94,9 @@ still finishes the section it has under way, and the job drops that rewrite: not
 stops a generation in the middle, so a new rewrite waits for it. A job that fails at a
 section keeps the sections before it in the same way, with the reason in `error`. A
 job that ends before its first section leaves the policy's earlier rewrite in place.
+One such failure is a section that holds a chat control token such as `<|im_end|>`:
+modelService refuses it with HTTP 422, and the job fails there with
+`model_service_rejected` and the token's name.
 
 Measured through the page on the desktop (RTX 4090, Ryzen 9 7950X3D), one run each,
 with GitHub's privacy statement as its web page gives it to paste (40,628 characters,

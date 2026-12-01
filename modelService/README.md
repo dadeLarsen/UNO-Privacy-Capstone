@@ -74,6 +74,13 @@ output must fit the model's context of 4,096 tokens together. A passage that doe
 fit is refused with status 413 and its token count; nothing is truncated. The benchmark's
 passages have 86 to 340 words and take 592 to 998 tokens with a style's prompt.
 
+A passage that holds a chat control token, such as `<|im_end|>`, is refused with status
+422 and the token's name. The prompt and the passage reach the model as one text, so
+such a token written out in a policy would end the instructions and start a turn of its
+own. No benchmark passage holds one. If the model writes one into a Simplify for Adults
+rewrite, that rewrite is returned in one paragraph, because the layout step would send
+it back to the model.
+
 The service never logs policy text. It binds to a loopback address only, loads models
 from the local Hugging Face cache, and never downloads at request time (NFR-01,
 NFR-02).
