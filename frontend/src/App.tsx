@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ApiError,
   cancelJob,
@@ -14,10 +14,18 @@ import {
   type Category,
   type Job,
   type RewriteStyle,
+  type Summary,
 } from './api'
 import './App.css'
-import RewritePanel from './RewritePanel'
-import SentenceMap from './SentenceMap'
+import unoLogo from './assets/uno-icon-brand.png'
+import ActionBar from './ActionBar'
+import CategoryRail from './CategoryRail'
+import ClassifiedReply from './ClassifiedReply'
+import Composer, { type Draft } from './Composer'
+import RewriteReply from './RewriteReply'
+import SummaryReply from './SummaryReply'
+import Thread from './Thread'
+import { blocksOf, isRunning, styleActions } from './rewriteBlocks'
 
 const examplePolicy = `At BrightCart, your privacy is important to us. When you sign up, place an order, or contact our support team, we collect personal information such as your name, email address, shipping details, and payment method to process your requests and improve your shopping experience.
 
@@ -25,17 +33,35 @@ We may share certain information, such as your email address, with trusted third
 
 You have the ability to manage your communication preferences at any time. To stop receiving promotional emails, simply click the unsubscribe link in any message or update your account settings.`
 
-// How long a typed or pasted text must stay unchanged before the page labels it.
-const SETTLE_MS = 600
 // How long the page waits before it asks again while a local service is still starting.
 const RETRY_MS = 2000
-const CATEGORIZING = 'Categorizing sentences…'
+// How often the page asks how a running job is doing.
+const POLL_MS = 250
 
-// The policy on the page. `file` is the file it was opened from, and `typed` marks an edit in the text box.
-type Source = { text: string; file?: File; typed?: boolean }
+// One message in the conversation. A rewrite keeps its own job, because the API holds only the latest rewrite.
+type Entry =
+  | { id: number; kind: 'policy'; text: string; filename?: string }
+  | { id: number; kind: 'classified' }
+  | { id: number; kind: 'request'; text: string }
+  | { id: number; kind: 'rewrite'; style: RewriteStyle; job: Job }
+  | { id: number; kind: 'summary'; summaries: Summary[] }
+  | { id: number; kind: 'error'; text: string; retry?: boolean }
+
+type NewEntry = Entry extends infer E ? (E extends Entry ? Omit<E, 'id'> : never) : never
+
+// What the working bubble says while the page waits: labeling, a service starting, or a summary running.
+type Working = { message: string; job?: Job }
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function reducedMotion(): boolean {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
 // The local service that a failed request has to wait for, or null when the failure has another cause.
@@ -47,113 +73,236 @@ function startingService(cause: unknown): string | null {
 }
 
 function App() {
-  const [source, setSource] = useState<Source>({ text: examplePolicy })
-  const [policyId, setPolicyId] = useState<string | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
+  const [draft, setDraft] = useState<Draft>({ text: examplePolicy })
+  const [log, setLog] = useState<Entry[]>([])
+  const [policyId, setPolicyId] = useState<string | null>(null)
   const [snapshot, setSnapshot] = useState<AnalysisSnapshot | null>(null)
-  const [hiddenCategories, setHiddenCategories] = useState<Set<number>>(() => new Set())
-  const [selectedSentences, setSelectedSentences] = useState<Set<number>>(() => new Set())
+  const [hidden, setHidden] = useState<Set<number>>(() => new Set())
+  const [selected, setSelected] = useState<Set<number>>(() => new Set())
   const [highlighted, setHighlighted] = useState(true)
+  // The sources of the link followed last; the other sentences dim until the reader moves on.
+  const [cited, setCited] = useState<number[] | null>(null)
+  const [working, setWorking] = useState<Working | null>(null)
   const [activeJob, setActiveJob] = useState<Job | null>(null)
-  // The latest rewrite job as last polled. It stays after the job ends, to say whether the rewrite is whole.
-  const [rewriteJob, setRewriteJob] = useState<Job | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [analysisFailed, setAnalysisFailed] = useState(false)
-  const [status, setStatus] = useState(CATEGORIZING)
-  const [error, setError] = useState<string | null>(null)
-  // Counts the policies the page has held. A job compares it with the count at its start, and stops
-  // writing to the page once the page holds another policy.
+  // Bumped when the reader acts, so the thread follows to the newest message.
+  const [follow, setFollow] = useState(0)
+  // Counts the conversations the page has held. A request compares it with the count at its start, and
+  // stops writing to the page once another conversation has begun.
   const generation = useRef(0)
+  const activeJobRef = useRef<Job | null>(null)
   // The sentence last clicked or keyed, where a Shift range starts.
   const anchor = useRef<number | null>(null)
-  const sentences = snapshot?.classification?.sentences ?? null
+  const nextId = useRef(1)
+  // The policy sent last, which Try again sends again.
+  const lastSource = useRef<Draft>({ text: examplePolicy })
 
-  // Label the policy as soon as it comes in. The cleanup drops the answer for a text that changed meanwhile.
+  const sentences = snapshot?.classification?.sentences ?? null
+  const busy = working !== null || activeJob !== null
+  const labeling = working !== null && !sentences
+
+  // Show the category names as soon as the API answers, retrying while it starts.
   useEffect(() => {
-    if (!source.file && !source.text.trim()) return
     let current = true
-    const timer = setTimeout(async () => {
-      let id: string | undefined
+    void (async () => {
       for (;;) {
         try {
           const list = await getCategories()
-          if (!current) return
-          setCategories(list.categories)
-          setStatus(CATEGORIZING)
-          id ??= (source.file ? await uploadPolicy(source.file) : await createPolicy(source.text)).id
-          const result = await classify(id)
-          const results = await getResults(id)
-          if (!current) return
-          setPolicyId(id)
-          setSnapshot(results)
-          const count = result.sentences.length
-          setStatus(`Analyzed ${source.file?.name ?? 'locally'} · ${count} ${count === 1 ? 'sentence' : 'sentences'}`)
+          if (current) setCategories(list.categories)
           return
-        } catch (cause: unknown) {
+        } catch {
           if (!current) return
-          const service = startingService(cause)
-          if (!service) {
-            setError(messageOf(cause))
-            setStatus('Analysis failed')
-            setAnalysisFailed(true)
-            return
-          }
-          setStatus(`Waiting for ${service} to start…`)
-          await new Promise((resolve) => setTimeout(resolve, RETRY_MS))
+          await sleep(RETRY_MS)
           if (!current) return
         }
       }
-    }, source.typed ? SETTLE_MS : 0)
+    })()
     return () => {
       current = false
-      clearTimeout(timer)
     }
-  }, [source])
+  }, [])
 
-  // Put another policy on the page, or the same one again. Everything that belonged to the last one goes.
-  function load(next: Source) {
+  function push(entry: NewEntry): number {
+    const id = nextId.current++
+    setLog((current) => [...current, { ...entry, id } as Entry])
+    return id
+  }
+
+  function setActive(job: Job | null) {
+    activeJobRef.current = job
+    setActiveJob(job)
+  }
+
+  // End the conversation: drop its messages and results, and stop a job it left running.
+  function clearConversation() {
     generation.current += 1
     anchor.current = null
-    setSource(next)
+    const running = activeJobRef.current
+    // The cancel fails when the job has ended already, which is as good.
+    if (running) cancelJob(running.id).catch(() => undefined)
+    setActive(null)
+    setLog([])
     setPolicyId(null)
     setSnapshot(null)
-    setSelectedSentences(new Set())
-    setActiveJob(null)
-    setRewriteJob(null)
-    setBusy(false)
-    setAnalysisFailed(false)
-    setError(null)
-    setStatus(next.file || next.text.trim() ? CATEGORIZING : 'Paste a policy to begin')
+    setSelected(new Set())
+    setCited(null)
+    setWorking(null)
   }
 
-  function showFailure(cause: unknown, failedStatus: string) {
+  // The presenter's reset: a clean page with the example policy waiting in the message box.
+  function resetDemo() {
+    clearConversation()
+    setHidden(new Set())
+    setHighlighted(true)
+    setDraft({ text: examplePolicy })
+    setFollow((count) => count + 1)
+  }
+
+  // Send a policy to be labeled. Each policy starts a conversation of its own.
+  async function send(source: Draft = draft) {
+    if (!source.file && !source.text.trim()) return
+    clearConversation()
+    const mine = generation.current
+    lastSource.current = source
+    setDraft({ text: '' })
+    push({ kind: 'policy', text: source.text, filename: source.file?.name })
+    setWorking({ message: 'Labeling each sentence…' })
+    setFollow((count) => count + 1)
+    let id: string | undefined
+    for (;;) {
+      try {
+        const list = await getCategories()
+        if (mine !== generation.current) return
+        setCategories(list.categories)
+        setWorking({ message: 'Labeling each sentence…' })
+        id ??= (source.file ? await uploadPolicy(source.file) : await createPolicy(source.text)).id
+        await classify(id)
+        const results = await getResults(id)
+        if (mine !== generation.current) return
+        setPolicyId(id)
+        setSnapshot(results)
+        setWorking(null)
+        push({ kind: 'classified' })
+        return
+      } catch (cause: unknown) {
+        if (mine !== generation.current) return
+        const service = startingService(cause)
+        if (!service) {
+          setWorking(null)
+          push({ kind: 'error', text: messageOf(cause), retry: true })
+          return
+        }
+        setWorking({ message: `Waiting for ${service} to start…` })
+        await sleep(RETRY_MS)
+        if (mine !== generation.current) return
+      }
+    }
+  }
+
+  function showFailure(cause: unknown) {
     if (cause instanceof ApiError && cause.code === 'not_found') {
-      // The API dropped the policy or its job. The text is still on the page, so it goes to the API again.
-      load({ text: source.text, file: source.file })
-      setError(
-        'The API no longer had this policy in memory. It clears a policy after an hour without use, ' +
-          'and when it restarts. The page has sent the text again; repeat the request when the labels are back.',
-      )
+      push({
+        kind: 'error',
+        text:
+          'The API no longer had this policy in memory. It clears a policy after an hour without use, and when it ' +
+          'restarts. Send the policy again to keep going.',
+        retry: true,
+      })
       return
     }
-    setError(messageOf(cause))
-    setStatus(failedStatus)
+    push({ kind: 'error', text: messageOf(cause) })
   }
 
-  function toggleCategory(id: number) {
-    setHiddenCategories((current) => {
-      const next = new Set(current)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
+  // Follow a job to its end. A rewrite updates its own message as sections finish; a summary answers at the end.
+  async function pollJob(jobId: string, id: string, mine: number, entryId?: number) {
+    for (;;) {
+      const job = await getJob(jobId)
+      if (mine !== generation.current) {
+        // The page holds another conversation now, so this job would only keep the model service busy.
+        cancelJob(jobId).catch(() => undefined)
+        return
+      }
+      if (entryId !== undefined) {
+        setLog((current) => current.map((entry) => (entry.id === entryId && entry.kind === 'rewrite' ? { ...entry, job } : entry)))
+      }
+      if (isRunning(job)) {
+        setActive(job)
+        if (entryId === undefined) setWorking({ message: job.progress?.message ?? 'Summarizing each category…', job })
+        await sleep(POLL_MS)
+        continue
+      }
+      const results = await getResults(id)
+      if (mine !== generation.current) return
+      setActive(null)
+      setSnapshot(results)
+      setWorking(null)
+      if (job.kind === 'summary') {
+        if (job.status === 'succeeded') {
+          push({ kind: 'summary', summaries: job.result?.kind === 'summary' ? job.result.summaries : results.summaries })
+        } else {
+          push({ kind: 'error', text: job.status === 'cancelled' ? 'Summary cancelled.' : job.error?.message ?? 'The summary failed.' })
+        }
+      }
+      return
+    }
+  }
+
+  // Ask for a rewrite or the summaries: the request appears as the reader's message, then the reply follows.
+  async function runJob(request: string, start: (id: string) => Promise<Job>, style?: RewriteStyle) {
+    if (!policyId || busy) return
+    const mine = generation.current
+    const id = policyId
+    setCited(null)
+    push({ kind: 'request', text: request })
+    setWorking({ message: style ? 'Starting the rewrite…' : 'Summarizing each category…' })
+    setFollow((count) => count + 1)
+    try {
+      const job = await start(id)
+      if (mine !== generation.current) return
+      setActive(job)
+      let entryId: number | undefined
+      if (style) {
+        setWorking(null)
+        entryId = push({ kind: 'rewrite', style, job })
+      }
+      await pollJob(job.id, id, mine, entryId)
+    } catch (cause: unknown) {
+      if (mine === generation.current) {
+        setActive(null)
+        setWorking(null)
+        showFailure(cause)
+      }
+    }
+  }
+
+  function rewrite(style: RewriteStyle) {
+    const ids = selected.size ? [...selected].sort((left, right) => left - right) : undefined
+    const [verb, audience] = styleActions[style]
+    const target = !ids ? 'the policy' : ids.length === 1 ? 'this sentence' : `these ${ids.length} sentences`
+    void runJob(`${verb} ${target}${audience}`, (id) => startRewrite(id, style, ids), style)
+  }
+
+  function summarize() {
+    void runJob('Summarize the categories', (id) => startSummaries(id))
+  }
+
+  async function cancelActiveJob() {
+    const job = activeJobRef.current
+    if (!job) return
+    try {
+      // The poll that follows sees the cancelled job and says how far it got.
+      await cancelJob(job.id)
+    } catch (cause: unknown) {
+      push({ kind: 'error', text: messageOf(cause) })
+    }
   }
 
   // A click or a key on a sentence. With Shift it selects every sentence from the last one picked to this one.
   function pickSentence(id: number, range: boolean) {
     const from = range ? anchor.current : null
     anchor.current = id
-    setSelectedSentences((current) => {
+    setCited(null)
+    setSelected((current) => {
       const next = new Set(current)
       if (from !== null) {
         for (const sentence of sentences ?? []) {
@@ -165,220 +314,191 @@ function App() {
     })
   }
 
-  // A category's Select button: adds its sentences to the selection, or takes them out when all are in it.
-  function toggleCategorySelection(ids: number[]) {
-    setSelectedSentences((current) => {
+  // A click on a category hides or shows its highlight.
+  function toggleCategory(categoryId: number) {
+    setHidden((current) => {
       const next = new Set(current)
-      const allSelected = ids.every((id) => next.has(id))
-      for (const id of ids) {
-        if (allSelected) next.delete(id)
-        else next.add(id)
-      }
+      if (next.has(categoryId)) next.delete(categoryId)
+      else next.add(categoryId)
       return next
     })
   }
 
-  async function onFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.target
-    const file = input.files?.[0]
-    if (!file) return
-    try {
-      // The text box shows the file's text. The API reads the file itself, and refuses one that is not UTF-8 text.
-      load({ text: await file.text(), file })
-    } catch (cause: unknown) {
-      setError(messageOf(cause))
-      setStatus('Upload failed')
-    } finally {
-      input.value = ''
-    }
-  }
-
-  async function pollJob(jobId: string, id: string, mine: number) {
-    for (;;) {
-      const job = await getJob(jobId)
-      if (mine !== generation.current) {
-        // The page holds another policy now, so this job would only keep the model service busy.
-        // The cancel fails when the job has ended already, which is as good.
-        cancelJob(jobId).catch(() => undefined)
-        return
-      }
-      if (job.kind === 'rewrite') setRewriteJob(job)
-      if (job.status === 'queued' || job.status === 'running') {
-        setActiveJob(job)
-        await new Promise((resolve) => setTimeout(resolve, 250))
-        continue
-      }
-      // A cancelled or failed rewrite keeps the sections it finished, so every ending loads the results.
-      const results = await getResults(id)
-      if (mine !== generation.current) return
-      setActiveJob(null)
-      setSnapshot(results)
-      const name = job.kind === 'summary' ? 'Summary' : 'Rewrite'
-      const sections = job.kind === 'rewrite' && job.progress ? job.progress : null
-      if (job.status === 'succeeded') {
-        setStatus(job.kind === 'summary' ? 'Summaries ready' : 'Rewrite ready')
-      } else if (job.status === 'failed') {
-        setError(job.error?.message ?? `${name} failed`)
-        setStatus(sections ? `${name} failed at section ${sections.completed + 1} of ${sections.total}` : `${name} failed`)
-      } else {
-        setStatus(
-          sections ? `${name} cancelled after ${sections.completed} of ${sections.total} sections` : `${name} cancelled`,
-        )
-      }
-      return
-    }
-  }
-
-  // Start a summary or a rewrite job for the labeled policy, and follow it to its end.
-  async function runJob(start: (id: string) => Promise<Job>, startedStatus: string, failedStatus: string) {
-    if (!policyId) return
-    const mine = generation.current
-    setBusy(true)
-    setError(null)
-    try {
-      const job = await start(policyId)
-      if (mine === generation.current) {
-        setActiveJob(job)
-        setStatus(startedStatus)
-      }
-      await pollJob(job.id, policyId, mine)
-    } catch (cause: unknown) {
-      if (mine === generation.current) {
-        setActiveJob(null)
-        showFailure(cause, failedStatus)
-      }
-    } finally {
-      if (mine === generation.current) setBusy(false)
-    }
-  }
-
-  function summarize() {
-    void runJob((id) => startSummaries(id), 'Summarizing by category…', 'Summary failed')
-  }
-
-  function rewrite(style: RewriteStyle, label: string) {
-    const selected = selectedSentences.size
-      ? [...selectedSentences].sort((left, right) => left - right)
-      : undefined
-    void runJob((id) => startRewrite(id, style, selected), `Rewriting · ${label}…`, 'Rewrite failed')
-  }
-
-  async function cancelActiveJob() {
-    if (!activeJob) return
-    try {
-      // The poll that follows sees the cancelled job, loads what it finished, and says how far it was.
-      await cancelJob(activeJob.id)
-      setActiveJob(null)
-    } catch (cause: unknown) {
-      setError(messageOf(cause))
-    }
+  // A source link: dim every other sentence and bring the first source of the followed run into view.
+  function cite(ids: number[], first: number) {
+    setCited(ids)
+    requestAnimationFrame(() => {
+      const target = document.getElementById(`sentence-${first + 1}`)
+      target?.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' })
+      target?.focus({ preventScroll: true })
+    })
   }
 
   const categoryMap = new Map(categories.map((category) => [category.id, category]))
   const counts = new Map(snapshot?.classification?.counts.map((count) => [count.label_id, count.count]) ?? [])
-  const hasPolicy = Boolean(source.file) || source.text.trim().length > 0
+  const rewrites = log.filter((entry) => entry.kind === 'rewrite')
+  const lastStyle = rewrites.length ? rewrites[rewrites.length - 1].style : null
+  // Changes whenever the thread gains content, so it can keep to the newest message.
+  const version =
+    log
+      .map((entry) =>
+        entry.kind === 'rewrite'
+          ? `${entry.id}:${blocksOf(entry.job).filter((block) => block.rewrite).length}:${entry.job.status}`
+          : String(entry.id),
+      )
+      .join() + (working ? `|${working.message}` : '')
 
   return (
-    <div className="app-shell">
-      <aside className="category-rail">
-        <div className="rail-label">Categories</div>
-        <p className="rail-hint">
-          A checkbox shows or hides a category's highlight. Select adds its sentences to the selection, and
-          Deselect takes them out again.
-        </p>
-        <div className="category-list">
-          {categories.map((category) => {
-            const count = counts.get(category.id) ?? 0
-            const ids = (sentences ?? []).filter((sentence) => sentence.label_id === category.id).map((sentence) => sentence.id)
-            const allSelected = ids.length > 0 && ids.every((id) => selectedSentences.has(id))
-            return (
-              <div className="category-row" key={category.id}>
-                <label className="category-chip" style={{ backgroundColor: category.color }}>
-                  <input
-                    checked={!hiddenCategories.has(category.id)}
-                    onChange={() => toggleCategory(category.id)}
-                    type="checkbox"
-                  />
-                  <span>{category.display_name}</span>
-                  <strong>{count}</strong>
-                </label>
-                <button
-                  aria-label={`${allSelected ? 'Deselect' : 'Select'} the ${count} ${category.display_name} ${count === 1 ? 'sentence' : 'sentences'}`}
-                  className={`category-select ${allSelected ? 'is-on' : ''}`}
-                  disabled={ids.length === 0}
-                  onClick={() => toggleCategorySelection(ids)}
-                  type="button"
-                >
-                  {allSelected ? 'Deselect' : 'Select'}
-                </button>
-              </div>
-            )
-          })}
-        </div>
-        <div className="rail-footnote">Local analysis<br /><span>Nothing leaves this device</span></div>
-      </aside>
+    <div
+      className="app"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setCited(null)
+      }}
+    >
+      <CategoryRail
+        categories={categories}
+        counts={counts}
+        hidden={hidden}
+        highlighted={highlighted}
+        onToggle={toggleCategory}
+        sentences={sentences}
+      />
 
-      <main className="workspace">
-        <header className="topbar">
-          <div>
-            <p className="eyebrow">Privacy Policy Reader</p>
-            <h1>See what a policy really says.</h1>
-            <p className="api-status" role="status">{status}</p>
-          </div>
-          <span className="offline-badge"><i /> Offline mode</span>
+      <main className="chat sheet">
+        <header className="chat-header">
+          <h1>Privacy Policy Text Classifier Using LLM</h1>
+          <img alt="University of Nebraska Omaha" className="header-logo" height="489" src={unoLogo} width="500" />
+          <button className="reset-button" onClick={resetDemo} title="Clear the chat and load the BrightCart example policy" type="button">
+            <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
+              <path d="M3 12a9 9 0 1 0 3-6.7" />
+              <path d="M3 3v6h6" />
+            </svg>
+            Reset demo
+          </button>
         </header>
 
-        {error && <div className="api-error" role="alert">{error}</div>}
+        <Thread follow={follow} version={version}>
+          {log.length === 0 && !working && (
+            <div className="empty-state">
+              <p className="empty-title">Ready for a policy</p>
+              <p>
+                {draft.text.trim()
+                  ? 'The policy is in the message box. Press send and each sentence comes back labeled with its category.'
+                  : 'Paste a privacy policy into the message box, or open a .txt file, then press send.'}
+              </p>
+            </div>
+          )}
 
-        <section className="intro-panel">
-          <h2>Bring in a policy</h2>
-          <textarea
-            aria-label="Privacy policy text"
-            value={source.text}
-            onChange={(event) => load({ text: event.target.value, typed: true })}
+          {log.map((entry) => {
+            switch (entry.kind) {
+              case 'policy':
+                return (
+                  <div className="msg msg-user" key={entry.id}>
+                    <span className="sender">You</span>
+                    <div className="bubble bubble-user bubble-policy">
+                      {entry.filename && <span className="file-chip">{entry.filename}</span>}
+                      {entry.text}
+                    </div>
+                  </div>
+                )
+              case 'request':
+                return (
+                  <div className="msg msg-user" key={entry.id}>
+                    <span className="sender">You</span>
+                    <p className="bubble bubble-user">{entry.text}</p>
+                  </div>
+                )
+              case 'classified':
+                return sentences ? (
+                  <div className="msg msg-ai msg-wide" key={entry.id}>
+                    <span className="sender">Classifier</span>
+                    <ClassifiedReply
+                      categories={categoryMap}
+                      cited={cited}
+                      hidden={hidden}
+                      highlighted={highlighted}
+                      onPick={pickSentence}
+                      selected={selected}
+                      sentences={sentences}
+                    />
+                  </div>
+                ) : null
+              case 'rewrite':
+                return (
+                  <div className="msg msg-ai" key={entry.id}>
+                    <span className="sender">Classifier</span>
+                    <RewriteReply job={entry.job} onCancel={cancelActiveJob} onCite={cite} style={entry.style} />
+                  </div>
+                )
+              case 'summary':
+                return (
+                  <div className="msg msg-ai" key={entry.id}>
+                    <span className="sender">Classifier</span>
+                    <SummaryReply
+                      categories={categoryMap}
+                      hidden={hidden}
+                      highlighted={highlighted}
+                      onCite={cite}
+                      summaries={entry.summaries}
+                    />
+                  </div>
+                )
+              case 'error':
+                return (
+                  <div className="msg msg-ai" key={entry.id}>
+                    <span className="sender">Classifier</span>
+                    <div className="bubble bubble-ai bubble-error" role="alert">
+                      <p>{entry.text}</p>
+                      {entry.retry && (
+                        <button className="button button-small" disabled={busy} onClick={() => void send(lastSource.current)} type="button">
+                          Try again
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )
+            }
+          })}
+
+          {working && (
+            <div className="msg msg-ai">
+              <span className="sender">Classifier</span>
+              <div className="bubble bubble-ai bubble-working" role="status">
+                <span>{working.message}</span>
+                {working.job?.progress && working.job.progress.total > 1 && (
+                  <progress max={working.job.progress.total} value={working.job.progress.completed} />
+                )}
+                {working.job && (
+                  <button className="button button-small" onClick={cancelActiveJob} type="button">Cancel</button>
+                )}
+              </div>
+            </div>
+          )}
+        </Thread>
+
+        <div className="chat-foot">
+          <ActionBar
+            busy={busy}
+            citing={cited !== null}
+            highlighted={highlighted}
+            labeling={labeling}
+            lastStyle={lastStyle}
+            onClearSelection={() => setSelected(new Set())}
+            onHighlight={setHighlighted}
+            onRewrite={rewrite}
+            onShowAll={() => setCited(null)}
+            onSummarize={summarize}
+            ready={sentences !== null}
+            selectedCount={selected.size}
           />
-          <div className="action-row">
-            <span className="character-count">
-              {source.text.length.toLocaleString()} characters
-              {sentences && ` · ${sentences.length} ${sentences.length === 1 ? 'sentence' : 'sentences'}`}
-            </span>
-            <label className="secondary-button">
-              Open .txt
-              <input type="file" accept=".txt,text/plain" onChange={onFileChange} />
-            </label>
-          </div>
-        </section>
-
-        <RewritePanel
-          busy={busy || !sentences}
-          scope={
-            selectedSentences.size
-              ? `${selectedSentences.size} selected ${selectedSentences.size === 1 ? 'sentence' : 'sentences'}`
-              : 'the whole policy'
-          }
-          onClearSelection={selectedSentences.size ? () => setSelectedSentences(new Set()) : undefined}
-          activeJob={activeJob}
-          onRewrite={rewrite}
-          onSummarize={summarize}
-          onCancel={cancelActiveJob}
-        />
-
-        {/* The key gives each policy a map of its own, so no view or source outline carries over. */}
-        <SentenceMap
-          key={policyId ?? 'unlabeled'}
-          sentences={sentences}
-          waiting={hasPolicy ? status : 'Paste policy text above to see sentence-level results.'}
-          onRetry={analysisFailed ? () => load({ text: source.text, file: source.file }) : undefined}
-          categories={categoryMap}
-          hiddenCategories={hiddenCategories}
-          highlighted={highlighted}
-          onHighlight={setHighlighted}
-          selected={selectedSentences}
-          onPick={pickSentence}
-          rewriteJob={rewriteJob}
-          rewrites={snapshot?.rewrites ?? []}
-          summaries={snapshot?.summaries ?? []}
-        />
+          <Composer
+            busy={busy}
+            draft={draft}
+            onChange={setDraft}
+            onFileError={(message) => push({ kind: 'error', text: `The file could not be opened: ${message}` })}
+            onSend={() => void send()}
+          />
+        </div>
       </main>
     </div>
   )
