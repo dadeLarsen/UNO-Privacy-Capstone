@@ -92,7 +92,7 @@ function Composer({ draft, busy, onChange, onSend, onFileError }: Props) {
           </p>
         )}
       </div>
-      <button aria-label="Send the policy to be labeled" className="send-button" disabled={!canSend} type="submit">
+      <button aria-label="Send the policy to be labeled" className="send-button" disabled={!canSend} title="Send the policy to be labeled" type="submit">
         <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="20">
           <path d="M12 19V5M5 12l7-7 7 7" />
         </svg>

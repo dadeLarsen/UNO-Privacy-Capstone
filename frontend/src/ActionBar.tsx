@@ -9,8 +9,6 @@ type Props = {
   labeling: boolean
   // True when the policy and its saved answers were cleared after an hour without use.
   expired: boolean
-  // True when the message box holds a policy that can be labeled now.
-  canLabel: boolean
   // What the chat shows: the labeled policy, one action's chat, or the sentences behind a source link.
   showing: 'labeled' | 'cited' | Style | null
   // The selected sentences, in order.
@@ -21,8 +19,6 @@ type Props = {
   // Whether pressing the action now would show a saved answer instead of running it.
   saved: (style: Style) => boolean
   onAsk: (style: Style) => void
-  // Label the policy in the message box, the same as pressing send.
-  onLabel: () => void
   onShowLabeled: () => void
   onClearSelection: () => void
 }
@@ -36,14 +32,13 @@ function Check() {
 }
 
 // The line that says what an action will do, and the actions above the message box, in the order they are used:
-// label the policy first, then rewrite or summarize it. Each action keeps a chat of its own, and its button shows it.
+// the labeled policy first, then its rewrites and summary. Each action keeps a chat of its own, and its button
+// shows it. No action sends a policy: only the message box does, so a button never replaces what is on screen.
 function ActionBar(props: Props) {
-  const { ready, labeling, expired, canLabel, showing, selected, running, progress } = props
-  // The first button labels a policy waiting in the message box; once one is labeled, it shows it again.
-  const labels = canLabel || !ready
+  const { ready, labeling, expired, showing, selected, running, progress } = props
   let hint: ReactNode
   if (expired) hint = 'Nothing was used for an hour, so the policy and its saved answers were cleared. Send a policy to start again.'
-  else if (!ready) hint = labeling ? 'Labeling the policy…' : 'Press Label Policy to label the policy in the message box. The other actions unlock once it is labeled.'
+  else if (!ready) hint = labeling ? 'Labeling the policy…' : 'Send the policy in the message box to label it. The actions unlock once it is labeled.'
   else if (showing === 'cited') hint = 'Showing the sentences that answer came from; the others are dimmed.'
   else if (selected.length) {
     hint = (
@@ -78,13 +73,13 @@ function ActionBar(props: Props) {
       </div>
       <div aria-label="Actions" className="action-bar" role="group">
         <button
-          aria-pressed={labels ? undefined : showing === 'labeled'}
-          className={`button action ${labels && canLabel ? 'is-next' : ''} ${labeling ? 'is-running' : ''}`}
-          disabled={labeling || (labels && !canLabel)}
-          onClick={labels ? props.onLabel : props.onShowLabeled}
+          aria-pressed={showing === 'labeled'}
+          className={`button action ${labeling ? 'is-running' : ''}`}
+          disabled={!ready}
+          onClick={props.onShowLabeled}
           type="button"
         >
-          {labels ? 'Label Policy' : 'Labeled Policy'}
+          Labeled Policy
           {labeling && (
             <>
               <Spinner />

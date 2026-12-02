@@ -795,17 +795,6 @@ button.rail-toggle[aria-pressed='true']:hover {
   background: var(--pen-deep);
 }
 
-/* Label Policy, while it is the next thing to do: the one filled button. */
-.action.is-next {
-  border-color: var(--pen);
-  background: var(--pen);
-  color: #ffffff;
-}
-
-.action.is-next:hover:enabled {
-  background: var(--pen-deep);
-}
-
 /* A check on an action whose answer is saved for what is selected now. */
 .action .action-done {
   flex: none;
@@ -836,7 +825,8 @@ button.rail-toggle[aria-pressed='true']:hover {
   color: var(--pen-deep);
 }
 
-/* While its job runs, the action that started it shows a spinner, and Label Policy keeps its full strength. */
+/* While its job runs, the action that started it shows a spinner. Labeled Policy, disabled while the policy is
+   labeled, keeps its full strength. */
 .action.is-running {
   gap: 7px;
 }
