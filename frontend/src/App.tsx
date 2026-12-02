@@ -28,7 +28,6 @@ import {
   actionNames,
   keyOf,
   SAVED_FOR_MS,
-  sentencesLabel,
   type Entry,
   type Style,
   type View,
@@ -58,7 +57,7 @@ type Intro = { text: string; filename?: string; status: 'working' | 'error' | 'd
 // A request waiting for the model. The model runs one job at a time, so the page sends them one by one.
 type Queued = { entryId: number; style: Style; ids: number[] | null }
 
-const firstView: View = { kind: 'labeled', first: true, cited: null }
+const firstView: View = { kind: 'labeled', cited: null }
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -386,7 +385,7 @@ function App() {
     touch()
     queue.current = queue.current.filter((item) => item.entryId !== entry.id)
     setEntries((list) => list.filter((item) => item.id !== entry.id))
-    if (!entries.some((item) => item.style === entry.style && item.id !== entry.id)) setView({ kind: 'labeled', first: false, cited: null })
+    if (!entries.some((item) => item.style === entry.style && item.id !== entry.id)) setView({ kind: 'labeled', cited: null })
   }
 
   function cancelRunning() {
@@ -399,14 +398,14 @@ function App() {
   function showLabeled() {
     touch()
     const smooth = view.kind === 'labeled'
-    setView({ kind: 'labeled', first: false, cited: null })
-    aim('labeled-request', 'start', smooth)
+    setView({ kind: 'labeled', cited: null })
+    aim('labeled-reply', 'start', smooth)
   }
 
   // A source link: the labeled policy, with every other sentence dimmed and the first source of the run in view.
   function cite(entry: Entry, ids: number[], first: number) {
     touch()
-    setView({ kind: 'labeled', first: false, cited: { ids, entryId: entry.id } })
+    setView({ kind: 'labeled', cited: { ids, entryId: entry.id } })
     aim(`sentence-${first + 1}`, 'center', false, true)
   }
 
@@ -468,7 +467,7 @@ function App() {
   const showingLabeled = view.kind === 'labeled' || !ready
   // Changes whenever the chat on screen gains content, so it can keep to the newest message.
   const version = showingLabeled
-    ? `labeled|${intro?.status}|${intro?.message}|${view.kind === 'labeled' && view.first}|${expired}|${notice}`
+    ? `labeled|${intro?.status}|${intro?.message}|${expired}|${notice}`
     : `${view.kind === 'style' ? view.style : ''}|${notice}|` +
       chat
         .map((entry) => `${entry.id}:${entry.order}:${entry.status}:${entry.job ? blocksOf(entry.job).filter((block) => block.rewrite).length : 0}`)
@@ -550,14 +549,7 @@ function App() {
 
           {intro && showingLabeled && (
             <div className="exchange">
-              {ready && view.kind === 'labeled' && !view.first ? (
-                <div className="msg msg-user" id="labeled-request">
-                  <span className="sender">You</span>
-                  <p className="bubble bubble-user">{cited ? `Show ${sentencesLabel(cited.ids)}` : 'Show the labeled policy'}</p>
-                </div>
-              ) : (
-                policyMessage
-              )}
+              {policyMessage}
 
               {intro.status === 'working' && (
                 <div className="msg msg-ai">
@@ -582,7 +574,7 @@ function App() {
               )}
 
               {sentences && (
-                <div className="msg msg-ai msg-wide">
+                <div className="msg msg-ai msg-wide" id="labeled-reply">
                   <span className="sender">Classifier</span>
                   <ClassifiedReply
                     categories={categoryMap}
