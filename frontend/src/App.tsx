@@ -13,8 +13,6 @@ import {
   type AnalysisSnapshot,
   type Category,
   type Job,
-  type RewriteStyle,
-  type Summary,
 } from './api'
 import './App.css'
 import unoLogo from './assets/uno-icon-brand.png'
@@ -22,12 +20,19 @@ import ActionBar from './ActionBar'
 import CategoryRail from './CategoryRail'
 import ClassifiedReply from './ClassifiedReply'
 import Composer, { type Draft } from './Composer'
-import JobProgress from './JobProgress'
-import RewriteReply from './RewriteReply'
+import EntryReply from './EntryReply'
 import Spinner from './Spinner'
-import SummaryReply from './SummaryReply'
-import Thread from './Thread'
-import { blocksOf, isRunning, styleActions } from './rewriteBlocks'
+import Thread, { type Follow, type Target } from './Thread'
+import {
+  actionNames,
+  keyOf,
+  SAVED_FOR_MS,
+  sentencesLabel,
+  type Entry,
+  type Style,
+  type View,
+} from './conversation'
+import { blocksOf, isRunning } from './rewriteBlocks'
 
 const examplePolicy = `At BrightCart, your privacy is important to us. When you sign up, place an order, or contact our support team, we collect personal information such as your name, email address, shipping details, and payment method to process your requests and improve your shopping experience.
 
@@ -39,31 +44,32 @@ You have the ability to manage your communication preferences at any time. To st
 const RETRY_MS = 2000
 // How often the page asks how a running job is doing.
 const POLL_MS = 250
+// How long an answer asked for again stays marked as shown without a new run.
+const FOUND_MS = 4000
 
-// One message in the conversation. A rewrite keeps its own job, because the API holds only the latest rewrite.
-type Entry =
-  | { id: number; kind: 'policy'; text: string; filename?: string }
-  | { id: number; kind: 'classified' }
-  | { id: number; kind: 'request'; text: string }
-  | { id: number; kind: 'rewrite'; style: RewriteStyle; job: Job }
-  | { id: number; kind: 'summary'; summaries: Summary[] }
-  | { id: number; kind: 'error'; text: string; retry?: boolean }
+const LOST_TEXT =
+  'The API no longer had this policy in memory. It clears a policy after an hour without use, and when it ' +
+  'restarts. Label the policy again to keep going.'
 
-type NewEntry = Entry extends infer E ? (E extends Entry ? Omit<E, 'id'> : never) : never
+// The policy that was sent, and how its labeling is going.
+type Intro = { text: string; filename?: string; status: 'working' | 'error' | 'done'; message: string }
 
-// What the working bubble says while the page waits: labeling, a service starting, or a summary running.
-type Working = { message: string; job?: Job }
+// A request waiting for the model. The model runs one job at a time, so the page sends them one by one.
+type Queued = { entryId: number; style: Style; ids: number[] | null }
+
+const firstView: View = { kind: 'labeled', first: true, cited: null }
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
+// The time now, for the idle clock. Only handlers and timers read it.
+function clock(): number {
+  return Date.now()
 }
 
-function reducedMotion(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
 // The local service that a failed request has to wait for, or null when the failure has another cause.
@@ -77,90 +83,143 @@ function startingService(cause: unknown): string | null {
 function App() {
   const [categories, setCategories] = useState<Category[]>([])
   const [draft, setDraft] = useState<Draft>({ text: examplePolicy })
-  const [log, setLog] = useState<Entry[]>([])
-  const [policyId, setPolicyId] = useState<string | null>(null)
+  const [intro, setIntro] = useState<Intro | null>(null)
   const [snapshot, setSnapshot] = useState<AnalysisSnapshot | null>(null)
-  const [hidden, setHidden] = useState<Set<number>>(() => new Set())
+  // Every request in every action's chat. Each chat shows its own, in `order`.
+  const [entries, setEntries] = useState<Entry[]>([])
+  const [view, setView] = useState<View>(firstView)
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
   const [highlighted, setHighlighted] = useState(true)
-  // The sources of the link followed last; the other sentences dim until the reader moves on.
-  const [cited, setCited] = useState<number[] | null>(null)
-  const [working, setWorking] = useState<Working | null>(null)
-  const [activeJob, setActiveJob] = useState<Job | null>(null)
-  // The action whose job is running, so its button can show the work in progress.
-  const [runningAction, setRunningAction] = useState<RewriteStyle | 'summary' | null>(null)
-  // Bumped when the reader acts, so the thread follows to the newest message.
-  const [follow, setFollow] = useState(0)
+  // The action whose job is running, and how far it has got, for its button.
+  const [running, setRunning] = useState<{ style: Style; progress: Job['progress'] } | null>(null)
+  // A saved answer the reader asked for again, marked for a moment.
+  const [found, setFound] = useState<number | null>(null)
+  // True once the policy and its saved answers were cleared after an hour without use.
+  const [expired, setExpired] = useState(false)
+  // A problem with a file opened into the message box.
+  const [notice, setNotice] = useState<string | null>(null)
+  const [follow, setFollow] = useState<Follow>({ count: 0, smooth: true })
+  const [target, setTarget] = useState<Target | null>(null)
+
   // Counts the conversations the page has held. A request compares it with the count at its start, and
   // stops writing to the page once another conversation has begun.
   const generation = useRef(0)
-  const activeJobRef = useRef<Job | null>(null)
+  // The labeled policy's ID at the API, once it has one.
+  const policyId = useRef<string | null>(null)
+  const queue = useRef<Queued[]>([])
+  // The request the model is working on, with its job once the API has started one.
+  const current = useRef<{ entryId: number; jobId: string | null } | null>(null)
+  // When the reader last did something with the policy, as a Date.now() reading.
+  const lastUsed = useRef(0)
+  const foundTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   // The sentence last clicked or keyed, where a Shift range starts.
   const anchor = useRef<number | null>(null)
   const nextId = useRef(1)
+  const nextOrder = useRef(1)
   // The policy sent last, which Try again sends again.
   const lastSource = useRef<Draft>({ text: examplePolicy })
 
   const sentences = snapshot?.classification?.sentences ?? null
-  const busy = working !== null || activeJob !== null
-  const labeling = working !== null && !sentences
+  const ready = sentences !== null
+  const labeling = intro?.status === 'working'
+  const picked = [...selected].sort((left, right) => left - right)
 
   // Show the category names as soon as the API answers, retrying while it starts.
   useEffect(() => {
-    let current = true
+    let live = true
     void (async () => {
       for (;;) {
         try {
           const list = await getCategories()
-          if (current) setCategories(list.categories)
+          if (live) setCategories(list.categories)
           return
         } catch {
-          if (!current) return
+          if (!live) return
           await sleep(RETRY_MS)
-          if (!current) return
+          if (!live) return
         }
       }
     })()
     return () => {
-      current = false
+      live = false
     }
   }, [])
 
-  function push(entry: NewEntry): number {
-    const id = nextId.current++
-    setLog((current) => [...current, { ...entry, id } as Entry])
-    return id
+  // Closing or reloading the page stops the job it was running. Otherwise the model would keep working on it,
+  // and the next policy's labeling would wait behind it.
+  useEffect(() => {
+    function leave() {
+      const jobId = current.current?.jobId
+      if (jobId) cancelJob(jobId, true).catch(() => undefined)
+    }
+    window.addEventListener('pagehide', leave)
+    return () => window.removeEventListener('pagehide', leave)
+  }, [])
+
+  function touch() {
+    lastUsed.current = clock()
   }
 
-  function setActive(job: Job | null) {
-    activeJobRef.current = job
-    setActiveJob(job)
+  // Follow to the newest message: after the reader asks for something, or when another chat is shown.
+  function followBottom(smooth: boolean) {
+    setFollow((last) => ({ count: last.count + 1, smooth }))
   }
 
-  // End the conversation: drop its messages and results, and stop a job it left running.
+  // Bring one message or sentence into view instead of the bottom.
+  function aim(id: string, block: Target['block'], smooth: boolean, focus = false) {
+    // An answer in a chat has newer messages under it; the labeled policy is a page read from the top.
+    const jump = id.startsWith('entry-')
+    setTarget((last) => ({ count: (last?.count ?? 0) + 1, id, block, smooth, jump, focus }))
+  }
+
+  function patch(entryId: number, changes: Partial<Entry>) {
+    setEntries((list) => list.map((entry) => (entry.id === entryId ? { ...entry, ...changes } : entry)))
+  }
+
+  // End the conversation: drop its messages and saved answers, and stop the job it left running.
   function clearConversation() {
     generation.current += 1
     anchor.current = null
-    const running = activeJobRef.current
     // The cancel fails when the job has ended already, which is as good.
-    if (running) cancelJob(running.id).catch(() => undefined)
-    setActive(null)
-    setRunningAction(null)
-    setLog([])
-    setPolicyId(null)
+    const jobId = current.current?.jobId
+    if (jobId) cancelJob(jobId).catch(() => undefined)
+    current.current = null
+    queue.current = []
+    policyId.current = null
+    setEntries([])
     setSnapshot(null)
+    setIntro(null)
+    setView(firstView)
     setSelected(new Set())
-    setCited(null)
-    setWorking(null)
+    setRunning(null)
+    setFound(null)
+    setExpired(false)
+    setNotice(null)
   }
+
+  // Saved answers last an hour after the policy was last used, as the policy does at the API. The check runs
+  // every half minute, and when the page comes back into view after the computer slept.
+  useEffect(() => {
+    function tick() {
+      if (policyId.current && !current.current && clock() - lastUsed.current >= SAVED_FOR_MS) {
+        clearConversation()
+        setExpired(true)
+      }
+    }
+    const timer = setInterval(tick, 30_000)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [])
 
   // The presenter's reset: a clean page with the example policy waiting in the message box.
   function resetDemo() {
     clearConversation()
-    setHidden(new Set())
     setHighlighted(true)
     setDraft({ text: examplePolicy })
-    setFollow((count) => count + 1)
+    followBottom(false)
   }
 
   // Send a policy to be labeled. Each policy starts a conversation of its own.
@@ -169,149 +228,206 @@ function App() {
     clearConversation()
     const mine = generation.current
     lastSource.current = source
+    touch()
     setDraft({ text: '' })
-    push({ kind: 'policy', text: source.text, filename: source.file?.name })
-    setWorking({ message: 'Labeling each sentence…' })
-    setFollow((count) => count + 1)
+    setIntro({ text: source.text, filename: source.file?.name, status: 'working', message: 'Labeling each sentence…' })
+    followBottom(true)
     let id: string | undefined
     for (;;) {
       try {
         const list = await getCategories()
         if (mine !== generation.current) return
         setCategories(list.categories)
-        setWorking({ message: 'Labeling each sentence…' })
+        setIntro((last) => last && { ...last, message: 'Labeling each sentence…' })
         id ??= (source.file ? await uploadPolicy(source.file) : await createPolicy(source.text)).id
         await classify(id)
         const results = await getResults(id)
         if (mine !== generation.current) return
-        setPolicyId(id)
+        policyId.current = id
+        touch()
         setSnapshot(results)
-        setWorking(null)
-        push({ kind: 'classified' })
+        setIntro((last) => last && { ...last, status: 'done' })
         return
       } catch (cause: unknown) {
         if (mine !== generation.current) return
         const service = startingService(cause)
         if (!service) {
-          setWorking(null)
-          push({ kind: 'error', text: messageOf(cause), retry: true })
+          setIntro((last) => last && { ...last, status: 'error', message: messageOf(cause) })
           return
         }
-        setWorking({ message: `Waiting for ${service} to start…` })
+        setIntro((last) => last && { ...last, message: `Waiting for ${service} to start…` })
         await sleep(RETRY_MS)
         if (mine !== generation.current) return
       }
     }
   }
 
-  function showFailure(cause: unknown) {
-    if (cause instanceof ApiError && cause.code === 'not_found') {
-      push({
-        kind: 'error',
-        text:
-          'The API no longer had this policy in memory. It clears a policy after an hour without use, and when it ' +
-          'restarts. Send the policy again to keep going.',
-        retry: true,
-      })
-      return
-    }
-    push({ kind: 'error', text: messageOf(cause) })
+  function enqueue(item: Queued) {
+    queue.current.push(item)
+    pump()
   }
 
-  // Follow a job to its end. A rewrite updates its own message as sections finish; a summary answers at the end.
-  async function pollJob(jobId: string, id: string, mine: number, entryId?: number) {
-    for (;;) {
-      const job = await getJob(jobId)
+  // Start the next request in line, unless the model is busy with one.
+  function pump() {
+    if (current.current || !policyId.current) return
+    const item = queue.current.shift()
+    if (!item) return
+    current.current = { entryId: item.entryId, jobId: null }
+    void run(item, policyId.current, generation.current)
+  }
+
+  // Run one request to its end. A rewrite's message fills in as sections finish; a summary answers at the end.
+  async function run(item: Queued, policy: string, mine: number) {
+    patch(item.entryId, { status: 'starting' })
+    setRunning({ style: item.style, progress: null })
+    try {
+      const job =
+        item.style === 'summary' ? await startSummaries(policy) : await startRewrite(policy, item.style, item.ids ?? undefined)
       if (mine !== generation.current) {
-        // The page holds another conversation now, so this job would only keep the model service busy.
-        cancelJob(jobId).catch(() => undefined)
+        // The page holds another conversation now, so this job would only keep the model busy.
+        cancelJob(job.id).catch(() => undefined)
         return
       }
-      if (entryId !== undefined) {
-        setLog((current) => current.map((entry) => (entry.id === entryId && entry.kind === 'rewrite' ? { ...entry, job } : entry)))
-      }
-      if (isRunning(job)) {
-        setActive(job)
-        if (entryId === undefined) setWorking({ message: job.progress?.message ?? 'Summarizing each category…', job })
+      if (current.current) current.current.jobId = job.id
+      patch(item.entryId, { status: 'running', job })
+      for (;;) {
         await sleep(POLL_MS)
-        continue
-      }
-      const results = await getResults(id)
-      if (mine !== generation.current) return
-      setActive(null)
-      setSnapshot(results)
-      setWorking(null)
-      if (job.kind === 'summary') {
-        if (job.status === 'succeeded') {
-          push({ kind: 'summary', summaries: job.result?.kind === 'summary' ? job.result.summaries : results.summaries })
-        } else {
-          push({ kind: 'error', text: job.status === 'cancelled' ? 'Summary cancelled.' : job.error?.message ?? 'The summary failed.' })
+        const polled = await getJob(job.id)
+        if (mine !== generation.current) {
+          cancelJob(job.id).catch(() => undefined)
+          return
         }
+        // A job being followed is use of its policy, as it is at the API, so a long line cannot expire.
+        touch()
+        if (isRunning(polled)) {
+          patch(item.entryId, { job: polled })
+          setRunning({ style: item.style, progress: polled.progress })
+          continue
+        }
+        patch(item.entryId, {
+          job: polled,
+          status: polled.status === 'succeeded' ? 'done' : polled.status === 'cancelled' ? 'cancelled' : 'failed',
+          error: polled.error?.message ?? null,
+        })
+        return
       }
+    } catch (cause: unknown) {
+      if (mine !== generation.current) return
+      const lost = cause instanceof ApiError && cause.code === 'not_found'
+      patch(item.entryId, { status: 'failed', error: lost ? LOST_TEXT : messageOf(cause), lost })
+    } finally {
+      if (mine === generation.current) {
+        current.current = null
+        setRunning(null)
+        pump()
+      }
+    }
+  }
+
+  // Put a request back in line as the newest message of its chat: Make again, Try again.
+  function requeue(entry: Entry) {
+    patch(entry.id, { order: nextOrder.current++, status: 'waiting', job: null, error: null, lost: false })
+    enqueue({ entryId: entry.id, style: entry.style, ids: entry.ids })
+  }
+
+  function markFound(entryId: number) {
+    setFound(entryId)
+    clearTimeout(foundTimer.current)
+    foundTimer.current = setTimeout(() => setFound(null), FOUND_MS)
+  }
+
+  // An action button: show that action's chat, with the answer for the selected sentences, or for the whole
+  // policy when none are selected. A saved answer shows again; anything else is asked for, as the newest message.
+  function ask(style: Style) {
+    if (!policyId.current) return
+    touch()
+    const ids = style !== 'summary' && picked.length ? picked : null
+    const key = keyOf(ids)
+    const chat = entries.filter((entry) => entry.style === style)
+    const existing = chat.find((entry) => entry.key === key)
+    // Within the same chat the move glides; a chat swapped in starts where it should.
+    const smooth = view.kind === 'style' && view.style === style
+    setView({ kind: 'style', style })
+    if (existing && existing.status !== 'cancelled' && existing.status !== 'failed') {
+      const newest = Math.max(...chat.map((entry) => entry.order))
+      if (existing.order === newest) followBottom(smooth)
+      else aim(`entry-${existing.id}`, 'start', smooth)
+      if (existing.status === 'done') markFound(existing.id)
       return
     }
-  }
-
-  // Ask for a rewrite or the summaries: the request appears as the reader's message, then the reply follows.
-  async function runJob(request: string, start: (id: string) => Promise<Job>, style?: RewriteStyle) {
-    if (!policyId || busy) return
-    const mine = generation.current
-    const id = policyId
-    setCited(null)
-    push({ kind: 'request', text: request })
-    setRunningAction(style ?? 'summary')
-    setWorking({ message: style ? 'Starting the rewrite…' : 'Summarizing each category…' })
-    setFollow((count) => count + 1)
-    try {
-      const job = await start(id)
-      if (mine !== generation.current) return
-      setActive(job)
-      let entryId: number | undefined
-      if (style) {
-        setWorking(null)
-        entryId = push({ kind: 'rewrite', style, job })
+    if (existing) requeue(existing)
+    else {
+      const entry: Entry = {
+        id: nextId.current++,
+        style,
+        ids,
+        key,
+        order: nextOrder.current++,
+        status: 'waiting',
+        job: null,
+        error: null,
+        lost: false,
       }
-      await pollJob(job.id, id, mine, entryId)
-    } catch (cause: unknown) {
-      if (mine === generation.current) {
-        setActive(null)
-        setWorking(null)
-        showFailure(cause)
-      }
-    } finally {
-      if (mine === generation.current) setRunningAction(null)
+      setEntries((list) => [...list, entry])
+      enqueue({ entryId: entry.id, style, ids })
     }
+    followBottom(smooth)
   }
 
-  function rewrite(style: RewriteStyle) {
-    const ids = selected.size ? [...selected].sort((left, right) => left - right) : undefined
-    const [verb, audience] = styleActions[style]
-    const target = !ids ? 'the policy' : ids.length === 1 ? 'this sentence' : `these ${ids.length} sentences`
-    void runJob(`${verb} ${target}${audience}`, (id) => startRewrite(id, style, ids), style)
+  function redo(entry: Entry) {
+    touch()
+    requeue(entry)
+    followBottom(true)
   }
 
-  function summarize() {
-    void runJob('Summarize the categories', (id) => startSummaries(id))
+  // Take a request out of line before it starts. A chat left empty gives way to the labeled policy.
+  function drop(entry: Entry) {
+    touch()
+    queue.current = queue.current.filter((item) => item.entryId !== entry.id)
+    setEntries((list) => list.filter((item) => item.id !== entry.id))
+    if (!entries.some((item) => item.style === entry.style && item.id !== entry.id)) setView({ kind: 'labeled', first: false, cited: null })
   }
 
-  async function cancelActiveJob() {
-    const job = activeJobRef.current
-    if (!job) return
-    try {
-      // The poll that follows sees the cancelled job and says how far it got.
-      await cancelJob(job.id)
-    } catch (cause: unknown) {
-      push({ kind: 'error', text: messageOf(cause) })
-    }
+  function cancelRunning() {
+    // The poll that follows sees the cancelled job and says how far it got.
+    const jobId = current.current?.jobId
+    if (jobId) cancelJob(jobId).catch(() => undefined)
+  }
+
+  // The Labeled Policy button: the labeled policy again, to read or to pick sentences from.
+  function showLabeled() {
+    touch()
+    const smooth = view.kind === 'labeled'
+    setView({ kind: 'labeled', first: false, cited: null })
+    aim('labeled-request', 'start', smooth)
+  }
+
+  // A source link: the labeled policy, with every other sentence dimmed and the first source of the run in view.
+  function cite(entry: Entry, ids: number[], first: number) {
+    touch()
+    setView({ kind: 'labeled', first: false, cited: { ids, entryId: entry.id } })
+    aim(`sentence-${first + 1}`, 'center', false, true)
+  }
+
+  // Back from a source link to the answer it came from.
+  function backTo(entry: Entry) {
+    touch()
+    setView({ kind: 'style', style: entry.style })
+    aim(`entry-${entry.id}`, 'start', false)
+  }
+
+  function showAllSentences() {
+    setView((last) => (last.kind === 'labeled' ? { ...last, cited: null } : last))
   }
 
   // A click or a key on a sentence. With Shift it selects every sentence from the last one picked to this one.
   function pickSentence(id: number, range: boolean) {
+    touch()
     const from = range ? anchor.current : null
     anchor.current = id
-    setCited(null)
-    setSelected((current) => {
-      const next = new Set(current)
+    showAllSentences()
+    setSelected((last) => {
+      const next = new Set(last)
       if (from !== null) {
         for (const sentence of sentences ?? []) {
           if (sentence.id >= Math.min(from, id) && sentence.id <= Math.max(from, id)) next.add(sentence.id)
@@ -322,61 +438,83 @@ function App() {
     })
   }
 
-  // A click on a category hides or shows its highlight.
-  function toggleCategory(categoryId: number) {
-    setHidden((current) => {
-      const next = new Set(current)
-      if (next.has(categoryId)) next.delete(categoryId)
-      else next.add(categoryId)
+  // A click on a category selects all of its sentences for the next rewrite, alongside any already selected.
+  // When they are all selected already, the click clears them again.
+  function selectCategory(categoryId: number) {
+    touch()
+    anchor.current = null
+    showAllSentences()
+    const ids = (sentences ?? []).filter((sentence) => sentence.label_id === categoryId).map((sentence) => sentence.id)
+    setSelected((last) => {
+      const next = new Set(last)
+      const all = ids.every((id) => next.has(id))
+      for (const id of ids) {
+        if (all) next.delete(id)
+        else next.add(id)
+      }
       return next
-    })
-  }
-
-  // A source link: dim every other sentence and bring the first source of the followed run into view.
-  function cite(ids: number[], first: number) {
-    setCited(ids)
-    requestAnimationFrame(() => {
-      const target = document.getElementById(`sentence-${first + 1}`)
-      target?.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' })
-      target?.focus({ preventScroll: true })
     })
   }
 
   const categoryMap = new Map(categories.map((category) => [category.id, category]))
   const counts = new Map(snapshot?.classification?.counts.map((count) => [count.label_id, count.count]) ?? [])
-  const rewrites = log.filter((entry) => entry.kind === 'rewrite')
-  const lastStyle = rewrites.length ? rewrites[rewrites.length - 1].style : null
-  // Changes whenever the thread gains content, so it can keep to the newest message.
-  const version =
-    log
-      .map((entry) =>
-        entry.kind === 'rewrite'
-          ? `${entry.id}:${blocksOf(entry.job).filter((block) => block.rewrite).length}:${entry.job.status}`
-          : String(entry.id),
-      )
-      .join() + (working ? `|${working.message}` : '')
+  const chat =
+    view.kind === 'style'
+      ? entries.filter((entry) => entry.style === view.style).sort((left, right) => left.order - right.order)
+      : []
+  const cited = view.kind === 'labeled' ? view.cited : null
+  const citedFrom = cited ? entries.find((entry) => entry.id === cited.entryId) : undefined
+  const showingLabeled = view.kind === 'labeled' || !ready
+  // Changes whenever the chat on screen gains content, so it can keep to the newest message.
+  const version = showingLabeled
+    ? `labeled|${intro?.status}|${intro?.message}|${view.kind === 'labeled' && view.first}|${expired}|${notice}`
+    : `${view.kind === 'style' ? view.style : ''}|${notice}|` +
+      chat
+        .map((entry) => `${entry.id}:${entry.order}:${entry.status}:${entry.job ? blocksOf(entry.job).filter((block) => block.rewrite).length : 0}`)
+        .join()
+
+  // The length of the policy text behind these sentences, which sizes a rewrite's placeholder.
+  function sourceLength(ids: number[]): number {
+    const wanted = new Set(ids)
+    return (sentences ?? []).reduce((sum, sentence) => (wanted.has(sentence.id) ? sum + sentence.text.length + 1 : sum), 0)
+  }
+
+  function savedFor(style: Style): boolean {
+    const key = keyOf(style !== 'summary' && picked.length ? picked : null)
+    return entries.some((entry) => entry.style === style && entry.key === key && entry.status === 'done')
+  }
+
+  const policyMessage = intro && (
+    <div className="msg msg-user">
+      <span className="sender">You</span>
+      <div className="bubble bubble-user bubble-policy">
+        {intro.filename && <span className="file-chip">{intro.filename}</span>}
+        {intro.text}
+      </div>
+    </div>
+  )
 
   return (
     <div
       className="app"
       onKeyDown={(event) => {
-        if (event.key === 'Escape') setCited(null)
+        if (event.key === 'Escape') showAllSentences()
       }}
     >
       <CategoryRail
         categories={categories}
         counts={counts}
-        hidden={hidden}
         highlighted={highlighted}
-        onToggle={toggleCategory}
+        onSelect={selectCategory}
+        selected={selected}
         sentences={sentences}
       />
 
       <main className="chat sheet">
         <header className="chat-header">
-          <h1>Privacy Policy Text Classifier Using LLM</h1>
+          <h1>Privacy Rights Interpreter &amp; Summary Machine</h1>
           <img alt="University of Nebraska Omaha" className="header-logo" height="489" src={unoLogo} width="500" />
-          <button className="reset-button" onClick={resetDemo} title="Clear the chat and load the BrightCart example policy" type="button">
+          <button className="reset-button" onClick={resetDemo} title="Clear the chat and the saved answers, and load the BrightCart example policy" type="button">
             <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
               <path d="M3 12a9 9 0 1 0 3-6.7" />
               <path d="M3 3v6h6" />
@@ -385,8 +523,15 @@ function App() {
           </button>
         </header>
 
-        <Thread follow={follow} version={version}>
-          {log.length === 0 && !working && (
+        <Thread follow={follow} target={target} version={version}>
+          {expired && (
+            <div className="empty-state">
+              <p className="empty-title">This policy was cleared</p>
+              <p>Nothing was used for an hour, so the policy and its saved answers were removed from this computer. Paste the policy again to start over.</p>
+            </div>
+          )}
+
+          {!expired && !intro && !notice && (
             <div className="empty-state">
               <p className="empty-title">Ready for a policy</p>
               <p>
@@ -397,88 +542,95 @@ function App() {
             </div>
           )}
 
-          {log.map((entry) => {
-            switch (entry.kind) {
-              case 'policy':
-                return (
-                  <div className="msg msg-user" key={entry.id}>
-                    <span className="sender">You</span>
-                    <div className="bubble bubble-user bubble-policy">
-                      {entry.filename && <span className="file-chip">{entry.filename}</span>}
-                      {entry.text}
-                    </div>
-                  </div>
-                )
-              case 'request':
-                return (
-                  <div className="msg msg-user" key={entry.id}>
-                    <span className="sender">You</span>
-                    <p className="bubble bubble-user">{entry.text}</p>
-                  </div>
-                )
-              case 'classified':
-                return sentences ? (
-                  <div className="msg msg-ai msg-wide" key={entry.id}>
-                    <span className="sender">Classifier</span>
-                    <ClassifiedReply
-                      categories={categoryMap}
-                      cited={cited}
-                      hidden={hidden}
-                      highlighted={highlighted}
-                      onHighlight={setHighlighted}
-                      onPick={pickSentence}
-                      selected={selected}
-                      sentences={sentences}
-                    />
-                  </div>
-                ) : null
-              case 'rewrite':
-                return (
-                  <div className="msg msg-ai" key={entry.id}>
-                    <span className="sender">Classifier</span>
-                    <RewriteReply job={entry.job} onCancel={cancelActiveJob} onCite={cite} style={entry.style} />
-                  </div>
-                )
-              case 'summary':
-                return (
-                  <div className="msg msg-ai" key={entry.id}>
-                    <span className="sender">Classifier</span>
-                    <SummaryReply
-                      categories={categoryMap}
-                      hidden={hidden}
-                      highlighted={highlighted}
-                      onCite={cite}
-                      summaries={entry.summaries}
-                    />
-                  </div>
-                )
-              case 'error':
-                return (
-                  <div className="msg msg-ai" key={entry.id}>
-                    <span className="sender">Classifier</span>
-                    <div className="bubble bubble-ai bubble-error" role="alert">
-                      <p>{entry.text}</p>
-                      {entry.retry && (
-                        <button className="button button-small" disabled={busy} onClick={() => void send(lastSource.current)} type="button">
-                          Try again
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )
-            }
-          })}
+          {intro && showingLabeled && (
+            <div className="exchange">
+              {ready && view.kind === 'labeled' && !view.first ? (
+                <div className="msg msg-user" id="labeled-request">
+                  <span className="sender">You</span>
+                  <p className="bubble bubble-user">{cited ? `Show ${sentencesLabel(cited.ids)}` : 'Show the labeled policy'}</p>
+                </div>
+              ) : (
+                policyMessage
+              )}
 
-          {working && (
+              {intro.status === 'working' && (
+                <div className="msg msg-ai">
+                  <span className="sender">Classifier</span>
+                  <div className="bubble bubble-ai bubble-working" role="status">
+                    <Spinner />
+                    <span>{intro.message}</span>
+                  </div>
+                </div>
+              )}
+
+              {intro.status === 'error' && (
+                <div className="msg msg-ai">
+                  <span className="sender">Classifier</span>
+                  <div className="bubble bubble-ai bubble-error" role="alert">
+                    <p>{intro.message}</p>
+                    <button className="button button-small" onClick={() => void send(lastSource.current)} type="button">
+                      Try again
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {sentences && (
+                <div className="msg msg-ai msg-wide">
+                  <span className="sender">Classifier</span>
+                  <ClassifiedReply
+                    categories={categoryMap}
+                    cited={cited?.ids ?? null}
+                    highlighted={highlighted}
+                    lead={
+                      citedFrom && (
+                        <div className="bubble-lead cite-bar">
+                          <p>These are the sentences behind part of the answer to “{actionNames[citedFrom.style]}”.</p>
+                          <button className="button button-small button-pen" onClick={() => backTo(citedFrom)} type="button">
+                            <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
+                              <path d="M19 12H5M11 18l-6-6 6-6" />
+                            </svg>
+                            Back to the answer
+                          </button>
+                          <button className="button button-small" onClick={showAllSentences} type="button">Show all sentences</button>
+                        </div>
+                      )
+                    }
+                    onHighlight={(on) => {
+                      touch()
+                      setHighlighted(on)
+                    }}
+                    onPick={pickSentence}
+                    selected={selected}
+                    sentences={sentences}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          {!showingLabeled &&
+            chat.map((entry) => (
+              <EntryReply
+                categories={categoryMap}
+                entry={entry}
+                found={found === entry.id}
+                highlighted={highlighted}
+                key={entry.id}
+                onCancel={cancelRunning}
+                onCite={(ids, first) => cite(entry, ids, first)}
+                onDrop={() => drop(entry)}
+                onRedo={() => redo(entry)}
+                onResend={() => void send(lastSource.current)}
+                sourceLength={sourceLength}
+              />
+            ))}
+
+          {notice && (
             <div className="msg msg-ai">
               <span className="sender">Classifier</span>
-              <div className="bubble bubble-ai bubble-working" role="status">
-                <Spinner />
-                <span>{working.message}</span>
-                {working.job && <JobProgress progress={working.job.progress} />}
-                {working.job && (
-                  <button className="button button-small" onClick={cancelActiveJob} type="button">Cancel</button>
-                )}
+              <div className="bubble bubble-ai bubble-error" role="alert">
+                <p>{notice}</p>
               </div>
             </div>
           )}
@@ -486,26 +638,28 @@ function App() {
 
         <div className="chat-foot">
           <ActionBar
-            busy={busy}
-            canLabel={!busy && (draft.file !== undefined || draft.text.trim().length > 0)}
-            citing={cited !== null}
+            canLabel={!labeling && (draft.file !== undefined || draft.text.trim().length > 0)}
+            expired={expired}
             labeling={labeling}
-            lastStyle={lastStyle}
-            progress={activeJob?.progress ?? null}
-            running={runningAction}
+            onAsk={ask}
             onClearSelection={() => setSelected(new Set())}
             onLabel={() => void send()}
-            onRewrite={rewrite}
-            onShowAll={() => setCited(null)}
-            onSummarize={summarize}
-            ready={sentences !== null}
-            selectedCount={selected.size}
+            onShowLabeled={showLabeled}
+            progress={running?.progress ?? null}
+            ready={ready}
+            running={running?.style ?? null}
+            saved={savedFor}
+            selected={picked}
+            showing={!ready ? null : view.kind === 'style' ? view.style : cited ? 'cited' : 'labeled'}
           />
           <Composer
-            busy={busy}
+            busy={labeling}
             draft={draft}
-            onChange={setDraft}
-            onFileError={(message) => push({ kind: 'error', text: `The file could not be opened: ${message}` })}
+            onChange={(next) => {
+              setNotice(null)
+              setDraft(next)
+            }}
+            onFileError={(message) => setNotice(`The file could not be opened: ${message}`)}
             onSend={() => void send()}
           />
         </div>

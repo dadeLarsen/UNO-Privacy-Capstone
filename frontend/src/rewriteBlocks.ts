@@ -40,8 +40,8 @@ export function runLabel(run: number[]): string {
 // What the reply calls a finished rewrite in each style.
 export const styleResultLabels: Record<RewriteStyle, string> = {
   paraphrase: 'Paraphrased',
-  simplify_for_kids: 'Simplified for kids',
-  simplify_for_adults: 'Simplified for adults',
+  simplify_for_kids: 'Simplified for Kids',
+  simplify_for_adults: 'Simplified for Adults',
 }
 
 // What the request says for each style, before and after what it rewrites: "Simplify the policy for kids".

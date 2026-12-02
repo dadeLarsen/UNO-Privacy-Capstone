@@ -1,8 +1,7 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Job, RewriteStyle } from './api'
 import JobProgress from './JobProgress'
 import SourceLinks from './SourceLinks'
-import Spinner from './Spinner'
 import { blocksOf, isRunning, sharedWarnings, styleResultLabels } from './rewriteBlocks'
 
 type Props = {
@@ -11,10 +10,40 @@ type Props = {
   job: Job
   onCite: (ids: number[], first: number) => void
   onCancel: () => void
+  // The line under the title: what it covers, and whether it is saved.
+  meta?: ReactNode
+  // Buttons beside Copy rewrite on the title line once the job has ended, such as Make again.
+  actions?: ReactNode
+  // How many characters of policy text these sentences hold, to size the placeholder for a section.
+  sourceLength: (ids: number[]) => number
+}
+
+// About how many characters of a rewrite fill one line of the bubble, and the most placeholder lines one
+// section gets, so a long section does not fill the chat with grey.
+const CHARACTERS_PER_LINE = 80
+const MOST_LINES = 5
+
+// The width of one placeholder line, in percent: full lines with a slight ragged edge and a shorter last line.
+// A lone line is about as long as its text.
+function lineWidth(index: number, count: number, length: number): number {
+  if (count === 1) return Math.max(40, Math.min(100, (length / CHARACTERS_PER_LINE) * 100))
+  return index === count - 1 ? 58 : 100 - (index % 2) * 4
+}
+
+// Faint lines where the section being rewritten will appear, about as long as its text will be.
+function PendingLines({ length }: { length: number }) {
+  const count = Math.min(MOST_LINES, Math.max(1, Math.round(length / CHARACTERS_PER_LINE)))
+  return (
+    <div aria-hidden="true" className="pending-lines">
+      {Array.from({ length: count }, (_, index) => (
+        <span key={index} style={{ width: `${lineWidth(index, count, length)}%` }} />
+      ))}
+    </div>
+  )
 }
 
 // One rewrite as a reply: each finished section with links to its sentences, and the job's progress while it runs.
-function RewriteReply({ style, job, onCite, onCancel }: Props) {
+function RewriteReply({ style, job, onCite, onCancel, meta, actions, sourceLength }: Props) {
   // What the last copy did, beside its button: "Copied" for a moment, or why it failed.
   const [copyNote, setCopyNote] = useState('')
   const blocks = blocksOf(job)
@@ -22,7 +51,9 @@ function RewriteReply({ style, job, onCite, onCancel }: Props) {
   const shared = sharedWarnings(written)
   const running = isRunning(job)
   const total = blocks.length
-  const progress = job.progress
+  // The section being rewritten now: the first one without its rewrite.
+  const current = running ? blocks.findIndex((block) => !block.rewrite) : -1
+  const label = total > 1 ? `Rewriting section ${current + 1} of ${total}…` : 'Rewriting…'
 
   async function copyRewrite() {
     try {
@@ -44,7 +75,19 @@ function RewriteReply({ style, job, onCite, onCancel }: Props) {
 
   return (
     <div className="bubble bubble-ai bubble-rewrite">
-      <p className="bubble-title">{styleResultLabels[style]}</p>
+      <div className="bubble-head">
+        <p className="bubble-title">{styleResultLabels[style]}</p>
+        {meta && <p className="bubble-meta">{meta}</p>}
+        {!running && (written.length > 0 || actions) && (
+          <div className="bubble-actions">
+            <span className="copy-note" role="status">{copyNote}</span>
+            {written.length > 0 && (
+              <button className="button button-mini button-pen" onClick={copyRewrite} type="button">Copy rewrite</button>
+            )}
+            {actions}
+          </div>
+        )}
+      </div>
       {shared.length > 0 && (
         <ul className="warnings">
           {shared.map((warning) => <li key={warning}>{warning}</li>)}
@@ -63,25 +106,18 @@ function RewriteReply({ style, job, onCite, onCancel }: Props) {
               </ul>
             )}
           </div>
-        ) : running && index === (progress?.completed ?? 0) ? (
-          <p className="rewrite-pending" key={block.ids.join()}>Rewriting this section…</p>
+        ) : index === current ? (
+          <PendingLines key={block.ids.join()} length={sourceLength(block.ids)} />
         ) : null,
       )}
       {running && (
         <div className="job-status" role="status">
-          <Spinner />
-          <span>{progress?.message ?? (total ? `Rewriting section 1 of ${total}…` : 'Starting the rewrite…')}</span>
-          <JobProgress progress={progress} />
+          <span>{label}</span>
+          <JobProgress progress={job.progress} />
           <button className="button button-small" onClick={onCancel} type="button">Cancel</button>
         </div>
       )}
       {ending && <p className="job-ending" role={job.status === 'failed' ? 'alert' : undefined}>{ending}</p>}
-      {!running && written.length > 0 && (
-        <div className="bubble-foot">
-          <span role="status">{copyNote}</span>
-          <button className="button button-small button-pen" onClick={copyRewrite} type="button">Copy rewrite</button>
-        </div>
-      )}
     </div>
   )
 }

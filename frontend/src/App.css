@@ -48,8 +48,16 @@ button:disabled {
 }
 
 .button-small {
-  min-height: 32px;
+  min-height: 28px;
   padding: 0 12px;
+}
+
+/* An answer's own actions on its title line: Copy rewrite, Make again, Try again. */
+.button-mini {
+  min-height: 24px;
+  padding: 0 8px;
+  border-width: 1px;
+  font-size: var(--text-meta);
 }
 
 .button-pen {
@@ -132,6 +140,17 @@ button:disabled {
 
 button.rail-toggle:hover {
   background: var(--paper-quiet);
+}
+
+/* A category whose sentences are all selected wears the selected sentence's outline; some of them, a lighter one. */
+.rail-toggle[aria-pressed='true'],
+button.rail-toggle[aria-pressed='true']:hover {
+  border-color: var(--pen);
+  background: var(--pen-wash);
+}
+
+.rail-toggle[aria-pressed='mixed'] {
+  border-color: color-mix(in srgb, var(--pen) 45%, transparent);
 }
 
 /* Every category's box spans the row up to its count, so the boxes line up at one width. */
@@ -234,7 +253,7 @@ button.rail-toggle:hover {
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 18px 28px 14px;
+  padding: 12px 24px 10px;
   scrollbar-width: thin;
   scrollbar-color: #b9bcc2 transparent;
 }
@@ -248,7 +267,14 @@ button.rail-toggle:hover {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 16px;
+  gap: 18px;
+}
+
+/* One request and its answer. They sit close; the next exchange starts further down. */
+.exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .empty-state {
@@ -272,9 +298,9 @@ button.rail-toggle:hover {
 }
 
 .msg {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
   max-width: 82%;
 }
 
@@ -292,17 +318,21 @@ button.rail-toggle:hover {
   max-width: 94%;
 }
 
+/* "You" and "Classifier" are read aloud but not shown: the bubble's side already says who is speaking. */
 .sender {
-  font-size: var(--text-meta);
-  font-weight: 600;
-  color: var(--ink-muted);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .bubble {
   margin: 0;
-  padding: 9px 14px;
+  padding: 6px 12px;
   font-size: var(--text-read);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .bubble-user {
@@ -312,27 +342,29 @@ button.rail-toggle:hover {
 }
 
 .bubble-policy {
-  padding: 10px 14px;
+  padding: 8px 12px;
   font-family: var(--font-read);
-  line-height: 1.5;
+  line-height: 1.45;
   white-space: pre-wrap;
 }
 
 .bubble-ai {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 14px;
+  gap: 4px;
+  padding: 8px 12px;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) 4px;
 }
 
 .bubble-wide {
-  padding: 10px 8px 6px;
+  padding: 6px 6px 4px;
 }
 
+/* A rewrite wraps at 750px at most, about 105 characters a line, or sooner where the chat is narrower. */
 .bubble-rewrite {
+  max-width: 750px;
   border: 1.5px solid var(--pen);
 }
 
@@ -355,17 +387,90 @@ button.rail-toggle:hover {
 }
 
 .bubble-lead {
-  margin: 0 8px;
+  margin: 0 6px;
 }
 
+/* One step above the answer's text, so the answer is named before it is read. */
 .bubble-title {
   margin: 0;
-  font-size: var(--text-ui);
+  font-size: 15px;
   font-weight: 700;
+  line-height: 1.3;
 }
 
 .bubble-rewrite .bubble-title {
   color: var(--pen);
+}
+
+/* A reply's title line: the title, what it covers, and its actions on the right. */
+.bubble-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.bubble-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.copy-note {
+  font-size: var(--text-meta);
+  color: var(--ink-muted);
+}
+
+.bubble-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  font-size: var(--text-meta);
+  color: var(--ink-muted);
+}
+
+
+/* A saved answer asked for again glows once, so the eye finds it in its chat. */
+.msg.is-found .bubble-ai {
+  animation: found 1.8s ease-out;
+}
+
+@keyframes found {
+  0%,
+  35% {
+    box-shadow: 0 0 0 4px rgb(43 89 195 / 30%);
+  }
+
+  100% {
+    box-shadow: 0 0 0 4px rgb(43 89 195 / 0%);
+  }
+}
+
+/* After a source link: what the dimmed sentences are, and the way back to the answer. */
+.cite-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  border: 1px solid #c9d5f0;
+  border-radius: var(--radius-small);
+  background: var(--pen-wash);
+}
+
+.cite-bar p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--pen-deep);
+  font-size: var(--text-ui);
+  line-height: 1.4;
+}
+
+.cite-bar .button {
+  gap: 6px;
 }
 
 .bubble-foot {
@@ -395,7 +500,7 @@ button.rail-toggle:hover {
 .sentence-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .sentence {
@@ -404,7 +509,7 @@ button.rail-toggle:hover {
   gap: 12px;
   align-items: start;
   width: 100%;
-  padding: 5px 8px;
+  padding: 3px 6px;
   border: 2px solid transparent;
   border-radius: var(--radius-small);
   background: transparent;
@@ -427,14 +532,14 @@ button.rail-toggle:hover {
 .sentence-num {
   font-size: var(--text-meta);
   /* One line of the sentence beside it, so the number sits on the sentence's first line. */
-  line-height: calc(var(--text-read) * 1.55);
+  line-height: calc(var(--text-read) * 1.45);
   color: var(--ink-muted);
 }
 
 .sentence-text {
   font-family: var(--font-read);
   font-size: var(--text-read);
-  line-height: 1.55;
+  line-height: 1.45;
 }
 
 .sentence-error {
@@ -449,7 +554,7 @@ button.rail-toggle:hover {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding-top: 4px;
+  padding-top: 2px;
   font-size: var(--text-meta);
   font-weight: 600;
   line-height: 1.3;
@@ -468,24 +573,22 @@ button.rail-toggle:hover {
 .summary-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .rewrite-section + .rewrite-section,
 .summary-item + .summary-item {
-  padding-top: 8px;
+  padding-top: 6px;
   border-top: 1px solid var(--line-faint);
 }
 
 .rewrite-text {
   margin: 0;
   white-space: pre-line;
+  /* Even out the ragged edge, so a short last word does not sit alone on its line. */
+  text-wrap: pretty;
 }
 
-.rewrite-pending {
-  margin: 0;
-  color: var(--ink-muted);
-}
 
 .summary-name {
   align-self: flex-start;
@@ -530,9 +633,67 @@ button.rail-toggle:hover {
   color: var(--ink-muted);
 }
 
-progress {
-  width: 140px;
-  accent-color: var(--pen);
+/* A running job's hairline: it fills as sections finish, and with nothing to count a short segment glides. */
+.hairline {
+  position: relative;
+  flex: 1 1 120px;
+  max-width: 260px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line-faint);
+}
+
+.hairline > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--pen);
+  transition: width 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hairline.is-flowing > span {
+  width: 28%;
+  animation: glide 1.6s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+
+@keyframes glide {
+  from {
+    transform: translateX(-110%);
+  }
+
+  to {
+    transform: translateX(380%);
+  }
+}
+
+/* Where the section being rewritten will appear: faint lines with a slow sheen, about as long as its text. */
+.pending-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  /* The bubble takes its width from its content, so the placeholder sets the width the answer will have. */
+  width: 750px;
+  max-width: 100%;
+  padding: 5px 0 3px;
+}
+
+.pending-lines > span {
+  display: block;
+  height: 9px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--line-faint) 0%, #f7f8fa 45%, var(--line-faint) 90%) 0 0 / 300% 100%;
+  animation: sheen 1.8s ease-in-out infinite;
+}
+
+@keyframes sheen {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
 }
 
 .jump {
@@ -575,8 +736,8 @@ progress {
 .chat-foot {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 28px 16px;
+  gap: 6px;
+  padding: 8px 24px 12px;
   border-top: 1px solid var(--line-soft);
 }
 
@@ -591,7 +752,7 @@ progress {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  min-height: 32px;
+  min-height: 28px;
 }
 
 .hint {
@@ -608,18 +769,19 @@ progress {
 
 .action {
   flex: 1 1 150px;
-  min-height: 44px;
+  min-height: 38px;
   padding: 0 12px;
   border-radius: var(--radius-control);
 }
 
-.action.is-last {
+/* The button whose chat is on screen. */
+.action[aria-pressed='true'] {
   border-color: var(--pen);
   background: var(--pen);
   color: #ffffff;
 }
 
-.action.is-last:hover:enabled {
+.action[aria-pressed='true']:hover:enabled {
   background: var(--pen-deep);
 }
 
@@ -634,9 +796,15 @@ progress {
   background: var(--pen-deep);
 }
 
+/* A check on an action whose answer is saved for what is selected now. */
 .action .action-done {
   flex: none;
   margin-left: 6px;
+  color: #2f6b3a;
+}
+
+.action[aria-pressed='true'] .action-done {
+  color: #ffffff;
 }
 
 /* The labeled reply's first line, with the highlights switch beside it. */
@@ -658,17 +826,20 @@ progress {
   color: var(--pen-deep);
 }
 
-/* While its job runs, the action that started it stays at full strength; the others fade. */
+/* While its job runs, the action that started it shows a spinner, and Label Policy keeps its full strength. */
+.action.is-running {
+  gap: 7px;
+}
+
 .action.is-running:disabled {
   opacity: 1;
-  gap: 7px;
 }
 
 .action.is-running .spinner {
   color: var(--pen);
 }
 
-.action.is-last.is-running .spinner {
+.action[aria-pressed='true'].is-running .spinner {
   color: #ffffff;
 }
 
@@ -683,8 +854,7 @@ progress {
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  margin-top: 4px;
-  padding: 8px 8px 8px 10px;
+  padding: 6px 6px 6px 8px;
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-control);
   background: var(--paper);
@@ -697,7 +867,7 @@ progress {
 .composer-field {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 6px 0;
+  padding: 4px 0;
 }
 
 .composer textarea {
@@ -725,8 +895,8 @@ progress {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border: 0;
   border-radius: var(--radius-small);
 }

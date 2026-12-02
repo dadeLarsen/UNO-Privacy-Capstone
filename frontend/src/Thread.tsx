@@ -3,11 +3,21 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 // How far from the bottom, in pixels, still counts as reading the newest message.
 const NEAR_BOTTOM = 80
 
+// A request to follow to the newest message. `count` changes each time the reader acts; `smooth` is false when
+// the chat has just been swapped for another, where a glide from the old place would mean nothing.
+export type Follow = { count: number; smooth: boolean }
+
+// A request to bring one element into view instead of the bottom: a saved answer asked for again, or the
+// sentence a source link points at. `count` changes each time. `jump` offers the way down to the newest message,
+// for an older answer in a chat; the labeled policy is read from the top and needs none.
+export type Target = { count: number; id: string; block: 'start' | 'center'; smooth: boolean; jump: boolean; focus?: boolean }
+
 type Props = {
   // Changes whenever the thread gains content: a message, a reply, a finished rewrite section.
   version: string
   // Changes when the reader acts. The thread then follows to the bottom even if they had scrolled up.
-  follow: number
+  follow: Follow
+  target: Target | null
   children: ReactNode
 }
 
@@ -17,14 +27,15 @@ function reducedMotion(): boolean {
 
 // The conversation's scroll area. Only it scrolls; it keeps to the newest message the way a chat app does,
 // unless the reader has scrolled up to read something, when a button offers the way back down instead.
-function Thread({ version, follow, children }: Props) {
+function Thread({ version, follow, target, children }: Props) {
   const scroller = useRef<HTMLDivElement>(null)
   // Whether the reader was away from the bottom before this render added content.
   const away = useRef(false)
   // Where the last scroll event left the thread, to tell the reader scrolling up from the thread's own
   // smooth scroll down, which passes through the same positions on its way to the bottom.
   const lastTop = useRef(0)
-  const lastFollow = useRef(follow)
+  const lastFollow = useRef(follow.count)
+  const lastTarget = useRef(target?.count)
   const [showJump, setShowJump] = useState(false)
   const [unread, setUnread] = useState(false)
 
@@ -37,12 +48,32 @@ function Thread({ version, follow, children }: Props) {
     setUnread(false)
   }
 
+  function toTarget(aim: Target) {
+    const element = scroller.current
+    const node = document.getElementById(aim.id)
+    if (!element || !node) return
+    const offset = node.getBoundingClientRect().top - element.getBoundingClientRect().top + element.scrollTop
+    const most = element.scrollHeight - element.clientHeight
+    const wanted = aim.block === 'center' ? offset - (element.clientHeight - node.offsetHeight) / 2 : offset - 12
+    const top = Math.max(0, Math.min(most, wanted))
+    element.scrollTo({ top, behavior: aim.smooth && !reducedMotion() ? 'smooth' : 'auto' })
+    // Short of the bottom, new content no longer pulls the chat down, as when the reader scrolls up.
+    away.current = most - top > NEAR_BOTTOM
+    setShowJump(away.current && aim.jump)
+    setUnread(false)
+    if (aim.focus && node instanceof HTMLElement) node.focus({ preventScroll: true })
+  }
+
   useLayoutEffect(() => {
-    const followed = follow !== lastFollow.current
-    lastFollow.current = follow
-    if (followed || !away.current) toBottom(true)
+    const followed = follow.count !== lastFollow.current
+    const aimed = target !== null && target.count !== lastTarget.current
+    lastFollow.current = follow.count
+    lastTarget.current = target?.count
+    if (aimed) toTarget(target)
+    else if (followed) toBottom(follow.smooth)
+    else if (!away.current) toBottom(true)
     else setUnread(true)
-  }, [version, follow])
+  }, [version, follow, target])
 
   return (
     <div className="thread-frame">
