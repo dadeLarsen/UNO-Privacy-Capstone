@@ -86,6 +86,12 @@ function ActionBar(props: Props) {
               <span className="visually-hidden">, working</span>
             </>
           )}
+          {ready && (
+            <>
+              <Check />
+              <span className="visually-hidden">, labeled</span>
+            </>
+          )}
         </button>
         {styles.map((style) => (
           <button

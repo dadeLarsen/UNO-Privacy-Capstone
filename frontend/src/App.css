@@ -795,7 +795,8 @@ button.rail-toggle[aria-pressed='true']:hover {
   background: var(--pen-deep);
 }
 
-/* A check on an action whose answer is saved for what is selected now. */
+/* A check on Labeled Policy once the policy is labeled, and on an action whose answer is saved for what is
+   selected now. */
 .action .action-done {
   flex: none;
   margin-left: 6px;
