@@ -162,13 +162,9 @@ def rewritten_section(
         raise ValueError("The model service returned an empty rewrite.")
     if status not in STATUS_WARNINGS:
         raise ValueError(f"The model service returned an unknown rewrite status: {status!r}.")
-    # modelService runs one prompt, so the style changes nothing yet; say so rather than imply otherwise.
-    warnings = [
-        f"Every style uses the evaluated {model.prompt} prompt, including {style.value}; "
-        "style-specific prompts have not been evaluated."
-    ]
-    if STATUS_WARNINGS[status]:
-        warnings.append(STATUS_WARNINGS[status])
+    # modelService runs one prompt (model.prompt) for every style, so the style changes nothing yet. The page
+    # no longer repeats that on each rewrite; only a warning about this rewrite's own output reaches the reader.
+    warnings = [STATUS_WARNINGS[status]] if STATUS_WARNINGS[status] else []
 
     return model, Rewrite(
         id=uuid4(),

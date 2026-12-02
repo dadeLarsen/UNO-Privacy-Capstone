@@ -1,10 +1,89 @@
 :root {
-  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
-  color: #1e2c3b;
-  background: #f2f5f6;
+  /* Surfaces */
+  --desk: #e9eaec;
+  --paper: #ffffff;
+  --paper-quiet: #f4f5f7;
+  --line: #d6d8dc;
+  --line-soft: #e3e5e8;
+  --line-faint: #eceef1;
+
+  /* Ink */
+  --ink: #232427;
+  --ink-muted: #55585e;
+  --ink-soft: #4a4d52;
+
+  /* The one action colour, and the header's brand blue */
+  --pen: #2b59c3;
+  --pen-deep: #1d3f91;
+  --pen-wash: #eef2fb;
+  --header: #3874c6;
+
+  --danger: #b3261e;
+  --danger-wash: #fdeeed;
+
+  /* Type */
+  --font-ui: 'Public Sans Variable', 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-read: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --text-read: 14px;
+  --text-ui: 14px;
+  --text-meta: 13px;
+
+  /* Shape and depth */
+  --radius-sheet: 4px;
+  --radius-control: 10px;
+  --radius-small: 6px;
+  --radius-bubble: 14px;
+  --shadow-sheet: 0 1px 2px rgb(35 36 39 / 8%), 0 6px 18px rgb(35 36 39 / 6%);
+
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: var(--desk);
+  font-variant-numeric: tabular-nums;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
-body { margin: 0; min-width: 320px; min-height: 100vh; }
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+textarea,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: rgb(43 89 195 / 20%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

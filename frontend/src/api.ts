@@ -201,8 +201,9 @@ export function getJob(jobId: string): Promise<Job> {
   return request<Job>(`/api/v1/jobs/${jobId}`)
 }
 
-export function cancelJob(jobId: string): Promise<void> {
-  return request<void>(`/api/v1/jobs/${jobId}`, { method: 'DELETE' })
+// `leaving` keeps the request alive after the page closes, so a job does not run on for nobody.
+export function cancelJob(jobId: string, leaving = false): Promise<void> {
+  return request<void>(`/api/v1/jobs/${jobId}`, { method: 'DELETE', keepalive: leaving })
 }
 
 export function getResults(policyId: string): Promise<AnalysisSnapshot> {
