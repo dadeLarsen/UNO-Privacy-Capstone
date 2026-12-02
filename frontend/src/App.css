@@ -807,25 +807,6 @@ button.rail-toggle[aria-pressed='true']:hover {
   color: #ffffff;
 }
 
-/* The labeled reply's first line, with the highlights switch beside it. */
-.lead-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-}
-
-.lead-row p {
-  flex: 1 1 280px;
-  margin: 0;
-}
-
-.highlight-toggle[aria-pressed='true'] {
-  background: var(--pen-wash);
-  color: var(--pen-deep);
-}
-
 /* While its job runs, the action that started it shows a spinner. Labeled Policy, disabled while the policy is
    labeled, keeps its full strength. */
 .action.is-running {

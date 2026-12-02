@@ -89,7 +89,6 @@ function App() {
   const [entries, setEntries] = useState<Entry[]>([])
   const [view, setView] = useState<View>(firstView)
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
-  const [highlighted, setHighlighted] = useState(true)
   // The action whose job is running, and how far it has got, for its button.
   const [running, setRunning] = useState<{ style: Style; progress: Job['progress'] } | null>(null)
   // A saved answer the reader asked for again, marked for a moment.
@@ -221,7 +220,6 @@ function App() {
   // The presenter's reset: a clean page with the example policy waiting in the message box.
   function resetDemo() {
     clearConversation()
-    setHighlighted(true)
     setDraft({ text: examplePolicy })
     followBottom(false)
   }
@@ -519,7 +517,6 @@ function App() {
       <CategoryRail
         categories={categories}
         counts={counts}
-        highlighted={highlighted}
         onSelect={selectCategory}
         selected={selected}
         sentences={sentences}
@@ -595,7 +592,6 @@ function App() {
                   <ClassifiedReply
                     categories={categoryMap}
                     cited={cited?.ids ?? null}
-                    highlighted={highlighted}
                     lead={
                       citedFrom && (
                         <div className="bubble-lead cite-bar">
@@ -610,10 +606,6 @@ function App() {
                         </div>
                       )
                     }
-                    onHighlight={(on) => {
-                      touch()
-                      setHighlighted(on)
-                    }}
                     onPick={pickSentence}
                     selected={selected}
                     sentences={sentences}
@@ -630,7 +622,6 @@ function App() {
                 entry={entry}
                 found={found === entry.id}
                 headings={headingsOf}
-                highlighted={highlighted}
                 key={entry.id}
                 onCancel={cancelRunning}
                 onCite={(ids, first) => cite(entry, ids, first)}

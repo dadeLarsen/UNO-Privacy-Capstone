@@ -10,7 +10,6 @@ type Props = {
   // True for a moment after the reader asked for this answer again and was shown it without a new run.
   found: boolean
   categories: Map<number, Category>
-  highlighted: boolean
   onCite: (ids: number[], first: number) => void
   onCancel: () => void
   // Make again, Try again: run it once more as the newest message.
@@ -26,7 +25,7 @@ type Props = {
 }
 
 // One request in an action's chat, and the answer to it in whatever state it is in.
-function EntryReply({ entry, found, categories, highlighted, onCite, onCancel, onRedo, onDrop, onResend, sourceLength, headings }: Props) {
+function EntryReply({ entry, found, categories, onCite, onCancel, onRedo, onDrop, onResend, sourceLength, headings }: Props) {
   const { job, status } = entry
   const done = status === 'done'
   // What the answer covers. The check on the action's button says it is saved.
@@ -76,7 +75,6 @@ function EntryReply({ entry, found, categories, highlighted, onCite, onCancel, o
       <SummaryReply
         actions={redo}
         categories={categories}
-        highlighted={highlighted}
         meta={meta}
         onCite={onCite}
         summaries={job.result.summaries}
