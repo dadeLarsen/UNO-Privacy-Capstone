@@ -23,7 +23,7 @@ import ClassifiedReply from './ClassifiedReply'
 import Composer, { type Draft } from './Composer'
 import EntryReply from './EntryReply'
 import Spinner from './Spinner'
-import Thread, { type Follow, type Target } from './Thread'
+import Thread, { type Follow, type Place, type Target } from './Thread'
 import {
   actionNames,
   keyOf,
@@ -118,6 +118,9 @@ function App() {
   const nextOrder = useRef(1)
   // The policy sent last, which Try again sends again.
   const lastSource = useRef<Draft>({ text: examplePolicy })
+  // Where the reader left each chat, so switching back returns there. The thread writes it as the reader scrolls,
+  // and a new policy starts every chat afresh.
+  const places = useRef(new Map<string, Place>())
 
   const sentences = snapshot?.classification?.sentences ?? null
   const ready = sentences !== null
@@ -165,11 +168,11 @@ function App() {
     setFollow((last) => ({ count: last.count + 1, smooth }))
   }
 
-  // Bring one message or sentence into view instead of the bottom.
-  function aim(id: string, block: Target['block'], smooth: boolean, focus = false) {
+  // Bring one message or sentence into view instead of the bottom, or return to where the reader left its chat.
+  function aim(id: string, block: Target['block'], smooth: boolean, options: Pick<Target, 'focus' | 'place' | 'bottom'> = {}) {
     // An answer in a chat has newer messages under it; the labeled policy is a page read from the top.
     const jump = id.startsWith('entry-')
-    setTarget((last) => ({ count: (last?.count ?? 0) + 1, id, block, smooth, jump, focus }))
+    setTarget((last) => ({ count: (last?.count ?? 0) + 1, id, block, smooth, jump, ...options }))
   }
 
   function patch(entryId: number, changes: Partial<Entry>) {
@@ -186,6 +189,7 @@ function App() {
     current.current = null
     queue.current = []
     policyId.current = null
+    places.current.clear()
     setEntries([])
     setSnapshot(null)
     setIntro(null)
@@ -345,13 +349,14 @@ function App() {
     const key = keyOf(ids)
     const chat = entries.filter((entry) => entry.style === style)
     const existing = chat.find((entry) => entry.key === key)
-    // Within the same chat the move glides; a chat swapped in starts where it should.
+    // Within the same chat the move glides; a chat swapped in starts where the reader left it.
     const smooth = view.kind === 'style' && view.style === style
     setView({ kind: 'style', style })
     if (existing && existing.status !== 'cancelled' && existing.status !== 'failed') {
-      const newest = Math.max(...chat.map((entry) => entry.order))
-      if (existing.order === newest) followBottom(smooth)
-      else aim(`entry-${existing.id}`, 'start', smooth)
+      const newest = existing.order === Math.max(...chat.map((entry) => entry.order))
+      if (!smooth) aim(`entry-${existing.id}`, 'start', false, { place: places.current.get(style), bottom: newest })
+      else if (newest) followBottom(true)
+      else aim(`entry-${existing.id}`, 'start', true)
       if (existing.status === 'done') markFound(existing.id)
       return
     }
@@ -385,7 +390,11 @@ function App() {
     touch()
     queue.current = queue.current.filter((item) => item.entryId !== entry.id)
     setEntries((list) => list.filter((item) => item.id !== entry.id))
-    if (!entries.some((item) => item.style === entry.style && item.id !== entry.id)) setView({ kind: 'labeled', cited: null })
+    if (!entries.some((item) => item.style === entry.style && item.id !== entry.id)) {
+      places.current.delete(entry.style)
+      setView({ kind: 'labeled', cited: null })
+      aim('labeled-reply', 'start', false, { place: places.current.get('labeled') })
+    }
   }
 
   function cancelRunning() {
@@ -394,26 +403,27 @@ function App() {
     if (jobId) cancelJob(jobId).catch(() => undefined)
   }
 
-  // The Labeled Policy button: the labeled policy again, to read or to pick sentences from.
+  // The Labeled Policy button: the labeled policy again, to read or to pick sentences from. From another chat it
+  // returns to where the reader left the labeled policy; pressed on it, it brings the labels to the top.
   function showLabeled() {
     touch()
     const smooth = view.kind === 'labeled'
     setView({ kind: 'labeled', cited: null })
-    aim('labeled-reply', 'start', smooth)
+    aim('labeled-reply', 'start', smooth, { place: smooth ? undefined : places.current.get('labeled') })
   }
 
   // A source link: the labeled policy, with every other sentence dimmed and the first source of the run in view.
   function cite(entry: Entry, ids: number[], first: number) {
     touch()
     setView({ kind: 'labeled', cited: { ids, entryId: entry.id } })
-    aim(`sentence-${first + 1}`, 'center', false, true)
+    aim(`sentence-${first + 1}`, 'center', false, { focus: true })
   }
 
-  // Back from a source link to the answer it came from.
+  // Back from a source link to the answer it came from, where the reader left it.
   function backTo(entry: Entry) {
     touch()
     setView({ kind: 'style', style: entry.style })
-    aim(`entry-${entry.id}`, 'start', false)
+    aim(`entry-${entry.id}`, 'start', false, { place: places.current.get(entry.style) })
   }
 
   function showAllSentences() {
@@ -528,7 +538,13 @@ function App() {
           </button>
         </header>
 
-        <Thread follow={follow} target={target} version={version}>
+        <Thread
+          chat={!showingLabeled && view.kind === 'style' ? view.style : 'labeled'}
+          follow={follow}
+          places={places}
+          target={target}
+          version={version}
+        >
           {expired && (
             <div className="empty-state">
               <p className="empty-title">This policy was cleared</p>
