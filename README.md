@@ -8,7 +8,7 @@ The app rebuilds the parent thesis's classify-and-rewrite tool so that it runs l
 
 The interface is a conversation: the policy you send and each action you take appear as your messages, and the app answers in the thread. You act only through the fixed actions below; there are no free-text questions.
 
-1. **Send a policy.** Paste it into the message box or open a `.txt` file, then send it. The text is kept exactly as entered and split into sentences, which every label and rewrite points back to. The app opens with an example policy in the message box, and **Reset demo** clears the conversation and puts it back.
+1. **Send a policy.** Paste it into the message box or open a `.txt` file, then send it. The text is kept exactly as entered and split into sentences, which every label and rewrite points back to. The message box starts empty, and **Reset demo** clears the conversation, its saved answers and the message box.
 2. **Categories.** The reply labels each sentence with one of ten categories and shades it in that category's color, and the category list shows per-category counts. Clicking a category selects its sentences for the next rewrite.
 3. **Rewrite.** **Paraphrase**, **Simplify for Kids**, and **Simplify for Adults** rewrite a selection, or the whole policy when nothing is selected. Each rewrite is its own reply, linked to the sentences it came from, and may not drop a condition, number, or hedge to read more simply.
 

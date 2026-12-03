@@ -34,12 +34,6 @@ import {
 } from './conversation'
 import { blocksOf, isRunning } from './rewriteBlocks'
 
-const examplePolicy = `At BrightCart, your privacy is important to us. When you sign up, place an order, or contact our support team, we collect personal information such as your name, email address, shipping details, and payment method to process your requests and improve your shopping experience.
-
-We may share certain information, such as your email address, with trusted third-party marketing partners who assist us in delivering personalized promotions. These partners are required to maintain confidentiality and are not permitted to use your data for other purposes.
-
-You have the ability to manage your communication preferences at any time. To stop receiving promotional emails, simply click the unsubscribe link in any message or update your account settings.`
-
 // How long the page waits before it asks again while a local service is still starting.
 const RETRY_MS = 2000
 // How often the page asks how a running job is doing.
@@ -82,7 +76,7 @@ function startingService(cause: unknown): string | null {
 
 function App() {
   const [categories, setCategories] = useState<Category[]>([])
-  const [draft, setDraft] = useState<Draft>({ text: examplePolicy })
+  const [draft, setDraft] = useState<Draft>({ text: '' })
   const [intro, setIntro] = useState<Intro | null>(null)
   const [snapshot, setSnapshot] = useState<AnalysisSnapshot | null>(null)
   // Every request in every action's chat. Each chat shows its own, in `order`.
@@ -116,7 +110,7 @@ function App() {
   const nextId = useRef(1)
   const nextOrder = useRef(1)
   // The policy sent last, which Try again sends again.
-  const lastSource = useRef<Draft>({ text: examplePolicy })
+  const lastSource = useRef<Draft>({ text: '' })
   // Where the reader left each chat, so switching back returns there. The thread writes it as the reader scrolls,
   // and a new policy starts every chat afresh.
   const places = useRef(new Map<string, Place>())
@@ -217,10 +211,10 @@ function App() {
     }
   }, [])
 
-  // The presenter's reset: a clean page with the example policy waiting in the message box.
+  // The presenter's reset: a clean page with an empty message box.
   function resetDemo() {
     clearConversation()
-    setDraft({ text: examplePolicy })
+    setDraft({ text: '' })
     followBottom(false)
   }
 
@@ -526,7 +520,7 @@ function App() {
         <header className="chat-header">
           <h1>Privacy Rights Interpreter &amp; Summary Machine</h1>
           <img alt="University of Nebraska Omaha" className="header-logo" height="489" src={unoLogo} width="500" />
-          <button className="reset-button" onClick={resetDemo} title="Clear the chat and the saved answers, and load the BrightCart example policy" type="button">
+          <button className="reset-button" onClick={resetDemo} title="Clear the chat, the saved answers and the message box" type="button">
             <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
               <path d="M3 12a9 9 0 1 0 3-6.7" />
               <path d="M3 3v6h6" />
