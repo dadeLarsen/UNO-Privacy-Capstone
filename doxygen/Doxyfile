@@ -1,0 +1,68 @@
+# Doxygen configuration for the Privacy Policy Reader repository.
+
+PROJECT_NAME           = "Privacy Policy Reader"
+PROJECT_BRIEF          = "API reference for the local privacy-policy analysis application."
+OUTPUT_DIRECTORY       = .
+
+INPUT                  = index.md \
+                         ../run.py \
+                         ../api/src \
+                         ../api/tests \
+                         ../modelService/src \
+                         ../modelService/tests \
+                         ../privacy-research/src \
+                         ../privacy-research/tests \
+                         ../privacy-research/tools \
+                         ../frontend/src \
+                         ../frontend/vite.config.ts
+FILE_PATTERNS          = *.py *.ts *.tsx
+RECURSIVE              = YES
+EXCLUDE                = */__pycache__/* \
+                         */.venv/* \
+                         */node_modules/*
+EXCLUDE_PATTERNS       = */.pytest_cache/*
+
+# Doxygen uses its Java-style layout for Python projects.
+OPTIMIZE_OUTPUT_JAVA   = YES
+PYTHON_DOCSTRING       = YES
+EXTENSION_MAPPING      = ts=JavaScript \
+                         tsx=JavaScript
+
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+EXTRACT_LOCAL_METHODS  = YES
+HIDE_UNDOC_MEMBERS     = NO
+WARN_IF_UNDOCUMENTED   = NO
+WARN_AS_ERROR          = NO
+JAVADOC_AUTOBRIEF      = YES
+QT_AUTOBRIEF           = YES
+
+MARKDOWN_SUPPORT       = YES
+USE_MDFILE_AS_MAINPAGE = index.md
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+FULL_PATH_NAMES        = NO
+STRIP_FROM_PATH        = ../
+
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_LATEX         = NO
+GENERATE_MAN            = NO
+GENERATE_RTF           = NO
+GENERATE_XML           = NO
+GENERATE_DOCBOOK       = NO
+GENERATE_AUTOGEN_DEF   = NO
+GENERATE_PERLMOD       = NO
+GENERATE_TODOLIST      = NO
+GENERATE_TESTLIST      = NO
+GENERATE_BUGLIST       = NO
+GENERATE_DEPRECATEDLIST = NO
+
+HAVE_DOT               = YES
+CALL_GRAPH             = YES
+CALLER_GRAPH           = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+DOT_GRAPH_MAX_NODES    = 50
+GENERATE_TREEVIEW      = YES

@@ -24,6 +24,7 @@ htmlcov/
 # Build output
 build/
 dist/
+doxygen/html/
 
 # Local settings and secrets
 .env
