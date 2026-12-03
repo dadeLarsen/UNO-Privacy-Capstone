@@ -40,9 +40,3 @@ doxygen Doxyfile
 
 The generated site is written to `doxygen/html/`; open `doxygen/html/index.html`
 to browse it.
-
-## Publish with GitHub Pages
-
-The repository workflow builds this site on pushes to `main` and on manual
-workflow runs, then deploys it to GitHub Pages. In the repository settings,
-select **Settings → Pages → Build and deployment → Source: GitHub Actions**.
