@@ -1,0 +1,64 @@
+name: Publish Doxygen documentation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/doxygen-pages.yml"
+      - "doxygen/**"
+      - "api/src/**"
+      - "api/tests/**"
+      - "modelService/src/**"
+      - "modelService/tests/**"
+      - "privacy-research/src/**"
+      - "privacy-research/tests/**"
+      - "privacy-research/tools/**"
+      - "frontend/src/**"
+      - "frontend/vite.config.ts"
+      - "run.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Doxygen and Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes doxygen graphviz
+
+      - name: Generate documentation
+        working-directory: doxygen
+        run: doxygen Doxyfile
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: doxygen/html
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

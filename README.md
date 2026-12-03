@@ -57,6 +57,11 @@ MODEL_SERVICE_PORT=8100 API_PORT=8101 FRONTEND_PORT=5174 python3 run.py
 
 ## Repository
 
+Generated source and API documentation is published to
+[GitHub Pages](https://dadelarsen.github.io/UNO-Privacy-Capstone/) by the
+repository workflow after Pages is configured to use GitHub Actions. Its
+Doxygen configuration and local build instructions are in [`doxygen/`](doxygen/).
+
 | Path | Contents |
 | --- | --- |
 | [docs/](docs/) | The [requirements](docs/Requirements-Document.md): goal model, functional and nonfunctional requirements, wireframes, object model, and the analyses that choose the models. The draft of Chapter 2 of the final report. |
