@@ -48,7 +48,7 @@ function ClassifiedReply({ sentences, categories, highlighted, onHighlight, sele
           return (
             <button
               aria-pressed={isSelected}
-              className={`sentence ${isSelected ? 'is-selected' : ''} ${dimmed ? 'is-dimmed' : ''}`}
+              className={`sentence ${sentence.heading ? 'is-heading' : ''} ${isSelected ? 'is-selected' : ''} ${dimmed ? 'is-dimmed' : ''}`}
               id={`sentence-${sentence.id + 1}`}
               key={sentence.id}
               onClick={(event) => onPick(sentence.id, event.shiftKey)}

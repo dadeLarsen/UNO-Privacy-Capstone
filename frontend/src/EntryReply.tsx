@@ -1,4 +1,4 @@
-import type { Category } from './api'
+import type { Category, Sentence } from './api'
 import { isActive, requestText, scopeLabel, type Entry } from './conversation'
 import JobProgress from './JobProgress'
 import RewriteReply from './RewriteReply'
@@ -21,10 +21,12 @@ type Props = {
   onResend: () => void
   // How many characters of policy text these sentences hold.
   sourceLength: (ids: number[]) => number
+  // The headings among these sentences, which a rewrite shows above its section.
+  headings: (ids: number[]) => Sentence[]
 }
 
 // One request in an action's chat, and the answer to it in whatever state it is in.
-function EntryReply({ entry, found, categories, highlighted, onCite, onCancel, onRedo, onDrop, onResend, sourceLength }: Props) {
+function EntryReply({ entry, found, categories, highlighted, onCite, onCancel, onRedo, onDrop, onResend, sourceLength, headings }: Props) {
   const { job, status } = entry
   const done = status === 'done'
   // What the answer covers. The check on the action's button says it is saved.
@@ -60,6 +62,7 @@ function EntryReply({ entry, found, categories, highlighted, onCite, onCancel, o
     reply = (
       <RewriteReply
         actions={isActive(entry) ? undefined : again}
+        headings={headings}
         job={job}
         meta={meta}
         onCancel={onCancel}

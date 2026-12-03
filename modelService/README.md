@@ -14,12 +14,27 @@ come from a Q8_0 GGUF build of EmbeddingGemma 2 (296 MiB) through llama.cpp. The
 service has one condition for the GPU and one for the CPU, with the same file and
 head, and picks between them at startup, so every computer gets the same classifier.
 
-The rewriter is a condition too. By default it is Qwen3.5-4B in a 4-bit GGUF file
-(Q4_K_M, 2.55 GiB) with the benchmark's `summary-v3` prompt, the pair whose rewrites
-`privacy-research/docs/rewriting-findings.md` judged. AR-02 has not settled the
-rewriter, and the prompt is still being tuned; another prompt is another condition
-file, with no change to the service. The classifier and the rewriter are never in
-memory together.
+The rewriter runs conditions too, one for each rewrite style: Paraphrase with the
+benchmark's `paraphrase-v1` prompt, Simplify for Kids with `kids-v1`, and Simplify for
+Adults with `adults-v1`. All of them run Qwen3.5-4B in a 4-bit GGUF file (Q4_K_M,
+2.55 GiB) and differ only in the prompt, so the service loads the model once and
+writes every style with it. It checks that at startup: it refuses to start if a
+style's condition differs from the others in anything but the prompt, or if a prompt
+file is missing. The prompts are read at startup, so restart the service to try an
+edited one. `privacy-research/docs/rewriting-findings.md` reports how each style's
+rewrites were judged. Checked on the desktop's GPU, the service's rewrites of 80
+benchmark passages, asked for in the three styles in turn, equal the benchmark runs'
+word for word. The classifier and the rewriter are never in memory together.
+
+A Simplify for Adults rewrite gets a second step, which lays it out in short paragraphs
+(FR-11). The same loaded model reads the finished rewrite as numbered sentences, under
+the `paragraphs-v1` prompt, and marks each sentence as the start of a paragraph or as
+part of the one before. The service then puts a blank line before each sentence marked
+as a start, in the rewrite's own text, so the step cannot change a word. It skips a
+rewrite of four sentences or fewer. If the reply does not mark every sentence, the
+rewrite stays in one paragraph and the log says so. The paragraphs are a step of their
+own because asking for them in the rewrite prompt made the model drop key facts
+(`privacy-research/docs/rewriting-findings.md`).
 
 ## What it does
 
@@ -29,13 +44,19 @@ memory together.
 | `GET /categories` | — | The ten categories, definitions, display names, and colors |
 | `POST /analyze` | JSON `{"text": "...", "include_scores": false}` | One label per sentence, with exact character offsets |
 | `POST /analyze/upload` | multipart `.txt` file, optional `include_scores` query | Same response as `/analyze` |
-| `POST /rewrite` | JSON `{"text": "..."}` | One plain-language rewrite of the passage |
+| `POST /rewrite` | JSON `{"text": "...", "style": "paraphrase"}` | One rewrite of the passage in that style |
 
-Each sentence in the response has `id`, `text`, `start`, `end`, `label_id`, and
-`label`. `start` and `end` are offsets into the policy exactly as submitted, so the
+Each sentence in the response has `id`, `text`, `start`, `end`, `heading`, `label_id`,
+and `label`. `start` and `end` are offsets into the policy exactly as submitted, so the
 UI can highlight the original text without re-splitting it. `label_id` follows
 `privacy_bench.tasks.classification.taxonomy`, the category order the model was
 fitted on.
+
+A blank line ends a sentence, also in a file with Windows line ends. A line that starts
+with one to six `#` and a space is a heading, as in Markdown. It is one sentence
+whatever punctuation it holds, `heading` is true for it, and its `text` and offsets
+leave out the mark. A heading gets a label like any sentence. The service does not
+guess at headings: a line without the mark is ordinary text.
 
 A sentence the model cannot classify, such as one over the condition's token limit,
 does not fail the request. It comes back with `label_id` and `label` set to `null` and
@@ -43,13 +64,28 @@ an `error` that gives the reason, and every other sentence keeps its label. With
 `include_scores`, its `scores` is `null` too. The default conditions take 2,048 tokens
 per sentence; the longest sentence in the benchmark's two datasets has 472.
 
+`/rewrite` needs a `style`: `paraphrase`, `simplify_for_kids`, or
+`simplify_for_adults`. The style picks one of the service's own prompts. A request
+cannot name a prompt or a file, and one with any other field is refused with status 422.
+
 `/rewrite` returns `rewrite`, the text, with `status`, `output_tokens`, and the `model`
-that wrote it, which names the prompt. `status` is the benchmark's check of the output:
+that wrote it, whose `prompt` names the prompt file that produced this rewrite.
+`/health` lists every style's prompt under `rewriter.prompts` once the rewriter has
+loaded, and the layout prompt of each style that has one under
+`rewriter.paragraph_prompts`. A blank line in `rewrite` separates two paragraphs.
+`status` is the benchmark's check of the output:
 `valid`, `truncated` when the output limit of 1,024 tokens cut it, `empty`, or
 `reasoning` when the model left reasoning tags in it. The passage, the prompt, and the
 output must fit the model's context of 4,096 tokens together. A passage that does not
 fit is refused with status 413 and its token count; nothing is truncated. The benchmark's
-passages have 86 to 340 words and take 390 to 685 tokens with the prompt.
+passages have 86 to 340 words and take 592 to 998 tokens with a style's prompt.
+
+A passage that holds a chat control token, such as `<|im_end|>`, is refused with status
+422 and the token's name. The prompt and the passage reach the model as one text, so
+such a token written out in a policy would end the instructions and start a turn of its
+own. No benchmark passage holds one. If the model writes one into a Simplify for Adults
+rewrite, that rewrite is returned in one paragraph, because the layout step would send
+it back to the model.
 
 The service never logs policy text. It binds to a loopback address only, loads models
 from the local Hugging Face cache, and never downloads at request time (NFR-01,
@@ -68,8 +104,9 @@ tests, together with the setup of `api/` and `frontend/`: the first when it find
 run `uv` in this folder yourself.
 
 Choose one of the two setups. Each installs the service, caches the two pinned model
-files while online (296 MiB and 2.55 GiB), and runs the tests. A model's two default
-conditions pin the same file, so either pair of downloads serves the GPU and the CPU.
+files while online (296 MiB and 2.55 GiB), and runs the tests. A model's default
+conditions all pin the same file, so either pair of downloads serves the GPU and the
+CPU, and the one rewrite download serves all three styles.
 
 **With an NVIDIA GPU.** This installs the CUDA 13.2 build of llama.cpp and the NVIDIA
 libraries it needs. CUDA 13.2 needs a recent NVIDIA driver: NVIDIA names 595.45.04 as
@@ -79,7 +116,7 @@ the oldest for Linux and gives no number for Windows, where it was checked on dr
 ```powershell
 uv sync
 uv run pbench download ../privacy-research/conditions/classification/appsi139/embeddinggemma2-gguf-q8-gpu-head-linear-balanced-tuned-limit2048-appsi139-test-half.toml
-uv run pbench download ../privacy-research/conditions/rewrite/qwen3.5-4b-q4km-gpu-summary-v3.toml
+uv run pbench download ../privacy-research/conditions/rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1.toml
 uv run pytest
 ```
 
@@ -95,7 +132,7 @@ of NVIDIA's libraries:
 $env:UV_NO_SYNC = "1"    # keep `uv run` from installing the CUDA build; set it in your profile
 uv sync --no-group cu132 --group cpu
 uv run pbench download ../privacy-research/conditions/classification/appsi139/embeddinggemma2-gguf-q8-cpu-head-linear-balanced-tuned-limit2048-appsi139-test-half.toml
-uv run pbench download ../privacy-research/conditions/rewrite/qwen3.5-4b-q4km-cpu-summary-v3.toml
+uv run pbench download ../privacy-research/conditions/rewrite/qwen3.5-4b-q4km-cpu-paraphrase-v1.toml
 uv run pytest
 ```
 
@@ -135,7 +172,12 @@ passage that had to load the rewriter first took 2.0 s on the GPU and 8.0 s on t
 against 0.5 s and 6.2 s with the rewriter loaded. Labeling 42 sentences right after a
 rewrite took 1.4 s and 1.9 s, against 0.6 s and 1.0 s. Through label, rewrite, label,
 rewrite, the process's working set peaked at 4.4 GiB on the CPU, and its GPU memory
-at 3.6 GiB on the GPU.
+at 3.6 GiB on the GPU. These figures are from the `summary-v3` prompt, which the
+service ran for every style before. The style prompts write longer rewrites, and in
+the benchmark a passage takes about one and a half times as long with them
+(`privacy-research/docs/rewriting-findings.md`). The layout step of Simplify for Adults
+comes on top: on the benchmark's passages it added 0.16 s a passage on the GPU and
+2.9 s on the CPU, about a fifth of the CPU's time for the rewrite.
 
 The service also releases the loaded model after 300 seconds without an analyze or
 rewrite request, on the GPU and on the CPU; `MODEL_SERVICE_IDLE_RELEASE_SECONDS`
@@ -158,7 +200,7 @@ curl.exe http://127.0.0.1:8000/health
 
 curl.exe -X POST "http://127.0.0.1:8000/analyze/upload?include_scores=true" -F "file=@policy.txt"
 
-'{"text":"We may retain account records for up to 30 days after you delete your account, except where a longer period is required by law."}' |
+'{"style":"simplify_for_kids","text":"We may retain account records for up to 30 days after you delete your account, except where a longer period is required by law."}' |
   curl.exe -X POST http://127.0.0.1:8000/rewrite -H "Content-Type: application/json" -d "@-"
 ```
 
@@ -212,8 +254,8 @@ Example `/rewrite` response (abridged):
     "precision": "q4_k_m",
     "device": "gpu",
     "strategy": "prompted",
-    "prompt": "summary-v3",
-    "max_new_tokens": 1024
+    "max_new_tokens": 1024,
+    "prompt": "kids-v1"
   }
 }
 ```
@@ -223,7 +265,7 @@ Example `/rewrite` response (abridged):
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `MODEL_SERVICE_CONDITION` | unset | Condition TOML to run instead of a default condition. It must name a GGUF file. It names its own device, so it cannot be combined with a device |
-| `MODEL_SERVICE_REWRITE_CONDITION` | unset | Rewrite condition TOML to run instead of a default one. It names its own device, and a device may be set beside it |
+| `MODEL_SERVICE_REWRITE_CONDITION` | unset | One rewrite condition TOML to run for every style instead of the three default ones, so all three styles then use its prompt. It names its own device, and a device may be set beside it |
 | `MODEL_SERVICE_DEVICE` | the detected hardware | `gpu` or `cpu`: which default conditions to run, for the classifier and for the rewriter. Cannot be combined with `MODEL_SERVICE_CONDITION` |
 | `MODEL_SERVICE_HOST` | `127.0.0.1` | Must be a loopback address |
 | `MODEL_SERVICE_PORT` | `8000` | Listening port |
@@ -254,7 +296,7 @@ tests/
   test_api.py        routes with a fake classifier and rewriter (no model or GPU needed)
   test_classifier.py default conditions, the label and its scores, and releasing the model
   test_idle.py       when a model is released, with fake models and a fake clock
-  test_rewriter.py   default rewrite conditions, the rewrite's text and status, and releasing the model
+  test_rewriter.py   each style's default rewrite condition and prompt, the rewrite's text and status, and releasing the model
   test_sentences.py  splitter behavior and offsets
   test_settings.py   the GPU or CPU choice, and the condition and device rule
   test_taxonomy.py   taxonomy.json names exactly the benchmark's ten categories
@@ -262,8 +304,8 @@ tests/
 
 ## Not implemented yet
 
-- **The rest of rewriting.** `/rewrite` rewrites one passage with one summary prompt.
-  It has none of the three styles (FR-09 to FR-11). The service itself does not link a
+- **The rest of rewriting.** `/rewrite` rewrites one passage in one of the three styles
+  (FR-09 to FR-11). The service itself does not link a
   rewrite to its source sentences (FR-12), cut a policy into sections (FR-13), report
   progress, or stop a generation (FR-17, FR-18); `api/` does the first three around
   it. It cuts a policy into sections of about 2,000 characters, sends one `/rewrite`

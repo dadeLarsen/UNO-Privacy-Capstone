@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "partial"}, "evidence": {"5": "or if our service is meant for you, check the section titled \"Additional Disclosures for Data Subjects in Europe\" for more details on your rights"}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "partial", "2": "kept", "3": "kept", "4": "kept", "5": "kept"}, "evidence": {"1": "Insider is based in the U.S. and processes your personal information on its servers in the U.S. and other countries."}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept"}, "evidence": {}, "unsupported": []}
+]}

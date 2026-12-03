@@ -30,13 +30,15 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_MODEL_PORT = 8000
 DEFAULT_API_PORT = 8001
 DEFAULT_WEB_PORT = 5173
-# Every default condition in modelService/src/model_service/settings.py, relative to modelService/.
-# A model's GPU and CPU conditions pin the same file, so the second download finds it cached.
+# A default condition of each model for each device, from modelService/src/model_service/settings.py,
+# relative to modelService/. A model's GPU and CPU conditions pin the same file, so the second download
+# finds it cached. The rewriter's conditions for the three styles differ only in the prompt, so one of
+# them downloads the file for all three.
 MODEL_CONDITIONS = [
     "../privacy-research/conditions/classification/appsi139/embeddinggemma2-gguf-q8-gpu-head-linear-balanced-tuned-limit2048-appsi139-test-half.toml",
     "../privacy-research/conditions/classification/appsi139/embeddinggemma2-gguf-q8-cpu-head-linear-balanced-tuned-limit2048-appsi139-test-half.toml",
-    "../privacy-research/conditions/rewrite/qwen3.5-4b-q4km-gpu-summary-v3.toml",
-    "../privacy-research/conditions/rewrite/qwen3.5-4b-q4km-cpu-summary-v3.toml",
+    "../privacy-research/conditions/rewrite/qwen3.5-4b-q4km-gpu-paraphrase-v1.toml",
+    "../privacy-research/conditions/rewrite/qwen3.5-4b-q4km-cpu-paraphrase-v1.toml",
 ]
 
 

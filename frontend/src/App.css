@@ -589,6 +589,16 @@ button.rail-toggle[aria-pressed='true']:hover {
   text-wrap: pretty;
 }
 
+/* A line the policy marks as a heading with `# `, in the labeled policy and above its section's rewrite. */
+.sentence.is-heading .sentence-text,
+.rewrite-heading {
+  font-weight: 700;
+}
+
+.rewrite-heading {
+  margin: 0;
+}
+
 
 .summary-name {
   align-self: flex-start;
@@ -886,6 +896,12 @@ button.rail-toggle[aria-pressed='true']:hover {
 }
 
 .composer textarea::placeholder {
+  color: var(--ink-muted);
+}
+
+.composer-hint {
+  margin: 2px 4px 0;
+  font-size: var(--text-meta);
   color: var(--ink-muted);
 }
 

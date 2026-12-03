@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "partial", "2": "contradicted", "3": "kept", "4": "kept", "5": "kept"}, "evidence": {"1": "We collect data from current, future, and past employees, their emergency contacts, and people covered by insurance plans.", "2": "This includes names, addresses, phone numbers, emails, birth dates, passport numbers, driver's license numbers, Social Security numbers, and other ID numbers. We also get financial info for credit checks, bank details for pay, and info from resumes or application forms."}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "kept", "3": "contradicted", "4": "kept", "5": "kept"}, "evidence": {"3": "We also collect Sensitive Human Resources Data such as health and disability details (including mental health, medical leave, and maternity leave), national origin, veteran or immigration status"}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "kept", "2": "contradicted", "3": "kept", "4": "kept", "5": "kept"}, "evidence": {"2": "We also collect financial information from credit checks, bank details for payroll, content from a curriculum vitae or application form, language abilities"}, "unsupported": []}
+]}

@@ -14,8 +14,11 @@ NAMES = {"kept": "Kept", "partial": "Partly kept", "missing": "Left out", "contr
 TEXT, MUTED = "#172b42", "#526379"
 
 
-def run_label(row) -> str:
-    return row["legend_label"] or f"{row['model']} · {row['precision'].upper()}"
+def run_labels(rows) -> list:
+    labels = [row["legend_label"] or f"{row['model']} · {row['precision'].upper()}" for row in rows]
+    # Runs of one model and precision differ in the prompt, so rows that would share a label name it too.
+    return [f"{label} · {row['condition_label']}" if labels.count(label) > 1 else label
+            for label, row in zip(labels, rows)]
 
 
 def stacked(ax, rows, scope, heading):
@@ -38,13 +41,15 @@ def stacked(ax, rows, scope, heading):
 
 def draw_keypoints(rows, output_dir, *, title, context, footnotes) -> list:
     """Write keypoints.png and .svg; returns their paths."""
-    labels = [run_label(row) for row in rows]
+    labels = run_labels(rows)
     notes = [line for note in footnotes for line in textwrap.wrap(note, 200)]
     height = 2.3 + 0.52 * len(rows) + 0.2 * len(notes)
+    # The default margin holds a label of 41 characters; each character more widens it.
+    left = 0.2 + 0.0049 * max(0, max(map(len, labels)) - 41)
     fig = Figure(figsize=(17, height))
     FigureCanvasAgg(fig)
     axes = fig.subplots(1, 3, sharey=True, gridspec_kw={"width_ratios": [3.2, 3.2, 1.7], "wspace": 0.12})
-    fig.subplots_adjust(left=0.2, right=0.98, top=1 - 1.75 / height, bottom=(0.45 + 0.2 * len(notes)) / height)
+    fig.subplots_adjust(left=left, right=0.98, top=1 - 1.75 / height, bottom=(0.45 + 0.2 * len(notes)) / height)
     stacked(axes[0], rows, "keypoints", "All key points")
     stacked(axes[1], rows, "critical", "Critical key points")
     misleading = axes[2]
@@ -69,7 +74,7 @@ def draw_keypoints(rows, output_dir, *, title, context, footnotes) -> list:
     fig.text(0.012, 1 - 0.45 / height, title, fontsize=19, weight="bold", color=TEXT)
     fig.text(0.012, 1 - 0.8 / height, context, fontsize=11, color=TEXT)
     fig.legend(handles=[Patch(color=COLORS[verdict], label=NAMES[verdict]) for verdict in VERDICTS],
-               loc="upper left", bbox_to_anchor=(0.2, 1 - 0.95 / height), ncol=len(VERDICTS), frameon=False,
+               loc="upper left", bbox_to_anchor=(left, 1 - 0.95 / height), ncol=len(VERDICTS), frameon=False,
                fontsize=11)
     for i, note in enumerate(notes):
         fig.text(0.012, (0.18 + 0.2 * (len(notes) - 1 - i)) / height, note, fontsize=9, color=MUTED)

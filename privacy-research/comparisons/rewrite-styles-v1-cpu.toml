@@ -1,0 +1,16 @@
+task = "rewrite"
+title = "Qwen3.5-4B Q4_K_M on the CPU: summary-v3 and the three style prompts"
+# The CPU twin of rewrite-styles-v1, for the model service's CPU defaults: the same four prompts on the first
+# 20 passages, from the CUDA wheel in uv.lock with the GPU hidden (CUDA_VISIBLE_DEVICES=-1), as on a computer
+# without an NVIDIA GPU. Not judged: the CPU words many rewrites differently from the GPU, so the key-point
+# scores of rewrite-styles-v1 describe the GPU's rewrites.
+#
+# The four runs were made one after another with nothing else of the session running, while other
+# applications kept the processor 6 to 9 % busy. The summary-v3 run wrote the same 20 rewrites as its record
+# of 2026-11-20 and took 10.4 s a passage against 9.8 s there, so compare these four with each other.
+runs = [
+    "rewrite/qwen3.5-4b-q4km-cpu-summary-v3/20261130-212643Z",
+    "rewrite/qwen3.5-4b-q4km-cpu-paraphrase-v1/20261130-213022Z",
+    "rewrite/qwen3.5-4b-q4km-cpu-kids-v1/20261130-213617Z",
+    "rewrite/qwen3.5-4b-q4km-cpu-adults-v1/20261130-214140Z",
+]

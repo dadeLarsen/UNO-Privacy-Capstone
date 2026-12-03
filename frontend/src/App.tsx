@@ -13,6 +13,7 @@ import {
   type AnalysisSnapshot,
   type Category,
   type Job,
+  type Sentence,
 } from './api'
 import './App.css'
 import unoLogo from './assets/uno-icon-brand.png'
@@ -479,6 +480,11 @@ function App() {
     return (sentences ?? []).reduce((sum, sentence) => (wanted.has(sentence.id) ? sum + sentence.text.length + 1 : sum), 0)
   }
 
+  // The headings among these sentences, which a rewrite leaves as they are.
+  function headingsOf(ids: number[]): Sentence[] {
+    return (sentences ?? []).filter((sentence) => sentence.heading && ids.includes(sentence.id))
+  }
+
   function savedFor(style: Style): boolean {
     const key = keyOf(style !== 'summary' && picked.length ? picked : null)
     return entries.some((entry) => entry.style === style && entry.key === key && entry.status === 'done')
@@ -615,6 +621,7 @@ function App() {
                 categories={categoryMap}
                 entry={entry}
                 found={found === entry.id}
+                headings={headingsOf}
                 highlighted={highlighted}
                 key={entry.id}
                 onCancel={cancelRunning}

@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "kept", "3": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "kept", "2": "kept", "3": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "kept", "3": "kept"}, "evidence": {}, "unsupported": [{"quote": "This security level matches the risk you face when sharing with people outside the EEA.", "claim": "Ties the security level to the risk of sharing with people outside the EEA; the passage says only that security is appropriate to the risk.", "severity": "minor"}]},
+{"label": "D", "verdicts": {"1": "partial", "2": "partial", "3": "kept"}, "evidence": {"1": "If you choose to communicate with other Telegram users outside the European Economic Area (EEA)", "2": "you are instructing us to transfer your personal data to them"}, "unsupported": []}
+]}

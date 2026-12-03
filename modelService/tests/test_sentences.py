@@ -54,6 +54,34 @@ def test_blank_line_is_a_hard_boundary():
     assert texts("Heading\n\nFirst sentence. Second.") == ["Heading", "First sentence.", "Second."]
 
 
+def test_a_blank_line_with_windows_line_ends_is_a_hard_boundary():
+    assert texts("Heading\r\n\r\nFirst sentence. Second.") == ["Heading", "First sentence.", "Second."]
+
+
+def test_a_marked_line_is_a_heading_without_its_mark_whatever_follows_it():
+    text = "Intro text.\n# 2.1. Cookies. And more?\nWe use cookies. You can refuse.\r\n\r\n### Contact  \r\nWrite to us."
+    sentences = split_sentences(text)
+    assert [(sentence.text, sentence.heading) for sentence in sentences] == [
+        ("Intro text.", False),
+        ("2.1. Cookies. And more?", True),
+        ("We use cookies.", False),
+        ("You can refuse.", False),
+        ("Contact", True),
+        ("Write to us.", False),
+    ]
+    assert [sentence.index for sentence in sentences] == list(range(6))
+    for sentence in sentences:
+        assert text[sentence.start:sentence.end] == sentence.text
+
+
+def test_a_number_sign_that_marks_no_heading_is_text():
+    # No space after the sign, nothing after the mark, and a sign inside a line. None of them ends a span either.
+    assert [(sentence.text, sentence.heading) for sentence in split_sentences("#1 in privacy.\n# \nSee # 4 below.")] == [
+        ("#1 in privacy.", False),
+        ("# \nSee # 4 below.", False),
+    ]
+
+
 def test_no_punctuation_is_one_sentence():
     assert texts("Just a heading") == ["Just a heading"]
 

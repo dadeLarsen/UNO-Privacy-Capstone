@@ -1,9 +1,10 @@
 from dataclasses import replace
+from typing import get_args
 
 import pytest
 
 from model_service import settings as settings_module
-from model_service.settings import DEFAULT_CONDITIONS, DEFAULT_REWRITE_CONDITIONS, Settings
+from model_service.settings import DEFAULT_CONDITIONS, DEFAULT_REWRITE_CONDITIONS, RewriteStyle, Settings
 
 
 @pytest.fixture(autouse=True)
@@ -20,22 +21,30 @@ def test_the_default_condition_follows_what_llama_cpp_can_use(monkeypatch, sees_
     settings = Settings.from_env()
     assert settings.condition is None
     assert settings.condition_path == DEFAULT_CONDITIONS[device]
-    assert settings.rewrite_condition_path == DEFAULT_REWRITE_CONDITIONS[device]
+    assert settings.rewrite_condition_paths == DEFAULT_REWRITE_CONDITIONS[device]
 
 
 def test_a_device_picks_its_default_conditions_whatever_the_hardware(monkeypatch):
     monkeypatch.setattr(settings_module, "gpu_offload_supported", lambda: False)
     assert Settings(device="gpu").condition_path == DEFAULT_CONDITIONS["gpu"]
-    assert Settings(device="gpu").rewrite_condition_path == DEFAULT_REWRITE_CONDITIONS["gpu"]
+    assert Settings(device="gpu").rewrite_condition_paths == DEFAULT_REWRITE_CONDITIONS["gpu"]
     monkeypatch.setenv("MODEL_SERVICE_DEVICE", "CPU")
     assert Settings.from_env().condition_path == DEFAULT_CONDITIONS["cpu"]
 
 
-def test_a_given_rewrite_condition_is_kept_and_may_come_with_a_device(monkeypatch):
-    given = DEFAULT_REWRITE_CONDITIONS["cpu"]
+@pytest.mark.parametrize("device", ["gpu", "cpu"])
+def test_every_style_has_a_default_rewrite_condition_on_each_device(device):
+    conditions = DEFAULT_REWRITE_CONDITIONS[device]
+    assert tuple(conditions) == get_args(RewriteStyle) == ("paraphrase", "simplify_for_kids", "simplify_for_adults")
+    assert all(path.is_file() for path in conditions.values())
+
+
+def test_a_given_rewrite_condition_runs_for_every_style_and_may_come_with_a_device(monkeypatch):
+    given = DEFAULT_REWRITE_CONDITIONS["cpu"]["paraphrase"]
     # The device still picks the classifier's default condition; the rewrite condition names its own device.
     settings = Settings(rewrite_condition=str(given), device="gpu")
-    assert (settings.rewrite_condition_path, settings.condition_path) == (given, DEFAULT_CONDITIONS["gpu"])
+    assert settings.rewrite_condition_paths == dict.fromkeys(get_args(RewriteStyle), given)
+    assert settings.condition_path == DEFAULT_CONDITIONS["gpu"]
     monkeypatch.setenv("MODEL_SERVICE_REWRITE_CONDITION", str(given))
     assert Settings.from_env().rewrite_condition == given
 

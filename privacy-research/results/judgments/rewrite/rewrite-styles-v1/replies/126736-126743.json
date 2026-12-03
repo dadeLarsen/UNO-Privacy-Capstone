@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept", "7": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "kept", "2": "partial", "3": "kept", "4": "partial", "5": "kept", "6": "kept", "7": "kept"}, "evidence": {"2": "This policy applies because we decide how your personal data is used when you use our apps.", "4": "we will ask for your consent before using any data that is not strictly necessary for our services"}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "partial", "5": "partial", "6": "kept", "7": "kept"}, "evidence": {"4": "If this data is not needed for our services, we will ask for your permission before using it.", "5": "You can choose to get targeted ads or share data to help improve our services."}, "unsupported": [{"quote": "We promise to keep your privacy safe.", "claim": "Turns a commitment to safeguarding privacy into a promise that the reader's privacy will be kept safe.", "severity": "minor"}]},
+{"label": "D", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "partial", "5": "kept", "6": "kept", "7": "kept"}, "evidence": {"4": "If this data is not needed for our service, we will ask for your permission before using it when you first start."}, "unsupported": []}
+]}

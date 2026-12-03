@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import type { Job, RewriteStyle } from './api'
+import type { Job, RewriteStyle, Sentence } from './api'
 import JobProgress from './JobProgress'
 import SourceLinks from './SourceLinks'
 import { blocksOf, isRunning, sharedWarnings, styleResultLabels } from './rewriteBlocks'
@@ -16,6 +16,8 @@ type Props = {
   actions?: ReactNode
   // How many characters of policy text these sentences hold, to size the placeholder for a section.
   sourceLength: (ids: number[]) => number
+  // The headings among these sentences. A rewrite leaves them as they are, so they stand above it.
+  headings: (ids: number[]) => Sentence[]
 }
 
 // About how many characters of a rewrite fill one line of the bubble, and the most placeholder lines one
@@ -43,7 +45,7 @@ function PendingLines({ length }: { length: number }) {
 }
 
 // One rewrite as a reply: each finished section with links to its sentences, and the job's progress while it runs.
-function RewriteReply({ style, job, onCite, onCancel, meta, actions, sourceLength }: Props) {
+function RewriteReply({ style, job, onCite, onCancel, meta, actions, sourceLength, headings }: Props) {
   // What the last copy did, beside its button: "Copied" for a moment, or why it failed.
   const [copyNote, setCopyNote] = useState('')
   const blocks = blocksOf(job)
@@ -55,9 +57,13 @@ function RewriteReply({ style, job, onCite, onCancel, meta, actions, sourceLengt
   const current = running ? blocks.findIndex((block) => !block.rewrite) : -1
   const label = total > 1 ? `Rewriting section ${current + 1} of ${total}…` : 'Rewriting…'
 
+  // Copies the rewrite as the reply shows it: each finished section under its headings, a blank line between them.
   async function copyRewrite() {
+    const parts = blocks.flatMap((block) =>
+      block.rewrite ? [...headings(block.ids).map((heading) => heading.text), block.rewrite.text] : [],
+    )
     try {
-      await navigator.clipboard.writeText(written.map((rewrite) => rewrite.text).join('\n\n'))
+      await navigator.clipboard.writeText(parts.join('\n\n'))
       setCopyNote('Copied')
       setTimeout(() => setCopyNote(''), 3000)
     } catch (cause: unknown) {
@@ -96,6 +102,9 @@ function RewriteReply({ style, job, onCite, onCancel, meta, actions, sourceLengt
       {blocks.map((block, index) =>
         block.rewrite ? (
           <div className="rewrite-section" key={block.ids.join()}>
+            {headings(block.ids).map((heading) => (
+              <p className="rewrite-heading" key={heading.id}>{heading.text}</p>
+            ))}
             <p className="rewrite-text">{block.rewrite.text}</p>
             <SourceLinks ids={block.ids} onCite={onCite} />
             {block.rewrite.warnings.some((warning) => !shared.includes(warning)) && (

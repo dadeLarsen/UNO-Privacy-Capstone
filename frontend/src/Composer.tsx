@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type ChangeEvent, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, type ChangeEvent, type ClipboardEvent, type FormEvent } from 'react'
+import { markedText } from './paste'
 
 // The policy in the message box. `file` is the file it was opened from, until the text is edited.
 export type Draft = { text: string; file?: File }
@@ -17,6 +18,8 @@ function Composer({ draft, busy, onChange, onSend, onFileError }: Props) {
   const box = useRef<HTMLTextAreaElement>(null)
   const picker = useRef<HTMLInputElement>(null)
   const canSend = !busy && (draft.file !== undefined || draft.text.trim().length > 0)
+  // modelService's heading line (sentences.py): one to six `#` and a space at the start of a line.
+  const hasHeadings = /^[ \t]*#{1,6}[ \t]+\S/m.test(draft.text)
 
   // The box grows with its text up to its CSS max-height, then scrolls.
   useLayoutEffect(() => {
@@ -29,6 +32,17 @@ function Composer({ draft, busy, onChange, onSend, onFileError }: Props) {
   function submit(event: FormEvent) {
     event.preventDefault()
     if (canSend) onSend()
+  }
+
+  // A page copied in a browser brings its markup. Where that names headings or list items, the box gets the
+  // text with them marked; any other paste goes in as the browser's own plain text.
+  function onPaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+    const marked = markedText(event.clipboardData.getData('text/html'))
+    if (marked === null) return
+    event.preventDefault()
+    const element = event.currentTarget
+    element.setRangeText(marked, element.selectionStart, element.selectionEnd, 'end')
+    onChange({ text: element.value })
   }
 
   async function onFile(event: ChangeEvent<HTMLInputElement>) {
@@ -64,11 +78,19 @@ function Composer({ draft, busy, onChange, onSend, onFileError }: Props) {
               if (canSend) onSend()
             }
           }}
+          onPaste={onPaste}
           placeholder="Please upload/enter privacy policy"
           ref={box}
           rows={1}
           value={draft.text}
         />
+        {/* Explains the marks only to a reader who has some, such as after a paste from a web page. */}
+        {hasHeadings && (
+          <p className="composer-hint">
+            Lines that start with <code>#</code> are headings. A rewrite keeps each heading as it is and starts a new
+            section under it.
+          </p>
+        )}
       </div>
       <button aria-label="Send the policy to be labeled" className="send-button" disabled={!canSend} type="submit">
         <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="20">

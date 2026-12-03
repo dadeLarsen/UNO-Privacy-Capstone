@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "partial", "5": "kept", "6": "kept"}, "evidence": {"4": "We may collect biometric data about your physical traits or measurements."}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "partial", "2": "kept", "3": "partial", "4": "kept", "5": "partial", "6": "kept"}, "evidence": {"1": "identifying information like your name, phone number, email, address, and affiliations", "3": "commercial data about products you buy and your preferences", "5": "records of how you use our machines"}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "partial", "5": "kept", "6": "kept"}, "evidence": {"4": "We may collect biometric data about your physical features or measurements."}, "unsupported": []}
+]}

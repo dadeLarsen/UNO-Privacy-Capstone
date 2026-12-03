@@ -172,7 +172,7 @@ def with_rewrite(default_handler, **changes):
     return handler
 
 
-def test_rewrite_job_returns_source_linked_text(
+def test_rewrite_job_returns_source_linked_text_from_the_prompt_of_its_style(
     default_model_service_handler,
     model_client_factory,
 ) -> None:
@@ -188,15 +188,14 @@ def test_rewrite_job_returns_source_linked_text(
         policy_id, job = rewrite_job(client, {"style": "simplify_for_kids", "sentence_ids": [1]})
         snapshot = client.get(f"/api/v1/policies/{policy_id}/results").json()
 
-    assert sent == [{"text": "We share it with marketing partners."}]
+    assert sent == [{"text": "We share it with marketing partners.", "style": "simplify_for_kids"}]
     assert job["status"] == "succeeded", job
     result = job["result"]
     assert result["kind"] == "rewrite"
     assert result["style"] == "simplify_for_kids"
-    assert result["model"]["prompt"] == "summary-v3"
+    assert result["model"]["prompt"] == "prompt-of-simplify_for_kids"
     assert result["model"]["taxonomy_id"] is None
     assert result["rewrites"][0]["source_sentence_ids"] == [1]
-    # A valid rewrite carries no warning.
     assert result["rewrites"][0]["warnings"] == []
     assert snapshot["rewrites"][0]["text"] == "We use your email for promotions."
 
@@ -250,6 +249,55 @@ def test_a_heading_stays_with_the_paragraph_after_it(
         rewrite_job(client, {"style": "paraphrase"}, "Aa one is here.\n\nBb heading\n\nBb one is here.")
 
     assert sent == ["Aa one is here.", "Bb heading Bb one is here."]
+
+
+def test_a_marked_heading_starts_a_section_and_is_not_sent_to_the_rewriter(
+    default_model_service_handler,
+    model_client_factory,
+) -> None:
+    sent: list[str] = []
+    app = create_app(Settings(), client=model_client_factory(recording_rewrites(default_model_service_handler, sent)))
+    with TestClient(app) as client:
+        # Everything fits one section. The two headings in a row open the second one, whose paragraphs
+        # stay together; the heading at the end has nothing to stand over.
+        text = "Aa one.\n\n# First?\n\n# Second\n\nBb one. Bb two.\n\nCc one.\n\n# Last"
+        policy_id, job = rewrite_job(client, {"style": "paraphrase"}, text)
+        snapshot = client.get(f"/api/v1/policies/{policy_id}/results").json()
+
+    sentences = snapshot["classification"]["sentences"]
+    assert [(sentence["text"], sentence["heading"]) for sentence in sentences] == [
+        ("Aa one.", False), ("First?", True), ("Second", True), ("Bb one.", False), ("Bb two.", False),
+        ("Cc one.", False), ("Last", True),
+    ]
+    assert sent == ["Aa one.", "Bb one. Bb two. Cc one."]
+    assert job["sections"] == [[0], [1, 2, 3, 4, 5]]
+    assert [item["source_sentence_ids"] for item in job["result"]["rewrites"]] == [[0], [1, 2, 3, 4, 5]]
+
+
+def test_a_heading_adds_nothing_to_a_section_s_length_and_never_stands_alone(
+    default_model_service_handler,
+    model_client_factory,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("api_service.generation.SECTION_CHARACTERS", 30)
+    sent: list[str] = []
+    app = create_app(Settings(), client=model_client_factory(recording_rewrites(default_model_service_handler, sent)))
+    with TestClient(app) as client:
+        # The heading is over the limit by itself, and so is the sentence under the second heading.
+        text = "# A heading that is longer than a section\n\nBb one is here. Bb two is here.\n\n# Cc\n\n" + "c" * 40 + "."
+        _, job = rewrite_job(client, {"style": "paraphrase"}, text)
+
+    assert sent == ["Bb one is here.", "Bb two is here.", "c" * 40 + "."]
+    assert job["sections"] == [[0, 1], [2], [3, 4]]
+
+
+def test_a_selection_of_headings_alone_is_refused(client: TestClient) -> None:
+    policy_id = new_policy(client, "# First\n\nAa one.\n\n# Second\n\nBb one.")
+    assert client.post(f"/api/v1/policies/{policy_id}/classification").status_code == 200
+    response = client.post(f"/api/v1/policies/{policy_id}/rewrites", json={"style": "paraphrase", "sentence_ids": [0, 2]})
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "nothing_to_rewrite"
+    assert "heading" in response.json()["detail"]["message"]
 
 
 def test_a_selection_is_rewritten_in_policy_order_and_breaks_where_it_skips_a_sentence(

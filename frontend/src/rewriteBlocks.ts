@@ -15,7 +15,7 @@ export function isRunning(job: Job): boolean {
   return job.status === 'queued' || job.status === 'running'
 }
 
-// A warning on every section, such as the note on the style prompt, shows once above them.
+// A warning that every section carries shows once above them.
 export function sharedWarnings(written: Rewrite[]): string[] {
   if (!written.length) return []
   return written[0].warnings.filter((warning) => written.every((item) => item.warnings.includes(warning)))

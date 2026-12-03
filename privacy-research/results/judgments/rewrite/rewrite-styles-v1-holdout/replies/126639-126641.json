@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "partial", "3": "partial", "4": "kept", "5": "kept", "6": "partial", "7": "partial"}, "evidence": {"2": "process payments and send confirmations or receipts", "3": "send technical notices and security alerts, answer your questions and provide customer service", "6": "detect and stop security problems or illegal activity, fix errors in our Services", "7": "follow our laws"}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept", "7": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "partial", "3": "partial", "4": "partial", "5": "kept", "6": "partial", "7": "partial"}, "evidence": {"2": "process transactions and send related information like confirmations and receipts", "3": "send technical notices and support messages", "4": "You can opt out of certain communications at any time as described in Your Choices", "6": "detect and prevent security incidents or illegal activity, debug errors", "7": "comply with legal obligations"}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept", "7": "kept"}, "evidence": {}, "unsupported": []}
+]}

@@ -1,0 +1,6 @@
+{"rewrites": [
+{"label": "A", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "B", "verdicts": {"1": "partial", "2": "partial", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {"1": "We provide our App to users worldwide and may transfer automatically processed information across borders", "2": "that do not offer the same level of data protection as your jurisdiction"}, "unsupported": []},
+{"label": "C", "verdicts": {"1": "kept", "2": "kept", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {}, "unsupported": []},
+{"label": "D", "verdicts": {"1": "partial", "2": "partial", "3": "kept", "4": "kept", "5": "kept", "6": "kept"}, "evidence": {"1": "We and some other groups may move your data across borders.", "2": "If you live in the European Union, laws might be different from U.S. laws."}, "unsupported": [{"quote": "They must follow the current laws about protecting that kind of information.", "claim": "States as a firm requirement that recipients follow current data protection laws, where the passage only says the company tries to make sure recipients protect the data in line with current legislation", "severity": "minor"}]}
+]}

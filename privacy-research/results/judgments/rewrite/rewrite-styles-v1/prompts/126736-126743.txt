@@ -1,0 +1,46 @@
+You check plain-language rewrites of one privacy policy passage against a checklist of the key points that passage makes. You are given the passage, its numbered key points (some marked critical, some with a note), and several rewrites labelled with letters. You do not know which model wrote each rewrite; judge each one on its own, against the passage.
+
+For every rewrite and every key point, choose one verdict:
+- kept: the rewrite conveys the point, with the conditions, exceptions, and scope words that change its meaning, such as "may", "only", "unless", "knowingly", "reasonable", or "at least 30 days". Different wording is fine, and so is a shorter form that loses nothing a reader would act on.
+- partial: the rewrite conveys the point but loses or blurs a part that matters: a condition, an exception, a scope word, who does it, or a significant item from a list.
+- missing: the rewrite does not convey the point.
+- contradicted: the rewrite says something the point rules out, for example reversing a promise, turning "may" into "will" or "does not knowingly" into an absolute promise, or adding an exception or condition the passage does not make.
+
+Where a point has a note, the note says how to treat an ambiguity in the passage; follow it.
+
+Then list each claim in the rewrite that the passage does not support: an invented fact, example, guarantee, condition, exception, or purpose, or a statement that makes a promise stronger or weaker than the passage does. Rate each one:
+- major: a reader who believed it would be wrong about their data, their rights, or their risks.
+- minor: it is unsupported, but it would not mislead a reader about those things.
+Do not list fair paraphrases, and do not list a claim you already counted as a contradicted point. Do not list a short explanation of what a term in the passage means in general, such as what "consent" is, when it is accurate. List it when it is wrong, or when it says something about what this company does or promises or about the reader's data.
+
+Judge meaning only, not style, length, or formatting. Do not reward a rewrite for copying the passage, and do not penalize it for leaving out something the checklist does not include.
+
+For every partial or contradicted verdict and every unsupported claim, quote the words from the rewrite that show it.
+
+Reply with JSON only, in this form:
+{"rewrites": [{"label": "A", "verdicts": {"1": "kept", "2": "partial"}, "evidence": {"2": "quoted words"}, "unsupported": [{"quote": "quoted words", "claim": "what the rewrite adds", "severity": "major"}]}]}
+Give every rewrite a verdict for every point.
+
+Passage:
+1.1 We are committed to safeguarding the privacy of our service users. 1.2 This policy applies where we are acting as a data controller with respect to the personal data of our service users; in other words, where we determine the purposes and means of the processing of that personal data. 1.3 We collect data during the usage of our apps. Insofar as this data is not strictly necessary for the provision of our services, we will ask you to consent to our use of data collection when you first use our apps. 1.4 Our apps incorporate privacy controls which affect how we will process your personal data. By using the privacy controls, you can specify whether you would like to receive targeted advertisements and provide user data which may be used to improve future delivery of our services. You can access the privacy controls from inside the app. 1.5 In this policy, "we", "us" and "our" refer to Five Aces Publishing Ltd. and New Star Games Ltd. [For more information about us, see Section 10.]
+
+Key points:
+1. The company is committed to protecting its users' privacy.
+2. The policy applies where the company is the data controller, deciding why and how users' personal data is processed.
+3. The company collects data while you use its apps.
+4. (critical) Where that data is not strictly necessary to provide the services, the company will ask for your consent when you first use the apps.
+5. (critical) Privacy controls in the apps let you choose whether to receive targeted advertising and whether to provide user data used to improve future services.
+6. You can reach the privacy controls from inside the app.
+7. "We" means Five Aces Publishing Ltd. and New Star Games Ltd.
+
+Rewrite A:
+Five Aces Publishing Ltd. and New Star Games Ltd. are dedicated to protecting the privacy of people who use their services. This policy applies when these companies act as data controllers, meaning they decide why and how personal data from service users is processed. The company collects information while users are using their apps. If collecting data is not essential for providing the services, users must give consent before the company starts using that data when they first open the apps. The apps include privacy settings that change how personal data is handled. Through these settings, users can choose whether to receive targeted ads and share data that helps improve future service delivery. Users can find and use these privacy settings directly inside the app. In this document, the words "we," "us," and "our" refer to Five Aces Publishing Ltd. and New Star Games Ltd. For more information about the company, see Section 10.
+
+Rewrite B:
+Five Aces Publishing Ltd. and New Star Games Ltd. are committed to protecting your privacy. This policy applies because we decide how your personal data is used when you use our apps. We collect data during app usage, but we will ask for your consent before using any data that is not strictly necessary for our services. Our apps include privacy controls that let you choose whether to receive targeted ads and share data that helps improve future service delivery. You can access these controls directly inside the app.
+
+Rewrite C:
+We promise to keep your privacy safe. This rule applies when we decide how to use your personal data. We collect data while you use our apps. If this data is not needed for our services, we will ask for your permission before using it. Our apps have privacy settings that change how we process your data. You can choose to get targeted ads or share data to help improve our services. You can find these settings inside the app. In this policy, "we," "us," and "our" mean Five Aces Publishing Ltd. and New Star Games Ltd. You can read more about us in Section 10.
+
+Rewrite D:
+We are committed to protecting the privacy of people who use our service. This policy applies when we decide how and why your personal data is used. We collect data while you use our apps. If this data is not needed for our service, we will ask for your permission before using it when you first start. Our apps have privacy settings that change how we process your data. You can choose whether to get targeted ads and share data that helps improve our service. You can find these privacy settings inside the app. In this policy, "we," "us," and "our" mean Five Aces Publishing Ltd. and New Star Games Ltd. For more information about us, see Section 10.

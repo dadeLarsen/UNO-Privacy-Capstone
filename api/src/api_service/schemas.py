@@ -157,6 +157,11 @@ class SentenceClassification(BaseModel):
     text: str = Field(min_length=1)
     start: int = Field(ge=0)
     end: int = Field(ge=0)
+    heading: bool = Field(
+        default=False,
+        description="A line the policy marks as a heading with one to six # and a space; the text is without "
+        "the mark. A rewrite starts a section at it, leaves it as it is, and does not send it to the model.",
+    )
     label_id: int | None = Field(default=None, ge=0, le=9)
     label: str | None = None
     scores: list[float] | None = None

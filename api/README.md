@@ -45,22 +45,24 @@ block points back to the original sentence spans.
 - **Rewrites** call the pinned GGUF chat model already installed with `modelService/`;
   the API never downloads a model. A job selects the classified sentences named in
   `sentence_ids` and `context_sentence_ids` (or the whole policy), sends only their
-  exact text to modelService, and stores each returned rewrite with its sentences' IDs
-  as `source_sentence_ids`. modelService runs one prompt, the evaluated `summary-v3`,
-  for every style; the API says so in each rewrite's `warnings` rather than pretending
-  the styles were evaluated separately, and adds a warning when modelService marks the
-  rewrite `truncated` or `reasoning`. If the GGUF file has not been downloaded, the job
-  fails with `model_service_error` and modelService's message, which says to run
-  `pbench download`.
+  exact text to modelService, without the headings, and stores each returned rewrite
+  with its sentences' IDs as `source_sentence_ids`. The API passes the job's `style`
+  to modelService, which has one prompt for each style; the result's `model.prompt`
+  names the prompt that wrote it. A rewrite's `text` is passed on unchanged:
+  modelService lays a Simplify for Adults rewrite out in short paragraphs, and a blank
+  line separates two of them. A rewrite's `warnings` are empty unless modelService
+  marks the rewrite `truncated` or `reasoning`. If the GGUF file has not been
+  downloaded, the job fails with `model_service_error` and modelService's message,
+  which says to run `pbench download`.
 
 ### Sections, progress, and cancel
 
 The rewriter takes 4,096 tokens with its prompt and its output, which leaves about
-14,000 characters for the passage (three real policies had 4.9 to 5.3 characters for a
-token), and the rewrites that were judged came from passages of at most 2,154
-characters. So a rewrite job cuts its sentences, in policy order, into sections of
-about 2,000 characters (`SECTION_CHARACTERS` in `generation.py`) and sends one
-`/rewrite` request for each. The result holds one rewrite for each section, each with
+12,000 characters for the passage under the longest style prompt (three real policies
+had 4.9 to 5.3 characters for a token), and the rewrites that were judged came from
+passages of at most 2,154 characters. So a rewrite job cuts its sentences, in policy
+order, into sections of about 2,000 characters (`SECTION_CHARACTERS` in
+`generation.py`) and sends one `/rewrite` request for each. The result holds one rewrite for each section, each with
 the IDs of its own sentences (FR-13).
 
 The job names the cut from its first answer on: `sections` lists every section as the
@@ -77,6 +79,14 @@ job.
   fails at it if modelService refuses its length.
 - A line that does not end a sentence, such as a heading or the line that opens a
   list, stays with the paragraph after it.
+- A marked heading starts a section. modelService marks a line that starts with `#`
+  and a space as a heading (`heading` in the classification), and the page writes
+  that mark when a paste brings a web page's markup. The heading stands first in its
+  section, after any headings right before it, and is among the section's sentence
+  IDs, but its text is not sent to modelService and does not count toward the limit:
+  the page shows it above the rewrite as it is. Headings with nothing after them are
+  in no section, and a selection of headings alone gets `nothing_to_rewrite`. A policy
+  without marked headings is cut as before.
 - The API does not choose context for a selection. It rewrites the sentences that the
   request names.
 
@@ -92,6 +102,9 @@ still finishes the section it has under way, and the job drops that rewrite: not
 stops a generation in the middle, so a new rewrite waits for it. A job that fails at a
 section keeps the sections before it in the same way, with the reason in `error`. A
 job that ends before its first section leaves the policy's earlier rewrite in place.
+One such failure is a section that holds a chat control token such as `<|im_end|>`:
+modelService refuses it with HTTP 422, and the job fails there with
+`model_service_rejected` and the token's name.
 
 Measured through the page on the desktop (RTX 4090, Ryzen 9 7950X3D), one run each,
 with GitHub's privacy statement as its web page gives it to paste (40,628 characters,
@@ -99,6 +112,11 @@ with GitHub's privacy statement as its web page gives it to paste (40,628 charac
 section. On the CPU it took 4 min 48 s, 5.9 to 17.7 s for a section, so one section
 stays far inside the 120 s that the API waits for a modelService call. A cancel left
 the page idle 0.2 to 0.3 s after the click.
+
+Copied from its web page and pasted, so that its 40 headings arrive marked, the same
+statement made 42 sections, 38 of them under a heading, of 13 to 309 words each (15
+under the 86 words of the shortest passage whose rewrites were judged). One Simplify
+for Adults run on the GPU took 38 s through the page.
 
 ## Setup and run
 

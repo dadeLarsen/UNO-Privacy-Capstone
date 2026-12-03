@@ -30,9 +30,9 @@ REWRITE_MODEL = {
     "precision": "q4_k_m",
     "device": "cpu",
     "strategy": "prompted",
-    "prompt": "summary-v3",
     "max_new_tokens": 1024,
 }
+REWRITE_STYLES = ("paraphrase", "simplify_for_kids", "simplify_for_adults")
 
 NAMES = {
     0: "Policy Change",
@@ -79,12 +79,17 @@ def model_service_handler(request: httpx.Request) -> httpx.Response:
             if not span:
                 continue
             start = match.start() + match.group().index(span)
+            # Also like the splitter: a line marked with "# " is a heading, and its text is without the mark.
+            heading = span.startswith("# ")
+            if heading:
+                start, span = start + 2, span[2:]
             label_id = 8 if "collect" in span.lower() else 1
             sentence = {
                 "id": len(sentences),
                 "text": span,
                 "start": start,
                 "end": start + len(span),
+                "heading": heading,
                 "label_id": label_id,
                 "label": NAMES[label_id],
             }
@@ -102,6 +107,9 @@ def model_service_handler(request: httpx.Request) -> httpx.Response:
         )
     if path == "/rewrite":
         payload = json.loads(request.content)
+        # Like modelService, the fake takes a text and one of the three styles, and nothing else.
+        if set(payload) != {"text", "style"} or payload["style"] not in REWRITE_STYLES:
+            return httpx.Response(422, json={"detail": "A rewrite needs a text and one of the three styles."})
         return httpx.Response(
             200,
             json={
@@ -110,7 +118,7 @@ def model_service_handler(request: httpx.Request) -> httpx.Response:
                 "rewrite": "We use your email for promotions.",
                 "status": "valid",
                 "output_tokens": 8,
-                "model": REWRITE_MODEL,
+                "model": {**REWRITE_MODEL, "prompt": f"prompt-of-{payload['style']}"},
             },
         )
     return httpx.Response(404, json={"detail": "not found"})

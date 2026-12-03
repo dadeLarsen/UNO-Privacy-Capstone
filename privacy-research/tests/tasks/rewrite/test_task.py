@@ -100,6 +100,18 @@ def test_a_gguf_condition_names_its_device_and_no_compute_type(model, message):
         RewriteTask().build_strategy(condition("c", "q4_k_m", model))
 
 
+def test_a_loaded_strategy_renders_its_own_prompt_or_the_one_it_is_handed(fake_load):
+    strategy = RewriteTask().build_strategy(condition("c", "bf16"))
+    strategy.load()
+    passage, own, other = Mock(text="We keep data."), load_prompt("summary-baseline"), load_prompt("summary-v3")
+    for prompt, prepared in ((own, strategy.prepare(passage)), (other, strategy.prepare(passage, other))):
+        assert prepared["messages"] == {"system": prompt["system"],
+                                        "user": prompt["user"].replace("{passage}", "We keep data.")}
+    assert own["user"] != other["user"]
+    # The run record names the condition's prompt, whatever a caller renders.
+    assert strategy.input_spec["prompt"] == own
+
+
 def test_runs_compare_side_by_side(tmp_path, fake_load):
     task = RewriteTask()
     for name, precision in (("echo", "bf16"), ("short", "int8")):
