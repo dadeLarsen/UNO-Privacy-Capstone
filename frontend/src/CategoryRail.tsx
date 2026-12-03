@@ -7,7 +7,6 @@ type Props = {
   // How many sentences each category has; empty until a policy is labeled.
   counts: Map<number, number>
   sentences: Sentence[] | null
-  highlighted: boolean
   // The selected sentences, which a rewrite uses in place of the whole policy.
   selected: Set<number>
   // Selects the category's sentences, or clears them when they are all selected already.
@@ -16,7 +15,7 @@ type Props = {
 
 // The categories down the left. A category the policy has is a button that selects its sentences for the next
 // rewrite, or clears them again; the rest are listed with their 0.
-function CategoryRail({ categories, counts, sentences, highlighted, selected, onSelect }: Props) {
+function CategoryRail({ categories, counts, sentences, selected, onSelect }: Props) {
   return (
     <aside aria-label="Categories" className="rail sheet">
       <h2>Categories</h2>
@@ -33,7 +32,7 @@ function CategoryRail({ categories, counts, sentences, highlighted, selected, on
           const name = (
             <>
               <span
-                className={`marker ${highlighted && count > 0 ? 'is-on' : 'is-off'}`}
+                className={`marker ${count > 0 ? 'is-on' : 'is-off'}`}
                 style={{ '--c': category.color } as CSSProperties}
               >
                 {category.display_name}

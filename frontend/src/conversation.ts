@@ -9,11 +9,10 @@ export const styles: Style[] = ['simplify_for_kids', 'simplify_for_adults', 'par
 // Each action's name, as its button says it.
 export const actionNames: Record<Style, string> = { ...styleLabels, summary: 'Summarize Categories' }
 
-// What the chat shows: the labeled policy, or one action's chat.
-// `first` is the labeled policy as it arrives, under the policy that was sent. `cited` is set when a source
-// link led here, with the answer the link came from.
+// What the chat shows: the labeled policy, under the policy that was sent, or one action's chat.
+// `cited` is set when a source link led here, with the answer the link came from.
 export type View =
-  | { kind: 'labeled'; first: boolean; cited: { ids: number[]; entryId: number } | null }
+  | { kind: 'labeled'; cited: { ids: number[]; entryId: number } | null }
   | { kind: 'style'; style: Style }
 
 // One request in an action's chat and its answer.

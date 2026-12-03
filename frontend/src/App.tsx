@@ -23,23 +23,16 @@ import ClassifiedReply from './ClassifiedReply'
 import Composer, { type Draft } from './Composer'
 import EntryReply from './EntryReply'
 import Spinner from './Spinner'
-import Thread, { type Follow, type Target } from './Thread'
+import Thread, { type Follow, type Place, type Target } from './Thread'
 import {
   actionNames,
   keyOf,
   SAVED_FOR_MS,
-  sentencesLabel,
   type Entry,
   type Style,
   type View,
 } from './conversation'
 import { blocksOf, isRunning } from './rewriteBlocks'
-
-const examplePolicy = `At BrightCart, your privacy is important to us. When you sign up, place an order, or contact our support team, we collect personal information such as your name, email address, shipping details, and payment method to process your requests and improve your shopping experience.
-
-We may share certain information, such as your email address, with trusted third-party marketing partners who assist us in delivering personalized promotions. These partners are required to maintain confidentiality and are not permitted to use your data for other purposes.
-
-You have the ability to manage your communication preferences at any time. To stop receiving promotional emails, simply click the unsubscribe link in any message or update your account settings.`
 
 // How long the page waits before it asks again while a local service is still starting.
 const RETRY_MS = 2000
@@ -58,7 +51,7 @@ type Intro = { text: string; filename?: string; status: 'working' | 'error' | 'd
 // A request waiting for the model. The model runs one job at a time, so the page sends them one by one.
 type Queued = { entryId: number; style: Style; ids: number[] | null }
 
-const firstView: View = { kind: 'labeled', first: true, cited: null }
+const firstView: View = { kind: 'labeled', cited: null }
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -83,14 +76,13 @@ function startingService(cause: unknown): string | null {
 
 function App() {
   const [categories, setCategories] = useState<Category[]>([])
-  const [draft, setDraft] = useState<Draft>({ text: examplePolicy })
+  const [draft, setDraft] = useState<Draft>({ text: '' })
   const [intro, setIntro] = useState<Intro | null>(null)
   const [snapshot, setSnapshot] = useState<AnalysisSnapshot | null>(null)
   // Every request in every action's chat. Each chat shows its own, in `order`.
   const [entries, setEntries] = useState<Entry[]>([])
   const [view, setView] = useState<View>(firstView)
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
-  const [highlighted, setHighlighted] = useState(true)
   // The action whose job is running, and how far it has got, for its button.
   const [running, setRunning] = useState<{ style: Style; progress: Job['progress'] } | null>(null)
   // A saved answer the reader asked for again, marked for a moment.
@@ -118,7 +110,10 @@ function App() {
   const nextId = useRef(1)
   const nextOrder = useRef(1)
   // The policy sent last, which Try again sends again.
-  const lastSource = useRef<Draft>({ text: examplePolicy })
+  const lastSource = useRef<Draft>({ text: '' })
+  // Where the reader left each chat, so switching back returns there. The thread writes it as the reader scrolls,
+  // and a new policy starts every chat afresh.
+  const places = useRef(new Map<string, Place>())
 
   const sentences = snapshot?.classification?.sentences ?? null
   const ready = sentences !== null
@@ -166,11 +161,11 @@ function App() {
     setFollow((last) => ({ count: last.count + 1, smooth }))
   }
 
-  // Bring one message or sentence into view instead of the bottom.
-  function aim(id: string, block: Target['block'], smooth: boolean, focus = false) {
+  // Bring one message or sentence into view instead of the bottom, or return to where the reader left its chat.
+  function aim(id: string, block: Target['block'], smooth: boolean, options: Pick<Target, 'focus' | 'place' | 'bottom'> = {}) {
     // An answer in a chat has newer messages under it; the labeled policy is a page read from the top.
     const jump = id.startsWith('entry-')
-    setTarget((last) => ({ count: (last?.count ?? 0) + 1, id, block, smooth, jump, focus }))
+    setTarget((last) => ({ count: (last?.count ?? 0) + 1, id, block, smooth, jump, ...options }))
   }
 
   function patch(entryId: number, changes: Partial<Entry>) {
@@ -187,6 +182,7 @@ function App() {
     current.current = null
     queue.current = []
     policyId.current = null
+    places.current.clear()
     setEntries([])
     setSnapshot(null)
     setIntro(null)
@@ -215,11 +211,10 @@ function App() {
     }
   }, [])
 
-  // The presenter's reset: a clean page with the example policy waiting in the message box.
+  // The presenter's reset: a clean page with an empty message box.
   function resetDemo() {
     clearConversation()
-    setHighlighted(true)
-    setDraft({ text: examplePolicy })
+    setDraft({ text: '' })
     followBottom(false)
   }
 
@@ -346,13 +341,14 @@ function App() {
     const key = keyOf(ids)
     const chat = entries.filter((entry) => entry.style === style)
     const existing = chat.find((entry) => entry.key === key)
-    // Within the same chat the move glides; a chat swapped in starts where it should.
+    // Within the same chat the move glides; a chat swapped in starts where the reader left it.
     const smooth = view.kind === 'style' && view.style === style
     setView({ kind: 'style', style })
     if (existing && existing.status !== 'cancelled' && existing.status !== 'failed') {
-      const newest = Math.max(...chat.map((entry) => entry.order))
-      if (existing.order === newest) followBottom(smooth)
-      else aim(`entry-${existing.id}`, 'start', smooth)
+      const newest = existing.order === Math.max(...chat.map((entry) => entry.order))
+      if (!smooth) aim(`entry-${existing.id}`, 'start', false, { place: places.current.get(style), bottom: newest })
+      else if (newest) followBottom(true)
+      else aim(`entry-${existing.id}`, 'start', true)
       if (existing.status === 'done') markFound(existing.id)
       return
     }
@@ -386,7 +382,11 @@ function App() {
     touch()
     queue.current = queue.current.filter((item) => item.entryId !== entry.id)
     setEntries((list) => list.filter((item) => item.id !== entry.id))
-    if (!entries.some((item) => item.style === entry.style && item.id !== entry.id)) setView({ kind: 'labeled', first: false, cited: null })
+    if (!entries.some((item) => item.style === entry.style && item.id !== entry.id)) {
+      places.current.delete(entry.style)
+      setView({ kind: 'labeled', cited: null })
+      aim('labeled-reply', 'start', false, { place: places.current.get('labeled') })
+    }
   }
 
   function cancelRunning() {
@@ -395,26 +395,27 @@ function App() {
     if (jobId) cancelJob(jobId).catch(() => undefined)
   }
 
-  // The Labeled Policy button: the labeled policy again, to read or to pick sentences from.
+  // The Labeled Policy button: the labeled policy again, to read or to pick sentences from. From another chat it
+  // returns to where the reader left the labeled policy; pressed on it, it brings the labels to the top.
   function showLabeled() {
     touch()
     const smooth = view.kind === 'labeled'
-    setView({ kind: 'labeled', first: false, cited: null })
-    aim('labeled-request', 'start', smooth)
+    setView({ kind: 'labeled', cited: null })
+    aim('labeled-reply', 'start', smooth, { place: smooth ? undefined : places.current.get('labeled') })
   }
 
   // A source link: the labeled policy, with every other sentence dimmed and the first source of the run in view.
   function cite(entry: Entry, ids: number[], first: number) {
     touch()
-    setView({ kind: 'labeled', first: false, cited: { ids, entryId: entry.id } })
-    aim(`sentence-${first + 1}`, 'center', false, true)
+    setView({ kind: 'labeled', cited: { ids, entryId: entry.id } })
+    aim(`sentence-${first + 1}`, 'center', false, { focus: true })
   }
 
-  // Back from a source link to the answer it came from.
+  // Back from a source link to the answer it came from, where the reader left it.
   function backTo(entry: Entry) {
     touch()
     setView({ kind: 'style', style: entry.style })
-    aim(`entry-${entry.id}`, 'start', false)
+    aim(`entry-${entry.id}`, 'start', false, { place: places.current.get(entry.style) })
   }
 
   function showAllSentences() {
@@ -468,7 +469,7 @@ function App() {
   const showingLabeled = view.kind === 'labeled' || !ready
   // Changes whenever the chat on screen gains content, so it can keep to the newest message.
   const version = showingLabeled
-    ? `labeled|${intro?.status}|${intro?.message}|${view.kind === 'labeled' && view.first}|${expired}|${notice}`
+    ? `labeled|${intro?.status}|${intro?.message}|${expired}|${notice}`
     : `${view.kind === 'style' ? view.style : ''}|${notice}|` +
       chat
         .map((entry) => `${entry.id}:${entry.order}:${entry.status}:${entry.job ? blocksOf(entry.job).filter((block) => block.rewrite).length : 0}`)
@@ -510,7 +511,6 @@ function App() {
       <CategoryRail
         categories={categories}
         counts={counts}
-        highlighted={highlighted}
         onSelect={selectCategory}
         selected={selected}
         sentences={sentences}
@@ -520,7 +520,7 @@ function App() {
         <header className="chat-header">
           <h1>Privacy Rights Interpreter &amp; Summary Machine</h1>
           <img alt="University of Nebraska Omaha" className="header-logo" height="489" src={unoLogo} width="500" />
-          <button className="reset-button" onClick={resetDemo} title="Clear the chat and the saved answers, and load the BrightCart example policy" type="button">
+          <button className="reset-button" onClick={resetDemo} title="Clear the chat, the saved answers and the message box" type="button">
             <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
               <path d="M3 12a9 9 0 1 0 3-6.7" />
               <path d="M3 3v6h6" />
@@ -529,7 +529,13 @@ function App() {
           </button>
         </header>
 
-        <Thread follow={follow} target={target} version={version}>
+        <Thread
+          chat={!showingLabeled && view.kind === 'style' ? view.style : 'labeled'}
+          follow={follow}
+          places={places}
+          target={target}
+          version={version}
+        >
           {expired && (
             <div className="empty-state">
               <p className="empty-title">This policy was cleared</p>
@@ -542,22 +548,15 @@ function App() {
               <p className="empty-title">Ready for a policy</p>
               <p>
                 {draft.text.trim()
-                  ? 'The policy is in the message box. Press Label Policy and each sentence comes back labeled with its category.'
-                  : 'Paste a privacy policy into the message box, or open a .txt file, then press Label Policy.'}
+                  ? 'The policy is in the message box. Press Send and each sentence comes back labeled with its category.'
+                  : 'Paste a privacy policy into the message box, or open a .txt file, then press Send.'}
               </p>
             </div>
           )}
 
           {intro && showingLabeled && (
             <div className="exchange">
-              {ready && view.kind === 'labeled' && !view.first ? (
-                <div className="msg msg-user" id="labeled-request">
-                  <span className="sender">You</span>
-                  <p className="bubble bubble-user">{cited ? `Show ${sentencesLabel(cited.ids)}` : 'Show the labeled policy'}</p>
-                </div>
-              ) : (
-                policyMessage
-              )}
+              {policyMessage}
 
               {intro.status === 'working' && (
                 <div className="msg msg-ai">
@@ -582,12 +581,11 @@ function App() {
               )}
 
               {sentences && (
-                <div className="msg msg-ai msg-wide">
+                <div className="msg msg-ai msg-wide" id="labeled-reply">
                   <span className="sender">Classifier</span>
                   <ClassifiedReply
                     categories={categoryMap}
                     cited={cited?.ids ?? null}
-                    highlighted={highlighted}
                     lead={
                       citedFrom && (
                         <div className="bubble-lead cite-bar">
@@ -602,10 +600,6 @@ function App() {
                         </div>
                       )
                     }
-                    onHighlight={(on) => {
-                      touch()
-                      setHighlighted(on)
-                    }}
                     onPick={pickSentence}
                     selected={selected}
                     sentences={sentences}
@@ -622,7 +616,6 @@ function App() {
                 entry={entry}
                 found={found === entry.id}
                 headings={headingsOf}
-                highlighted={highlighted}
                 key={entry.id}
                 onCancel={cancelRunning}
                 onCite={(ids, first) => cite(entry, ids, first)}
@@ -645,12 +638,10 @@ function App() {
 
         <div className="chat-foot">
           <ActionBar
-            canLabel={!labeling && (draft.file !== undefined || draft.text.trim().length > 0)}
             expired={expired}
             labeling={labeling}
             onAsk={ask}
             onClearSelection={() => setSelected(new Set())}
-            onLabel={() => void send()}
             onShowLabeled={showLabeled}
             progress={running?.progress ?? null}
             ready={ready}

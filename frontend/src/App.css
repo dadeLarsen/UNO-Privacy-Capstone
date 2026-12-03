@@ -795,18 +795,8 @@ button.rail-toggle[aria-pressed='true']:hover {
   background: var(--pen-deep);
 }
 
-/* Label Policy, while it is the next thing to do: the one filled button. */
-.action.is-next {
-  border-color: var(--pen);
-  background: var(--pen);
-  color: #ffffff;
-}
-
-.action.is-next:hover:enabled {
-  background: var(--pen-deep);
-}
-
-/* A check on an action whose answer is saved for what is selected now. */
+/* A check on Labeled Policy once the policy is labeled, and on an action whose answer is saved for what is
+   selected now. */
 .action .action-done {
   flex: none;
   margin-left: 6px;
@@ -817,26 +807,8 @@ button.rail-toggle[aria-pressed='true']:hover {
   color: #ffffff;
 }
 
-/* The labeled reply's first line, with the highlights switch beside it. */
-.lead-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-}
-
-.lead-row p {
-  flex: 1 1 280px;
-  margin: 0;
-}
-
-.highlight-toggle[aria-pressed='true'] {
-  background: var(--pen-wash);
-  color: var(--pen-deep);
-}
-
-/* While its job runs, the action that started it shows a spinner, and Label Policy keeps its full strength. */
+/* While its job runs, the action that started it shows a spinner. Labeled Policy, disabled while the policy is
+   labeled, keeps its full strength. */
 .action.is-running {
   gap: 7px;
 }
@@ -903,6 +875,103 @@ button.rail-toggle[aria-pressed='true']:hover {
   margin: 2px 4px 0;
   font-size: var(--text-meta);
   color: var(--ink-muted);
+}
+
+/* An opened file stands in the box in place of its text: its name, which opens a preview, and a way to remove it. */
+.attachment {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+}
+
+.file-chip-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 30px;
+  margin: 0;
+  padding: 0 12px;
+  color: var(--ink);
+}
+
+.file-chip-button:hover {
+  border-color: var(--pen);
+  background: var(--pen-wash);
+  color: var(--pen-deep);
+}
+
+.file-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip-remove {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.chip-remove:hover {
+  background: var(--paper-quiet);
+  color: var(--ink);
+}
+
+/* The preview of an opened file: a sheet over the dimmed page, its text kept as the file has it. */
+.file-preview {
+  width: min(760px, calc(100vw - 40px));
+  max-height: min(80dvh, 900px);
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-sheet);
+}
+
+.file-preview[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.file-preview::backdrop {
+  background: rgb(35 36 39 / 45%);
+}
+
+.file-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.file-preview-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.file-preview-text {
+  min-height: 0;
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+  font-family: var(--font-read);
+  font-size: var(--text-read);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .icon-button,
