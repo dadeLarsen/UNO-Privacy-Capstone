@@ -21,6 +21,14 @@ docstrings and Doxygen/Javadoc-style comments are included where present;
 undocumented declarations are also extracted so the reference covers the full
 codebase.
 
+## Call graphs
+
+Call and caller graphs are shown on individual function and method
+documentation pages when Doxygen can resolve their relationships. They do not
+appear on this landing page. Open a function or method from the file or symbol
+index and scroll to its **Call graph** or **Caller graph** section. For
+example, see [ModelServiceClient](classapi__service_1_1client_1_1ModelServiceClient.html).
+
 ## Build locally
 
 Install Doxygen and Graphviz, then run from the repository root:

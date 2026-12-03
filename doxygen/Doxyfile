@@ -22,7 +22,8 @@ EXCLUDE                = */__pycache__/* \
                          */node_modules/*
 EXCLUDE_PATTERNS       = */.pytest_cache/*
 
-OPTIMIZE_OUTPUT_JAVA   = NO
+# Doxygen uses its Java-style layout for Python projects.
+OPTIMIZE_OUTPUT_JAVA   = YES
 PYTHON_DOCSTRING       = YES
 EXTENSION_MAPPING      = ts=JavaScript \
                          tsx=JavaScript
@@ -64,5 +65,4 @@ CALLER_GRAPH           = YES
 DOT_IMAGE_FORMAT       = svg
 INTERACTIVE_SVG        = YES
 DOT_GRAPH_MAX_NODES    = 50
-DOT_TRANSPARENT        = YES
 GENERATE_TREEVIEW      = YES
