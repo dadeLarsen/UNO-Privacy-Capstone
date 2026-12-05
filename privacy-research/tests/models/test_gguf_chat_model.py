@@ -89,6 +89,8 @@ def test_tiny_file_loads_on_the_cpu_and_records_what_ran(repeater):
     # The file's own context is shorter than the one this backend allocates.
     assert metadata["context_tokens"] == 64 and metadata["threads"] >= 1 and metadata["load_seconds"] >= 0
     json.dumps(metadata)
+    # The score array that llama-cpp-python allocates for sampling is gone; greedy generation never reads it.
+    assert model._llm.scores.shape == (0, len(TOKENS))
 
 
 def test_encode_renders_the_file_template_with_thinking_disabled(repeater):
