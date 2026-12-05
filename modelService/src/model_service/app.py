@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .classifier import Classifier, PrivacyBenchClassifier
 from .idle import IdleRelease
 from .rewriter import PrivacyBenchRewriter, Rewriter
-from .sentences import split_sentences
+from .sentences import Sentence, split_sentences
 from .settings import PARAGRAPH_PROMPTS, RewriteStyle, Settings
 from .taxonomy import TAXONOMY
 
@@ -80,9 +80,18 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
         }
 
     def analyze_text(text: str, include_scores: bool) -> dict:
+        # These checks need no model, so a policy that the service refuses does not release the rewriter.
+        if len(text) > settings.max_characters:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Policy is longer than {settings.max_characters} characters.",
+            )
+        sentences = split_sentences(text)
+        if not sentences:
+            raise HTTPException(status_code=422, detail="The policy has no sentences to classify.")
         # A release waits for every request under way, so it never unloads the model in the middle of one.
         with idle.in_use(service):
-            return _analyze(service, settings, text, include_scores)
+            return _analyze(service, text, sentences, include_scores)
 
     @app.post("/analyze")
     def analyze(request: AnalyzeRequest):
@@ -111,9 +120,18 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
 
     @app.post("/rewrite")
     def rewrite(request: RewriteRequest):
+        # These checks need no model, so a passage that the service refuses does not release the classifier.
+        # The check that the passage fits the context needs the loaded model's tokenizer, so it stays in _rewrite.
+        if len(request.text) > settings.max_characters:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Passage is longer than {settings.max_characters} characters.",
+            )
+        if not request.text.strip():
+            raise HTTPException(status_code=422, detail="The passage has no text to rewrite.")
         # This waits for an analysis under way, then releases the classifier before the rewriter loads.
         with idle.in_use(rewrite_service):
-            return _rewrite(rewrite_service, settings, request.text, request.style)
+            return _rewrite(rewrite_service, request.text, request.style)
 
     return app
 
@@ -131,15 +149,7 @@ async def _release_when_idle(idle: IdleRelease) -> None:
         await asyncio.sleep(wait)
 
 
-def _analyze(service: Classifier, settings: Settings, text: str, include_scores: bool) -> dict:
-    if len(text) > settings.max_characters:
-        raise HTTPException(
-            status_code=413,
-            detail=f"Policy is longer than {settings.max_characters} characters.",
-        )
-    sentences = split_sentences(text)
-    if not sentences:
-        raise HTTPException(status_code=422, detail="The policy has no sentences to classify.")
+def _analyze(service: Classifier, text: str, sentences: list[Sentence], include_scores: bool) -> dict:
     try:
         metadata = service.load()
     except Exception as exc:
@@ -176,14 +186,7 @@ def _analyze(service: Classifier, settings: Settings, text: str, include_scores:
     }
 
 
-def _rewrite(service: Rewriter, settings: Settings, text: str, style: str) -> dict:
-    if len(text) > settings.max_characters:
-        raise HTTPException(
-            status_code=413,
-            detail=f"Passage is longer than {settings.max_characters} characters.",
-        )
-    if not text.strip():
-        raise HTTPException(status_code=422, detail="The passage has no text to rewrite.")
+def _rewrite(service: Rewriter, text: str, style: str) -> dict:
     try:
         metadata = service.load()
     except Exception as exc:
