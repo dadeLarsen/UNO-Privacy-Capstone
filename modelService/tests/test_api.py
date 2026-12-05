@@ -274,6 +274,18 @@ def test_only_the_model_of_the_last_request_stays_loaded(client, classifier, rew
     assert (classifier.loaded, rewriter.loaded) == (True, False)
 
 
+def test_a_request_that_the_service_refuses_does_not_release_the_other_model(classifier, rewriter):
+    with TestClient(create_app(Settings(max_characters=40), classifier, rewriter)) as test_client:
+        for text, status in (("   \n ", 422), ("This passage is much too long for the limit.", 413)):
+            assert test_client.post("/rewrite", json=passage(text)).status_code == status
+            assert (classifier.loaded, rewriter.loaded) == (True, False)
+
+        assert test_client.post("/rewrite", json=passage("We collect your email.")).status_code == 200
+        for text, status in (("   \n ", 422), ("This policy is much too long for the limit.", 413)):
+            assert test_client.post("/analyze", json={"text": text}).status_code == status
+            assert (classifier.loaded, rewriter.loaded) == (False, True)
+
+
 def test_an_idle_model_is_released_and_the_next_request_loads_it_again(rewriter):
     classifier = FakeClassifier()
     with TestClient(create_app(Settings(idle_release_seconds=1), classifier, rewriter)) as test_client:

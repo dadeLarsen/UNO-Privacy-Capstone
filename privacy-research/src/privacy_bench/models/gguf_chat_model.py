@@ -9,6 +9,7 @@ import time
 import jinja2
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 import llama_cpp
+import numpy as np
 
 from ..core.files import digest_json, digest_text
 
@@ -75,6 +76,10 @@ class GgufChatModel:
         llm = llama_cpp.Llama(model_path=str(self.path), n_ctx=CONTEXT_TOKENS, seed=self.seed, verbose=False,
                               **placed)
         load_seconds = time.perf_counter() - started
+        # llama-cpp-python allocates a score for every vocabulary entry of every token in a batch, 485 MiB for
+        # Qwen3.5-4B. Greedy generation with no logits processor or stopping criteria reads no score, and
+        # Windows counts the whole array as committed memory, so the array goes.
+        llm.scores = np.ndarray((0, llm.scores.shape[1]), dtype=np.single)
         described = dict(llm.metadata)
         template = described.pop("tokenizer.chat_template", None)
         if not template:
