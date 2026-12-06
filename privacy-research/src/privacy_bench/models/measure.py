@@ -31,20 +31,27 @@ def gpu_metadata() -> dict:
             "gpu_total_bytes": torch.cuda.get_device_properties(0).total_memory}
 
 
+def synchronize(cuda: bool):
+    """Wait for queued GPU work: CUDA device 0, or Apple's MPS, which also runs asynchronously."""
+    if cuda:
+        torch.cuda.synchronize(0)
+    elif torch.backends.mps.is_available():
+        torch.mps.synchronize()
+
+
 def measured(run, *, cuda: bool):
-    """Call run() in inference mode, timed between CUDA synchronizations.
+    """Call run() in inference mode, timed between GPU synchronizations.
 
     Returns (result, measurements). On CUDA the peaks cover only this call, including
     the resident weights.
     """
+    synchronize(cuda)
     if cuda:
-        torch.cuda.synchronize(0)
         torch.cuda.reset_peak_memory_stats(0)
     started = time.perf_counter()
     with torch.inference_mode():
         result = run()
-    if cuda:
-        torch.cuda.synchronize(0)
+    synchronize(cuda)
     measurements = {"seconds": time.perf_counter() - started}
     if cuda:
         measurements.update(peak_allocated_bytes=torch.cuda.max_memory_allocated(0),
@@ -53,11 +60,9 @@ def measured(run, *, cuda: bool):
 
 
 def timed_load(load, *, cuda: bool):
-    """Load a model between CUDA synchronizations and return it with the seconds taken."""
-    if cuda:
-        torch.cuda.synchronize(0)
+    """Load a model between GPU synchronizations and return it with the seconds taken."""
+    synchronize(cuda)
     started = time.perf_counter()
     model = load()
-    if cuda:
-        torch.cuda.synchronize(0)
+    synchronize(cuda)
     return model, time.perf_counter() - started

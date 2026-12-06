@@ -17,7 +17,7 @@ from .quantization import bitsandbytes_config, install_int8_cast_log_filter
 
 # Device, precision and compute type: only the combinations that have been run.
 MODES = (("cuda", "bf16", "bf16"), ("cuda", "int8", "bf16"), ("cuda", "nf4", "bf16"),
-         ("cpu", "nf4", "bf16"), ("cpu", "nf4", "fp32"))
+         ("cpu", "nf4", "bf16"), ("cpu", "nf4", "fp32"), ("mps", "nf4", "bf16"))
 DTYPES = {"bf16": torch.bfloat16, "fp32": torch.float32}
 CHAT_TEMPLATE_KWARGS = {"tokenize": False, "add_generation_prompt": True, "enable_thinking": False}
 LOCAL = {"local_files_only": True, "trust_remote_code": False}
@@ -85,7 +85,8 @@ class ChatModel:
                  compute: str = "bf16"):
         if (device, precision, compute) not in MODES:
             raise ValueError("Chat models run on cuda at precision bf16, int8 or nf4 with bf16 compute, or on cpu at "
-                             f"precision nf4 with bf16 or fp32 compute; got device {device!r}, precision "
+                             f"precision nf4 with bf16 or fp32 compute, or on mps at precision nf4 with bf16 compute; "
+                             f"got device {device!r}, precision "
                              f"{precision!r}, compute {compute!r}")
         if type(max_new_tokens) is not int or max_new_tokens < 1:
             raise ValueError("max_new_tokens must be a positive integer")
@@ -94,12 +95,15 @@ class ChatModel:
         self.snapshot, self.precision, self.compute = Path(snapshot), precision, compute
         self.max_new_tokens, self.seed = max_new_tokens, seed
         self._cuda = device == "cuda"
-        self._device = "cuda:0" if self._cuda else "cpu"
+        self._device = {"cuda": "cuda:0", "cpu": "cpu", "mps": "mps"}[device]
         self._model = self._tokenizer = self._generation = self._context_limit = None
 
     def load(self) -> dict:
         if self._cuda:
             require_cuda(bf16=True)
+        elif self._device == "mps":
+            if not torch.backends.mps.is_available():
+                raise RuntimeError("MPS is unavailable; an mps run needs a Mac with Apple silicon")
         elif torch.cuda.is_available():
             raise RuntimeError("A CPU run needs the GPU hidden: while one is visible, bitsandbytes runs its CUDA "
                                "library, which is slower on the CPU, and the timings are wrong. Set "
@@ -122,7 +126,7 @@ class ChatModel:
         limit, candidates = context_limit(model_config, tokenizer)
         free_gpu = torch.cuda.mem_get_info(0)[0] if self._cuda else None
         kwargs = {**LOCAL, "dtype": dtype, "attn_implementation": "sdpa",
-                  "device_map": {"": 0 if self._cuda else "cpu"}}
+                  "device_map": {"": 0 if self._cuda else self._device}}
         quantization = None
         if self.precision in ("int8", "nf4"):
             quantization = bitsandbytes_config(self.precision, dtype)
@@ -139,7 +143,7 @@ class ChatModel:
         model.eval()
         require_exact_load(loading)
         device_map = getattr(model, "hf_device_map", kwargs["device_map"])
-        expected = ("0", "cuda", "cuda:0") if self._cuda else ("cpu",)
+        expected = {"cuda:0": ("0", "cuda", "cuda:0"), "cpu": ("cpu",), "mps": ("mps", "mps:0")}[self._device]
         if any(str(device) not in expected for device in device_map.values()):
             raise RuntimeError(f"Expected the whole model on {self._device}, got {device_map!r}")
         self._generation = greedy_config(model.generation_config, GenerationConfig(), self.max_new_tokens,
@@ -171,7 +175,7 @@ class ChatModel:
                             "decoding, and model load",
             "memory_scope": "PyTorch CUDA device 0 peak allocated/reserved bytes; includes resident model "
                             "and KV cache, excludes CPU RAM" if self._cuda
-                            else "CUDA memory metrics not applicable on CPU",
+                            else f"CUDA memory metrics not applicable on {self._device}",
             "output_decoding": "skip_special_tokens=False; only trailing EOS/PAD IDs removed from raw_output",
             "warnings": warnings,
         }
