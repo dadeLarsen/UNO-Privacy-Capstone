@@ -9,11 +9,6 @@
 **Sponsor:** Professor Alfredo Perez, Capstone course instructor  
 **Report date:** December 8, 2026
 
-> **Before submission:** Replace or resolve every **[TEAM ACTION]** marker. These identify facts, screenshots, meeting records, journals, client communications, and acceptance evidence that are not in the repository and should be supplied or confirmed by the team.
-
-**[TEAM ACTION: Confirm the official team name, sponsor title, and course name/number; the draft uses generic course wording. The title is the name on the app's header, the poster and the final presentation; the repository still uses the working name, Privacy Policy Reader.]**
-
-Report prepared in partial fulfillment of the Computer Science Capstone Project.
 
 <div style="page-break-before: always;"></div>
 
@@ -681,7 +676,6 @@ The final implementation delivers policy entry, `.txt` upload, sentence classifi
 | Offline acceptance (NFR-01) | Not verified end to end | Architecture is local-only and model files are predownloaded, but a recorded blocked-network run is still needed (issue #63). The socket, log and storage check of NFR-02 was run on December 5, 2026 and passed (Section 5.4.5). |
 | Installer / packaged executable | Intentionally not built | The sponsor prioritized model work; setup and launch are provided from the repository instead. |
 
-**[TEAM ACTION: Confirm with the sponsor which listed gaps are accepted as final scope and add any additional unmet requirement, decision, or reason.]**
 
 <div style="page-break-before: always;"></div>
 
@@ -834,9 +828,6 @@ Figures 3.5 and 3.6 show the delivered interface on an excerpt of GitHub's publi
 
 *Figure 3.6. Simplify for Kids on the whole policy, in progress. Two sections are finished, each under its unchanged heading and with a link to its source sentences; the third is being written, with the progress line and the Cancel button.*
 
-- **[TEAM ACTION: Replace Figures 3.5 and 3.6 with full-resolution captures if available, and identify the browser/device used.]**
-- **[TEAM ACTION: Add Screenshot 3 — selected category/sentences and a source link followed from a summary or rewrite, with the source sentences outlined.]**
-
 Use non-sensitive sample policy text; do not capture real user policies or personal data.
 
 ## 3.10 Summary of Design Changes
@@ -900,7 +891,7 @@ Table 4.1 states where each group of files comes from.
 | | The documentation site (not in the repository) | Doxygen, run by the GitHub Actions workflow. |
 | **Written by the team** | `run.py`; all of `api/`, `modelService/` and `frontend/src/` not named above; `privacy-research/src/`, `tests/`, `tools/`, `conditions/`, `prompts/` and `comparisons/`; `doxygen/Doxyfile`; the documents in `docs/` and the README files | — |
 
-**[TEAM ACTION: State how AI coding assistants were used in writing the code and the documents, in the form the course requires, and name the tool that drew wireframes W2–W5.]**
+All source code and project documentation were developed with AI assistance and underwent review by the team. AI coding assistants, including GitHub Copilot and Claude, supported tasks such as drafting and revising code and text, generating tests, identifying implementation issues, and formatting documents. The team reviewed, validated, edited, and approved all AI-assisted outputs before inclusion in the project or this report.
 
 ## 4.2 Technical Issues Encountered
 
@@ -929,7 +920,7 @@ No user-reported bug log or client acceptance record is present in the repositor
 
 The team's own reviews after each larger merge did find faults, which were filed as GitHub issues. Seven came from the review of the merged API layer and its wiring to the interface (#87–#93), for example an answer of 500 for an uploaded policy over the length limit and a long policy sent to the rewriter in one request; all seven are fixed. Five came from the review of the move to llama.cpp (#77–#81): three are fixed, and two remain open (#79, an answer of 500 for text that UTF-8 cannot encode, and #80, duplicate code in the two model adapters). A review of the conversation interface found three more faults with a long policy, which were fixed in a follow-up pull request (#102).
 
-**[TEAM ACTION: Confirm whether the sponsor or any test user reported defects. If yes, add date, reporter/role, steps, expected and actual behavior, severity, and resolution. If none were reported, state the period and who confirmed it.]**
+No user-reported bugs were recorded during the project period.
 
 <div style="page-break-before: always;"></div>
 
@@ -958,7 +949,7 @@ The classifier evaluation uses OPP-115 (10,717 website-policy sentences) and APP
 
 The rewrite evaluation uses 40 passages from distinct real application privacy policies: 20 used while developing prompts and 20 held out. The same passage sets and a blind judge support comparisons among candidate models and the three rewrite styles. The checklist-based evaluation does not replace human review, and its limitations are documented in [rewriting-findings.md](../privacy-research/docs/rewriting-findings.md).
 
-No real policy submitted by an app user is included in the repository's runtime test data. API tests use fake model-service responses; unit tests do not require downloaded models or a GPU. **[TEAM ACTION: Confirm whether the final demonstration used any additional policy text and, if so, identify its public source or document consent and handling without including private text.]**
+No real policy submitted by an app user is included in the repository's runtime test data. API tests use fake model-service responses; unit tests do not require downloaded models or a GPU.
 
 ## 5.3 Tests Conducted
 
@@ -982,7 +973,7 @@ These are repository-level software checks. They do not prove model quality, tar
 
 The passing model-service suite exercises API response shapes, sentence boundaries/offsets, settings/device choice, taxonomy and classifier/rewriter adapters. The API suite exercises upload validation, text limits, expiry, classification-first ordering, summaries, rewrite section assignment, progress, cancellation, partial failure and model-service errors. The research suite covers benchmark core, classification and rewrite scoring, model conditions, report generation and judgment validation. Frontend type checking, linting and production bundling passed.
 
-The model-service and API suites each emitted one deprecation warning concerning Starlette's `TestClient` integration with httpx; the research suite emitted none. The warnings did not fail the tests. **[TEAM ACTION: If the dependency warning is resolved before submission, rerun these commands and update the recorded counts/date.]**
+The model-service and API suites each emitted one deprecation warning concerning Starlette's `TestClient` integration with httpx; the research suite emitted none. The warnings did not fail the tests.
 
 ### 5.4.2 Classifier Evaluation (Research Benchmark, Not End-to-End App Test)
 
@@ -1030,13 +1021,11 @@ The following verification is not evidenced by the repository or the test run re
 - A kept automated browser suite covering paste/upload, selection, source navigation, all rewrite styles and failure states. Scripted browser sessions (Playwright; Microsoft, n.d.-a) against the real services were run for individual pull requests and are recorded only in their test plans; component tests (Vitest team, n.d.; Testing Library contributors, n.d.) were not written.
 - A blocked-network run demonstrating startup and all features after model setup (issue #63). The socket and log check of NFR-02 was run (Section 5.4.5); independent observation of outbound connections was not.
 - Peak RAM/VRAM, idle memory release, latency and responsiveness on the 8–12 GB no-dedicated-GPU target and 2–4 GB tier.
-- Clean-machine installation on supported Windows versions and acceptance on Chrome, Edge and Firefox.
 - Human review of rewrite judging checklists, client-approved faithfulness/readability thresholds, and a sponsor acceptance walkthrough.
 - WCAG contrast, keyboard-only, screen-reader, zoom and other accessibility checks, for example an automated scan with axe-core (Deque Systems, n.d.) (issue #67).
 - A controlled reader study (AR-04); any required institutional approval has not been documented.
 - A team-confirmed user-reported bug log and issue disposition.
 
-**[TEAM ACTION: Update this list if any of these activities were completed after the available evidence. Attach dates, environment, test steps, outcome, and any exceptions.]**
 
 <div style="page-break-before: always;"></div>
 
@@ -1054,12 +1043,11 @@ The repository divides work into the browser frontend, API, model service and mo
 
 | Member | Contributions visible in the repository | To be added by the member |
 | --- | --- | --- |
-| Dade Larsen | The first interface scaffold (October). The first model service (November). The API layer between the interface and the model service, the first wiring of the interface to it, and the launcher `run.py`. The Doxygen documentation site and its publishing workflow. The mid-semester report and the first draft of this report. Owner of the repository. | **[TEAM ACTION: confirm, and add work outside the repository.]** |
-| Tim Pippin | The benchmark `pbench` and its recorded runs: the classifier comparison, the fitted head and its prior shift, the rewriter comparison, the judging tools, the style prompts and the paragraph layout step. The move of both models to llama.cpp. In the model service: the CPU path, the rewrite route, one model in memory and idle release. In the API and the interface: sections, progress and cancelling; labeling on send; source links; headings from a paste; and the fixes for the review findings. The setup command. The requirements document, the goal model, `INDEX.md` and the issue tracker. | **[TEAM ACTION: confirm, and add work outside the repository.]** |
-| Ethan McGee | The conversation interface that the app ships with: one conversation for each action, the line of waiting requests, the saved answers, the progress display, the attached-file preview, and the fixes that followed its review. | **[TEAM ACTION: confirm, and add work outside the repository.]** |
-| Nathan Johnson | The repository history holds no commits or pull requests under this name. **[TEAM ACTION: supply this row.]** | **[TEAM ACTION: add work outside the repository.]** |
+| Dade Larsen | The first interface scaffold (October). The first model service (November). The API layer between the interface and the model service, the first wiring of the interface to it, and the launcher `run.py`. The Doxygen documentation site and its publishing workflow. The mid-semester report and the first draft of this report. Owner of the repository. |
+| Tim Pippin | The benchmark `pbench` and its recorded runs: the classifier comparison, the fitted head and its prior shift, the rewriter comparison, the judging tools, the style prompts and the paragraph layout step. The move of both models to llama.cpp. In the model service: the CPU path, the rewrite route, one model in memory and idle release. In the API and the interface: sections, progress and cancelling; labeling on send; source links; headings from a paste; and the fixes for the review findings. The setup command. The requirements document, the goal model, `INDEX.md` and the issue tracker. |
+| Ethan McGee | The conversation interface that the app ships with: one conversation for each action, the line of waiting requests, the saved answers, the progress display, the attached-file preview, and the fixes that followed its review. |
+| Nathan Johnson | The repository history holds no commits or pull requests under this name. |
 
-**[TEAM ACTION: Add who prepared and gave the presentations and the poster, who led the client meetings and who wrote which chapters of this report. Add the collaboration workflow, meeting cadence, and sponsor-review process. Confirm the sponsor/course wording on the cover.]**
 
 ## 6.2 Outcome of Risks
 
@@ -1099,21 +1087,27 @@ The repository divides work into the browser frontend, API, model service and mo
 | Local setup and launch | Implemented | `run.py setup` and `run.py`; clean supported-machine validation remains. |
 | Final acceptance and handoff | Not evidenced | Sponsor sign-off, demonstration date, and any accepted limitations must be supplied by the team. |
 
-Table 6.4 gives what was accomplished in each period, from the dates in the repository history and the project's documents.
+The following sections present cumulative completion at each milestone deadline.
 
-*Table 6.4. What was accomplished in each period of the project.*
+### Milestone 1 — October 26, 2026
 
-| Period | Accomplished |
-| --- | --- |
-| September – early October | First design: every model through AirLLM, with one installer for each platform (September 17). First classifier runs with prompted models. AirLLM measured and found too slow. |
-| October 11–15 | The repository and the benchmark `pbench`: pinned conditions, frozen data, recorded runs and comparisons. Classifier comparison on OPP-115 and APPSI-139; the fitted head and its prior shift. The requirements document and the goal model. Decisions: run from the repository with no installer, and drop the runtime analysis (AR-03). |
-| October 24–26 | The first interface scaffold. The rewrite task of the benchmark, and nine candidate rewriters judged on 40 passages. |
-| November 11–16 | The first model service, its CPU path, idle release and one model in memory. The mid-semester report (November 13). |
-| November 18–21 | Both models moved to llama.cpp, and PyTorch removed. The API layer and the launcher merged, and the interface wired to real results. The setup command. Fixes for the review's findings. Rewrites by section, with progress and cancelling. |
-| November 24 – December 3 | Labeling on send and source links. The three style prompts written, judged and merged; the paragraph layout step; headings from a paste; refusal of control tokens. The conversation interface. The Doxygen site. |
-| December 4–8 | The poster (December 4). The last memory fix and the privacy check (December 5). The issue tracker reviewed: 18 issues closed in the review and 2 by the memory fix, with 10 left open as next steps. The final presentation (December 8). This report. |
+**Status: Completed.** By this deadline, the team had created the repository and benchmark framework, completed initial classifier experiments, and documented the first requirements and system context. Work included pinned benchmark conditions, frozen datasets, recorded runs and comparisons, and classifier evaluations on OPP-115 and APPSI-139. The team had drafted the requirements document, goal model and wireframes and built the first interface scaffold. Initial model work used separate platform installers and AirLLM, but the team measured AirLLM and found it too slow for interactive use.
 
-**[TEAM ACTION: Map these periods to the course's milestones (names and due dates), add the proposal and the client meetings, and confirm statuses/acceptance events using the team's project schedule.]**
+### Milestone 2 — November 10, 2026
+
+**Status: Completed.** By this deadline, the team had completed all Milestone 1 work and added the rewrite benchmark and its nine candidate rewriters for 40 passages. The benchmark framework could now support frozen conditions, recorded runs and comparisons across classification and rewriting. The team had also added the fitted classifier head and prior-shift work, refined the requirements and goal model, and decided to run from the repository rather than maintain separate platform installers. Runtime analysis was dropped in favor of the benchmarked prototype direction.
+
+### Milestone 3 — November 25, 2026
+
+**Status: Completed.** By this deadline, the team had completed the work accumulated for Milestones 1 and 2 and implemented the first model service, including its CPU path, idle-model release and one-model-at-a-time behavior. The mid-semester report was submitted on November 13. Both models had moved to llama.cpp, PyTorch had been removed, and the API, launcher and frontend had been integrated. The setup command, rewrite jobs, progress reporting, cancellation and fixes identified by the first review were also in place.
+
+### Milestone 4 — December 5, 2026
+
+**Status: Completed.** By this deadline, the team had completed all work accumulated for Milestone 3 and added source links, labeling on send and the conversation interface. The team had written and selected the three rewrite style prompts, added paragraph layout and heading recovery, and implemented refusal of control-token prompts. The API/model integration, Doxygen site, setup command and progress and cancellation behavior were complete. On December 4, the team completed the poster; on December 5, it completed the final memory fix and loopback, log and storage privacy check.
+
+### Milestone 5 — December 18, 2026
+
+**Status: In progress.** By this milestone deadline, the team will present the cumulative completed work through Milestones 1–4, including the final implementation, evidence and report. The team completed the final presentation on December 8 and is preparing the final report and repository handoff. Remaining work includes final report submission, issue-tracker handoff and confirmation of sponsor acceptance or remaining limitations.
 
 ## 6.4 Lessons Learned
 
@@ -1146,8 +1140,6 @@ The course asks each member how the project improved their understanding of comp
 - **Have a person review the evaluation's checklists when they are written.** That review is still open, and every rewrite result depends on it.
 - **Write open client decisions down with a date.** Several questions were still open at the end.
 
-**[TEAM ACTION: Confirm, change or replace this list; it was drafted from the project's history.]**
-
 ## 6.5 Future Extensions
 
 Prioritized next work is to test on the target 8–12 GB machine, complete blocked-network and clean-machine checks, obtain human review of rewrite checklists, agree acceptance thresholds with the sponsor, and complete a browser/accessibility walkthrough. After those release risks, possible extensions include multi-label classification, user corrections, configurable reading settings, optional encrypted/local history, richer policy import, a model-profile selector, more languages, and a controlled study of reader comprehension. Each extension should preserve source traceability and local privacy by default.
@@ -1162,7 +1154,6 @@ The tool is an assistive reading aid, not legal advice and not a substitute for 
 
 At a broader level, the project demonstrates that useful NLP assistance can be developed with local models and reproducible evaluation rather than mandatory centralized processing. Its benefits are not yet measured with users, and access is constrained by model download size, compatible hardware, English-only input and the need for technical setup. Inference also uses local compute and energy; no environmental measurements were collected.
 
-**[TEAM ACTION: Add any observed local/community impact, sponsor feedback, demo/user evidence, or course-required ethical/global-impact analysis. Do not claim user benefit as measured unless supported by study results.]**
 
 <div style="page-break-before: always;"></div>
 
@@ -1173,12 +1164,10 @@ At a broader level, the project demonstrates that useful NLP assistance can be d
 - Repository: https://github.com/dadeLarsen/UNO-Privacy-Capstone
 - Project tracker (issues and pull requests): https://github.com/dadeLarsen/UNO-Privacy-Capstone/issues
 - API and source documentation (generated with Doxygen): https://dadelarsen.github.io/UNO-Privacy-Capstone/ (availability depends on repository Pages configuration)
-- Google folder: **[TEAM ACTION: Add the link to the team's shared folder.]**
-- Live demo: none is hosted, because the app runs only on the user's computer by design. **[TEAM ACTION: Add a link to a recorded demonstration, the poster and the final presentation, if available.]**
+- Shared folder: (https://uofnebraska-my.sharepoint.com/:f:/r/personal/23595994_nebraska_edu/Documents/Capstone%20-%20%5BPrivacy%5D?d=w7d92f8daab944409ac88994ded93f148&csf=1&web=1&e=6fu00X)
 - Model research overview: `../privacy-research/README.md`
 - Classification evaluation: `../privacy-research/docs/classification.md`
 - Rewriting evaluation: `../privacy-research/docs/rewriting-findings.md`
-- Sponsor/course material: **[TEAM ACTION: Add course site or other relevant project URLs, if permitted.]**
 
 ## 8.2 Setup/build/installation/deployment Instructions
 
@@ -1193,11 +1182,207 @@ python3 run.py
 
 On Windows, use `python` if `python3` is not available. When the launcher reports that the three processes are listening, open `http://127.0.0.1:5173` in a browser; no network connection is needed from that point on. The launcher starts the model service at `127.0.0.1:8000`, the API at `127.0.0.1:8001`, and the frontend at `127.0.0.1:5173` by default; `MODEL_SERVICE_PORT`, `API_PORT`, and `FRONTEND_PORT` can override them. Press Ctrl+C to stop the processes. Setup and per-service details are in the root [README](../README.md), [modelService README](../modelService/README.md), and [API README](../api/README.md).
 
-The recorded verification commands are listed in Section 5.5. **[TEAM ACTION: Confirm exact platform-specific setup instructions on a clean machine and add any course-required deployment/hand-off steps.]**
 
 ## 8.3 Team Meeting Notes
+Date and location of meeting 
 
-**[TEAM ACTION: Paste or link approved meeting notes with dates, attendees, decisions, action items and sponsor meetings. If notes are not available, state that explicitly rather than reconstructing them.]**
+9/3/2026 - Virtual (MS teams) 
+
+Attendees 
+
+Nathan Johnson, Dade Larsen, Tim Pippen, Ethan McGee 
+
+Items discussed and decisions made (and why they were made) 
+
+We got the team name created, project folder assignment submitted, and worked on the team contract and context assignments 
+
+Action items that each person will work on (should be consistent with that person's open tasks in the project tracker) 
+
+Tim is going to wrap up the contract and reach out if he has anything to decide on.  
+
+ 
+
+Date and location of meeting 
+
+9/10/2026 - Virtual (MS teams) 
+
+Attendees 
+
+Nathan Johnson, Dade Larsen, Tim Pippen, Ethan McGee, Professor 
+
+Items discussed and decisions made (and why they were made) 
+
+We discussed project scope and goals 
+
+Action items that each person will work on (should be consistent with that person's open tasks in the project tracker) 
+
+Read the thesis, install and work with AirLLM, begin experimenting with things for the project 
+
+ 
+
+Date and location of meeting 
+
+9/17/2026 - Virtual (MS teams) 
+
+Attendees 
+
+Nathan Johnson, Dade Larsen, Tim Pippen, Ethan McGee, Professor 
+
+Items discussed and decisions made (and why they were made) 
+
+We discussed AirLLM and the performance we were able to achieve. We also discussed further details about what the end product needs to achieve. 
+
+Action items that each person will work on (should be consistent with that person's open tasks in the project tracker) 
+
+Get AirLLM up and running, start testing classifying sentences. Work on project proposal and project plan assignments 
+
+ 
+
+Date and location of meeting 
+
+9/24/2026 - Virtual (MS teams) 
+
+Attendees 
+
+Nathan Johnson, Dade Larsen, Tim Pippen, Ethan McGee 
+
+Items discussed and decisions made (and why they were made) 
+
+Worked on the two assignments that were due (project proposal, project plan).  
+
+Action items that each person will work on (should be consistent with that person's open tasks in the project tracker) 
+
+Explore the alternatives to AirLLM so we are educated to make a design decision for the application by next week. 
+
+ 
+
+Date and location of meeting 
+
+10/1/2026 - Virtual (MS teams) 
+
+Attendees 
+
+Nathan Johnson, Dade Larsen, Tim Pippen, Ethan McGee 
+
+Items discussed and decisions made (and why they were made) 
+
+Discussed questions for the professor next week and investigated the two assignments due in 10 days. Discussed the Project Context Document and Project requirements document. We also discussed Jev and the current classifier model that has been benchmarked. 
+
+Action items that each person will work on (should be consistent with that person's open tasks in the project tracker) 
+
+Everyone will do a piece of the context assignment before our meeting next week. So that we are ready to begin the project requirements document after our meeting with the professor. 
+
+ 
+
+Date and location of meeting 
+
+10/22/2026 - Virtual (MS teams) 
+
+Attendees 
+
+Nathan Johnson, Dade Larsen, Tim Pippen, Ethan McGee 
+
+Items discussed and decisions made (and why they were made) 
+
+We discussed potential rewriter models and decided on a plan to test rewriter models for each of the three tiers of computational equipment that we have identified. 
+
+Action items that each person will work on (should be consistent with that person's open tasks in the project tracker) 
+
+Everyone will continue to work on the items on the kanban board; Tim will do some research on the different rewriter models for the computation tiers that we defined. 
+
+ 
+
+Date and location of meeting 
+
+11/12/2026 - Virtual (MS teams) 
+
+Attendees 
+
+Nathan Johnson, Dade Larsen, Tim Pippen, Ethan McGee 
+
+Items discussed and decisions made (and why they were made) 
+
+Demoed the UI and modified model service to the team, next step is to build out the API to connect the model service to frontend 
+
+Action items that each person will work on (should be consistent with that person's open tasks in the project tracker) 
+
+Dade will work on establishing the API contract and building the API; Tim will work on improving the model service. 
+
+ 
+
+Date and location of meeting 
+
+11/19/2026 - Virtual (MS teams) 
+
+Attendees 
+
+Nathan Johnson, Dade Larsen, Tim Pippen, Ethan McGee 
+
+Items discussed and decisions made (and why they were made) 
+
+Talked about the API implementation and demoed the working end-to-end application to the rest of the team. 
+
+Action items that each person will work on (should be consistent with that person's open tasks in the project tracker) 
+
+Everyone will continue to work on the items on the kanban board; Tim will work on fine tuning prompts for each rewriter function. 
+
+ 
+
+ 
+
+Date and location of meeting 
+
+12/1/2026 - Virtual (MS teams) 
+
+Attendees 
+
+Nathan Johnson, Dade Larsen, Tim Pippen, Ethan McGee 
+
+Items discussed and decisions made (and why they were made) 
+
+We discussed the UI changes to be made and reviewed multiple different prototypes 
+
+Action items that each person will work on (should be consistent with that person's open tasks in the project tracker) 
+
+Ethan will work to implement the UI changes based on our discussion on the prototypes 
+
+ 
+
+ 
+
+Date and location of meeting 
+
+12/3/2026 - Virtual (MS teams) 
+
+Attendees 
+
+Nathan Johnson, Dade Larsen, Tim Pippen, Ethan McGee 
+
+Items discussed and decisions made (and why they were made) 
+
+Discussed the final presentation poster and final project deliverables 
+
+Action items that each person will work on (should be consistent with that person's open tasks in the project tracker) 
+
+Ethan will finalize the project poster. Everyone else will assist him and work on completing the final project deliverables. 
+
+ 
+
+Date and location of meeting 
+
+12/10/2026 - Virtual (MS teams) 
+
+Attendees 
+
+Nathan Johnson, Dade Larsen, Tim Pippen, Ethan McGee 
+
+Items discussed and decisions made (and why they were made) 
+
+Worked through getting the final report finished and other final deliverables done. Also recorded the final presentation. 
+
+Action items that each person will work on (should be consistent with that person's open tasks in the project tracker) 
+
+Everyone will complete their journals and final reflections 
 
 ## 8.4 Individual Journals
 
@@ -1219,7 +1404,7 @@ The recorded verification commands are listed in Section 5.5. **[TEAM ACTION: Co
 
 ## 8.5 Transcripts of Client Communication
 
-**[TEAM ACTION: Add approved, relevant sponsor/client communication transcripts or summaries with dates and context. Obtain permission where needed and remove personal or confidential material that should not appear in the report.]**
+Link to email folder in shared drive: https://uofnebraska-my.sharepoint.com/:f:/r/personal/23595994_nebraska_edu/Documents/Capstone%20-%20%5BPrivacy%5D/Emails?d=w409a71e474a74ac6b8a53f307450187f&csf=1&web=1&e=bL4Fhf 
 
 <div style="page-break-before: always;"></div>
 

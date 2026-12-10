@@ -31,6 +31,28 @@ The interface calls [`api/`](api/), which forwards policies to [`modelService/`]
 
 Results and their caveats are in the [model research README](privacy-research/README.md).
 
+## Release notes
+
+### Milestone 1 — October 26, 2026
+
+**Status: Completed.** The repository and benchmark framework were established, initial classifier experiments were completed, and the first requirements and system context were documented. Work included pinned benchmark conditions, frozen datasets, recorded runs and comparisons, and classifier evaluations on OPP-115 and APPSI-139. The team drafted the requirements document, goal model and wireframes and built the first interface scaffold. Initial model work used separate platform installers and AirLLM, but AirLLM was measured and found too slow for interactive use.
+
+### Milestone 2 — November 10, 2026
+
+**Status: Completed.** Milestone 1 work was complete, and the rewrite benchmark and nine candidate rewriters for 40 passages were added. The benchmark framework supported recorded classification and rewriting comparisons. The team also added fitted classifier-head and prior-shift work, refined the requirements and goal model, and decided to run from the repository rather than maintain separate platform installers. Runtime analysis was dropped in favor of the benchmarked prototype direction.
+
+### Milestone 3 — November 25, 2026
+
+**Status: Completed.** The team completed the work accumulated for Milestones 1 and 2 and implemented the first model service, including its CPU path, idle-model release and one-model-at-a-time behavior. The mid-semester report was submitted on November 13. Both models moved to llama.cpp, PyTorch was removed, and the API, launcher and frontend were integrated. The setup command, rewrite jobs, progress reporting, cancellation and fixes identified by the first review were also in place.
+
+### Milestone 4 — December 5, 2026
+
+**Status: Completed.** The team completed all work accumulated for Milestone 3 and added source links, labeling on send and the conversation interface. It wrote and selected the three rewrite style prompts, added paragraph layout and heading recovery, and implemented refusal of control-token prompts. The API/model integration, Doxygen site, setup command and progress and cancellation behavior were complete. The team completed the poster on December 4 and the final memory fix and loopback, log and storage privacy check on December 5.
+
+### Milestone 5 — December 18, 2026
+
+**Status: In progress.** The final implementation, evidence and report accumulated through Milestones 1–4 are being finalized. The final presentation was completed on December 8, and remaining work includes final report submission, repository handoff and confirmation of sponsor acceptance or remaining limitations.
+
 ## Run locally
 
 Setup needs [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) with npm, and the internet once. From this folder, run:
