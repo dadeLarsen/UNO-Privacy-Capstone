@@ -1,0 +1,46 @@
+flowchart TB
+    subgraph browser["Browser: frontend/"]
+        direction LR
+        ui["React interface<br/>conversation, category list, actions"]
+        client["api.ts<br/>HTTP client and job polling"]
+        ui --> client
+    end
+    subgraph apiproc["API process: api/"]
+        direction LR
+        routes["Routes under /api/v1"]
+        gen["Generation<br/>sections, summaries, rewrite jobs"]
+        store["Store<br/>policies, results, jobs<br/>(memory, one hour)"]
+        msclient["ModelServiceClient"]
+        routes --> gen
+        routes --> store
+        gen --> msclient
+    end
+    subgraph msproc["Model service process: modelService/"]
+        direction LR
+        msroutes["Routes /analyze and /rewrite"]
+        split["Sentence splitter"]
+        idle["IdleRelease<br/>one model in memory"]
+        clf["Classifier adapter"]
+        rw["Rewriter adapter"]
+        msroutes --> split
+        msroutes --> idle
+        idle --> clf
+        idle --> rw
+    end
+    subgraph bench["Library: privacy_bench, from privacy-research/"]
+        direction LR
+        cond["Conditions, fitted head, prompts"]
+        emb["GgufSentenceEmbedder<br/>and the linear head"]
+        chat["GgufChatModel"]
+        cond ~~~ emb ~~~ chat
+    end
+    subgraph runtime["Model runtime and files"]
+        direction LR
+        llama["llama.cpp, through llama-cpp-python"]
+        gguf[("Two GGUF model files<br/>in the local Hugging Face cache")]
+        llama --> gguf
+    end
+    browser -- "HTTP on loopback" --> apiproc
+    apiproc -- "HTTP on loopback" --> msproc
+    msproc -- "loads its models through" --> bench
+    bench -- "runs them with" --> runtime

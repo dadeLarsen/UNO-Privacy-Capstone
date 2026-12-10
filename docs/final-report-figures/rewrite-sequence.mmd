@@ -1,0 +1,35 @@
+sequenceDiagram
+    actor U as Reader
+    participant P as Browser interface
+    participant A as API
+    participant M as Model service
+    participant L as llama.cpp
+    U->>P: Select sentences (optional), press Simplify for Adults
+    P->>A: POST /api/v1/policies/{id}/rewrites
+    A->>A: Cut into sections, create a job, start its thread
+    A-->>P: 202 with the job ID
+    loop Each section, on the job's thread
+        A->>A: Stop here if the job was cancelled
+        A->>M: POST /rewrite with the section and the style
+        M->>M: Release the classifier if it is loaded
+        M->>M: Check the context size and for control tokens
+        M->>L: Generate with the style's prompt
+        L-->>M: Rewritten text
+        opt Simplify for Adults
+            M->>L: Layout step marks the paragraph starts
+            L-->>M: Paragraph starts
+        end
+        M-->>A: Rewritten section and warnings
+        A->>A: Add the section to the job's result
+    end
+    loop Every 250 ms until the job ends
+        P->>A: GET /api/v1/jobs/{id}
+        A-->>P: State, progress, finished sections
+        P-->>U: "Rewriting section 3 of 4" and the finished sections
+    end
+    opt The reader cancels
+        U->>P: Cancel
+        P->>A: DELETE /api/v1/jobs/{id}
+        A-->>P: 204
+        Note over A,M: The job keeps its finished sections and sends no further one.<br/>The section under way is finished by the model service and dropped.
+    end

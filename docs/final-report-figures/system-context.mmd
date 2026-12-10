@@ -1,0 +1,17 @@
+flowchart LR
+    reader([Reader])
+    hub[("Hugging Face Hub")]
+    subgraph computer["The reader's computer"]
+        direction LR
+        browser["Browser interface<br/>127.0.0.1:5173"]
+        api["API<br/>127.0.0.1:8001"]
+        service["Model service<br/>127.0.0.1:8000"]
+        files[("Model files, fitted head,<br/>taxonomy, prompts")]
+        browser -- "policy text, actions" --> api
+        api -- "labels, summaries, rewrites" --> browser
+        api -- "text to label, sections to rewrite" --> service
+        service -- "categories, rewritten text" --> api
+        service -- "reads" --> files
+    end
+    reader -- "pastes a policy, reads the results" --> browser
+    hub -. "setup only: two model files" .-> files

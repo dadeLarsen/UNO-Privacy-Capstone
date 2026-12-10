@@ -1,4 +1,4 @@
-# Privacy Policy Reader
+# PRISM: Privacy Rights Interpreter & Summary Machine
 
 **UNO Privacy Capstone — Final Project Report**
 
@@ -7,13 +7,15 @@
 **Team:** UNO Privacy Capstone  
 **Team members:** Dade Larsen, Tim Pippin, Ethan McGee, and Nathan Johnson  
 **Sponsor:** Professor Alfredo Perez, Capstone course instructor  
-**Report date:** December 3, 2026
+**Report date:** December 8, 2026
 
 > **Before submission:** Replace or resolve every **[TEAM ACTION]** marker. These identify facts, screenshots, meeting records, journals, client communications, and acceptance evidence that are not in the repository and should be supplied or confirmed by the team.
 
-**[TEAM ACTION: Confirm the official team name, sponsor title, and course name/number; the draft uses the repository/project name and generic course wording.]**
+**[TEAM ACTION: Confirm the official team name, sponsor title, and course name/number; the draft uses generic course wording. The title is the name on the app's header, the poster and the final presentation; the repository still uses the working name, Privacy Policy Reader.]**
 
 Report prepared in partial fulfillment of the Computer Science Capstone Project.
+
+<div style="page-break-before: always;"></div>
 
 ## Table of Contents
 
@@ -70,6 +72,8 @@ Report prepared in partial fulfillment of the Computer Science Capstone Project.
    5. [Transcripts of Client Communication](#85-transcripts-of-client-communication)
 9. [References](#references)
 
+<div style="page-break-before: always;"></div>
+
 # 1. Introduction
 
 ## 1.1 Motivation
@@ -80,7 +84,7 @@ Several kinds of tools try to close that gap. Research systems such as Polisis c
 
 This project starts from a different constraint: **the policy should never leave the user's computer**. Privacy policies can reveal what apps a person uses, what health or financial services they rely on, their location, and their household situation. Uploading that text to a third party creates exactly the kind of trust and confidentiality problem the document is supposed to address. A local tool also works on a plane, in a library, or on a locked-down machine, and it does not require an account, a subscription, or a network connection after setup.
 
-The project is a capstone for Professor Alfredo Perez and rebuilds the classify-and-rewrite tool from the parent thesis so that it runs on an ordinary laptop. The app must do two things well:
+The project is a capstone for Professor Alfredo Perez and rebuilds the classify-and-rewrite tool from the parent thesis (Malisetty, 2025) so that it runs on an ordinary laptop. The team named the delivered app PRISM, the Privacy Rights Interpreter & Summary Machine; the repository, the goal model and the earlier project documents use its working name, Privacy Policy Reader. The app must do two things well:
 
 1. **Classify** every sentence of a pasted policy into one of ten privacy-practice categories, then let the reader highlight and filter those categories.
 2. **Rewrite** a selected passage, or the whole policy, in one of three styles—**Paraphrase**, **Simplify for Kids**, and **Simplify for Adults**—without dropping conditions, numbers, or hedges such as *may*, *only*, *except*, and *knowingly*.
@@ -89,16 +93,35 @@ The engineering motivation is therefore as important as the privacy motivation. 
 
 ## 1.2 Similar Applications
 
-The table compares the closest existing tools. The last column is the gap this project targets.
+This project is a **local-first, single-user web application with on-device machine learning**: a browser interface in front of two Python processes on the same computer, one of which runs a sentence classifier and a small generative language model. It is also an applied research project, because the choice of those two models rests on a benchmark that the team built and ran.
+
+Table 1.1 describes the closest existing tools; its last column is the gap this project targets. Table 1.2 compares their features.
+
+*Table 1.1. Existing tools for understanding privacy policies, and how this project differs from each.*
 
 | Tool | What it does | How this project differs |
 | --- | --- | --- |
 | **Polisis / PriBot** (Harkous et al., 2018) | A deep-learning framework that annotates policy segments with high-level and fine-grained privacy classes, draws privacy icons, and answers free-form questions. Research prototype with web and browser-extension front ends. | Polisis runs models server-side and does not rewrite text into plain language. This project runs on the user's machine, classifies each sentence into the thesis's ten categories, and links every rewrite back to its source sentences. |
 | **PrivacyCheck** (Zaeem et al., 2018) | A browser extension that uses data-mining models to answer ten privacy questions and show red/yellow/green risk icons; later versions add GDPR questions and competitor comparison. | PrivacyCheck sends processed policy text to a server, summarizes at the policy level, and does not offer sentence-level highlighting or rewriting. This project is offline, sentence-level, and rewrite-oriented. |
 | **ToS;DR** (ToS;DR, n.d.) | A crowdsourced project that breaks terms of service and privacy policies into small points, attaches evidence, and assigns a class from A (best) to E (worst). | ToS;DR depends on human curators and grades policies rather than explaining their sentences. This project automates the reading aid and keeps the original text visible beside every result. |
-| **The parent thesis tool** | The direct precursor: a classify-and-rewrite interface with the same ten categories and the four actions that inspired this app's three rewrite styles. | The thesis tool assumed larger models and did not target a low-memory, offline laptop. This project rebuilds the pipeline around small local models and evaluates the trade-offs explicitly. |
-| **General LLM assistants** (ChatGPT, Copilot, Gemini, etc.) | Produce fluent summaries or explanations of pasted text. | They require uploading the policy, give no guaranteed source-sentence traceability, can change meaning without warning, and do not work offline. |
-| **Commercial privacy-compliance platforms** (e.g., OneTrust, TrustArc, Transcend) | Organizational tools for policy management, consent, data mapping, and compliance reporting. | They are built for companies and compliance teams, are cloud-based, and do not give an individual reader a local, sentence-level explanation with plain-language rewrites. |
+| **The parent thesis tool** (Malisetty, 2025) | The direct precursor: a classify-and-rewrite interface with the same ten categories and the four actions that inspired this app's three rewrite styles. | The thesis tool is a client–server chatbot on LLaMA 2 7B models. The thesis proposes quantized models for resource-constrained devices, but its generation experiments ran on a server with four NVIDIA A100 GPUs, and it reports no test on a low-memory or offline computer. This project rebuilds the pipeline around small local models and evaluates the trade-offs explicitly. |
+| **General LLM assistants**, such as ChatGPT (OpenAI, n.d.) | Produce fluent summaries or explanations of pasted text. | They require uploading the policy, give no guaranteed source-sentence traceability, can change meaning without warning, and do not work offline. |
+| **Commercial privacy-compliance platforms**, such as OneTrust (OneTrust, n.d.) | Organizational tools for policy management, consent, data mapping, and compliance reporting. | They are built for companies and compliance teams, are cloud-based, and do not give an individual reader a local, sentence-level explanation with plain-language rewrites. They are left out of Table 1.2 for that reason. |
+
+*Table 1.2. Feature comparison of the reader-facing tools. The entries for the thesis tool come from Chapter 5 of the thesis (Malisetty, 2025) and its interface (Figure 2.2).*
+
+| Feature | Polisis / PriBot | PrivacyCheck | ToS;DR | Thesis tool | LLM assistants | This project |
+| --- | --- | --- | --- | --- | --- | --- |
+| Works on any policy the reader supplies | Yes | Yes | No, reviewed services only | Yes | Yes | Yes |
+| Processing stays on the reader's computer | No | No | No | Not a design goal | No | Yes |
+| Works with no network connection | No | No | No | Not a design goal | No | Yes, after setup |
+| Labels text with privacy-practice categories | Yes, by segment | No | By hand | Yes, by sentence, one or more labels | Only on request, with no fixed taxonomy | Yes, by sentence, one label |
+| Rewrites the text in plain language | No | No | Volunteers write the points | Yes | Yes | Yes |
+| Rewrite styles for different audiences | No | No | No | Yes | On request | Yes |
+| Links each result to the source text | Yes, answers are policy segments | No | Yes, quoted evidence | Labels only; a rewrite is one block | Not guaranteed | Yes |
+| Rates or grades the policy as a whole | Icons | Yes, risk levels | Yes, grades A–E | No | On request | No |
+| Answers free-form questions | Yes | No | No | No | Yes | No |
+| Needs human curators | No | No | Yes | No | No | No |
 
 The closest competitor is the parent thesis itself. The contribution here is not a new taxonomy; it is a **local implementation and an evidence-based model choice** for hardware that ordinary users actually own, plus an interface that keeps the source text and the generated rewrite side by side so the reader can verify the result.
 
@@ -106,9 +129,9 @@ The closest competitor is the parent thesis itself. The contribution here is not
 
 **Privacy-policy annotation and taxonomy.** The ten categories come from the OPP-115 corpus and its annotation scheme (Wilson et al., 2016). OPP-115 labels sentences from website privacy policies with practices such as first-party collection and use, third-party sharing, user choice, data security, and retention. The project maps OPP-115's twelve labels onto ten categories, including an **Other** category for introductions, scope statements, contact information, and practices outside the nine substantive categories. The APPSI-139 corpus provides a second, independent source of app-policy sentences annotated by legal experts (Zhu et al., 2026). Using two corpora matters because a model tuned on website policies can behave differently on app policies; the project treats APPSI-139 as the main test of transfer.
 
-**Sentence classification with frozen embeddings.** The leading classifier is a linear head on top of sentence embeddings from EmbeddingGemma 2 (Google DeepMind, n.d.). Sentence embeddings turn a sentence into a fixed-length vector; a logistic-regression head learned on labeled sentences then predicts a category. This is a form of transfer learning: the large embedding model is frozen, and only a small, cheap classifier is trained. It follows the sentence-transformers approach (Reimers & Gurevych, 2019) and the broader Transformer stack (Wolf et al., 2020). Class weighting and **prior shift** adjust the head for the category mix of the target corpus, since a classifier trained on a balanced sample otherwise over-predicts rare categories on real policies. McNemar's test (McNemar, 1947) is used to decide whether small accuracy differences between two classifiers are beyond chance.
+**Sentence classification with frozen embeddings.** The leading classifier is a linear head on top of sentence embeddings from EmbeddingGemma 2 (Google DeepMind, n.d.). Sentence embeddings turn a sentence into a fixed-length vector; a logistic-regression head learned on labeled sentences then predicts a category. This is a form of transfer learning: the large embedding model is frozen, and only a small, cheap classifier is trained. It follows the sentence-transformers approach (Reimers & Gurevych, 2019) and the broader Transformer stack (Wolf et al., 2020). Class weighting and **prior shift** (Saerens et al., 2002) adjust the head for the category mix of the target corpus, since a classifier trained on a balanced sample otherwise over-predicts rare categories on real policies. McNemar's test (McNemar, 1947) is used to decide whether small accuracy differences between two classifiers are beyond chance.
 
-**Quantized local inference.** Generative rewriters are too large to run at full precision on an 8–12 GB laptop. The project uses 4-bit NF4 quantization (Dettmers et al., 2023) through bitsandbytes and Accelerate, and parameter-efficient adapters through PEFT where relevant (Mangrulkar et al., 2022). Quantization trades a small amount of accuracy and some memory overhead for a large reduction in model size, which is what makes a 4-billion-parameter rewriter plausible on the target hardware.
+**Quantized local inference.** Generative rewriters are too large to run at full precision on an 8–12 GB laptop. The project first evaluated rewriters in 4-bit NF4 quantization (Dettmers et al., 2023) through bitsandbytes, and one classifier candidate used a parameter-efficient adapter through PEFT (Mangrulkar et al., 2022). The delivered app runs both of its models as quantized GGUF files through llama.cpp (ggml-org, n.d.): the classifier's embedding model at 8 bits (296 MiB) and the rewriter, Qwen3.5-4B (Qwen Team, n.d.-b), at about 4 bits (2.55 GiB). Quantization trades a small amount of accuracy for a large reduction in model size, which is what makes a 4-billion-parameter rewriter plausible on the target hardware.
 
 **Faithfulness and readability.** A rewrite is not a summary. The project treats it as a meaning-preserving transformation: facts, conditions, exceptions, numbers, named parties, negations, and hedges must survive. Readability is measured with Flesch–Kincaid grade level (Kincaid et al., 1975), and copying is measured with the copied-run length used by Grusky et al. (2018). Because automatic word checks cannot tell whether a promise survived, the evaluation also uses a blind AI judge and per-passage key-point checklists; the judge must quote the rewrite for every problem it reports. This combines automatic checks, which are cheap enough to run in the app, with a slower semantic review.
 
@@ -138,25 +161,15 @@ The project therefore sits at the intersection of privacy usability, applied nat
 
 The system is designed as a **single-user, single-machine local web application**. A browser presents the interface; a local API coordinates policy and job state; a local model service runs inference. The three services communicate over loopback. Model files are stored locally after one-time setup. The policy and generated results are held in memory and are not intended to leave the machine.
 
-```text
-+------------------------------ User's computer -------------------------------+
-| Browser / React + Vite     -> Frontend API / FastAPI -> Model service         |
-| 127.0.0.1:5173                127.0.0.1:8001          127.0.0.1:8000          |
-|                                                           |                   |
-|                                                local model files + taxonomy   |
-|                                                prompts + fitted head          |
-|                                                                               |
-| Policy, labels, jobs and rewrites are held in browser/API memory.              |
-+-------------------------------------------------------------------------------+
+![Figure 1.1: System context](final-report-figures/system-context.png)
 
-No cloud inference or remote account is part of the application runtime.
-```
+*Figure 1.1. System context. The policy, its labels, jobs and rewrites move only between three processes on the user's computer and are held in browser/API memory. No cloud inference or remote account is part of the application runtime; the network is used once, during setup, to download the two model files.*
 
-### Subject Facet
+### 1.5.1 Subject Facet
 
 The subject is a consumer privacy policy and the practices it describes. The application represents a policy as its original text plus sentence spans with stable IDs and exact offsets. A span may have a single category label. Rewrites and extractive summaries refer to the sentence IDs that supplied their text. The application helps readers locate and understand statements; it does not decide whether a policy is lawful, perform a complete compliance audit, or replace the original policy.
 
-### Usage Facet
+### 1.5.2 Usage Facet
 
 The primary user is a person trying to understand a policy without assumed legal or technical expertise. The sponsor reviews whether the output is accurate and useful; the development team maintains the application and its model evaluation.
 
@@ -170,7 +183,9 @@ A typical session is:
 
 The application is intended for one reader at a time in a desktop browser. Accessibility and readability are requirements, but a formal accessibility audit and user-comprehension study are not documented as completed.
 
-### IT Facet
+### 1.5.3 IT Facet
+
+*Table 1.3. Components of the delivered system.*
 
 | Component | Technology / location | Responsibility |
 | --- | --- | --- |
@@ -181,7 +196,7 @@ The application is intended for one reader at a time in a desktop browser. Acces
 
 The model service reuses the `privacy_bench` package from `privacy-research/`. The selected condition files and prompts identify the model behavior; the API does not expose a remote inference route. Setup requires an internet connection to install dependencies and fetch model files, while offline use after setup is the intended behavior. Network-blocked acceptance has not been recorded.
 
-### Development Facet
+### 1.5.4 Development Facet
 
 The project is developed by Dade Larsen, Tim Pippin, Ethan McGee and Nathan Johnson with Professor Alfredo Perez as sponsor. The repository contains four main development areas:
 
@@ -192,17 +207,19 @@ The project is developed by Dade Larsen, Tim Pippin, Ethan McGee and Nathan John
 
 `run.py` sets up and launches the local processes. Dependencies and model conditions are pinned. The recorded software tests are run locally; a continuous-integration test workflow and individual task ownership are not established by the available repository evidence.
 
-### Legal/Ethical Facet
+### 1.5.5 Legal/Ethical Facet
 
-**Privacy and data minimization.** The design binds services to loopback and keeps policy/result state in memory with expiry; it has no account, telemetry or cloud inference. This architecture reduces remote exposure but does not by itself prove that every host-level network interaction is absent. A blocked-network run and independent network/log review remain unverified.
+**Privacy and data minimization.** The design binds services to loopback and keeps policy/result state in memory with expiry; it has no account, telemetry or cloud inference. This architecture reduces remote exposure but does not by itself prove that every host-level network interaction is absent. A check on December 5, 2026 found that the three processes listen on loopback addresses only and that no policy text reached their logs or the disk (Section 5.4.5); a blocked-network run remains unverified.
 
 **Accuracy and the risk of misleading a reader.** A wrong label or rewrite may cause a reader to misunderstand a retention period, exception, recipient or limitation. The application keeps source text visible and links results back to source sentences, but these safeguards cannot ensure correctness. The tool should be presented as a reading aid, not legal advice. Rewrite judgments include known contradictions and omissions, and some client-approved quality thresholds remain open.
 
-**Intellectual property and licenses.** Model weights and research datasets have their own licensing and attribution terms. Models are obtained from their original sources during setup rather than redistributed in this repository. Before a public release or redistribution, the team should verify each model, dataset and dependency license against the intended use.
+**Intellectual property and licenses.** Model weights and research datasets have their own licensing and attribution terms. Models are obtained from their original sources during setup rather than redistributed in this repository. Both of the app's models are published under the Apache 2.0 license and are not gated (checked December 5, 2026); the EmbeddingGemma 2 model card also asks deployments to follow the Gemma Prohibited Use Policy, which labeling privacy policies does not violate. Before a public release or redistribution, the team should verify each model, dataset and dependency license against the intended use.
 
 **Accessibility and equity.** Local inference can help readers who do not want to upload a policy, but large downloads, technical setup, hardware requirements and English-only support limit access. Keyboard support, contrast, screen-reader use and readability require validation; a formal accessibility audit is not recorded.
 
 **Research ethics.** No controlled reader study is documented. Any study involving outside participants should be designed with the sponsor and reviewed for required institutional approval before recruitment. Rewrite evaluation relies on an AI judge, so its checklist and findings need human review before they are treated as final.
+
+<div style="page-break-before: always;"></div>
 
 # 2. Requirements
 
@@ -210,11 +227,11 @@ The project is developed by Dade Larsen, Tim Pippin, Ethan McGee and Nathan John
 
 ### 2.1.1 Goal Model
 
-Figure 1 is the strategic rationale (SR) model for four actors: the user, the client, the app, and the development team. Dependums D1–D8 carry the dependencies between actors. The model is drawn with piStar from `docs/requirements-figures/goal-model-pistar.txt`; the exported SVG is `goal-model.svg`, and the PNG used in this report is `goal-model.png`.
+Figure 2.1 is the strategic rationale (SR) model for four actors: the user, the client, the app, and the development team. Dependums D1–D8 carry the dependencies between actors. The model is drawn with piStar from `docs/requirements-figures/goal-model-pistar.txt`; the exported SVG is `goal-model.svg`, and the PNG used in this report is `goal-model.png`.
 
-![Figure 1: SR goal model](requirements-figures/goal-model.svg)
+![Figure 2.1: SR goal model](requirements-figures/goal-model.svg)
 
-*Figure 1. SR goal model for the Privacy Policy Reader.*
+*Figure 2.1. SR goal model for the Privacy Policy Reader, the app's working name.*
 
 The main trade-offs sit inside the app. For classification, a small embedding model with a fitted head (T6a) is fast and small, while a prompted large language model (T6b) is at most a few points more accurate at many times the time and memory. For rewriting, AirLLM layer streaming (T7b) proved far too slow for interactive use; the delivered app uses Qwen3.5-4B GGUF with style-specific prompts (T7a). The client asked the team to prioritize choosing models that work (G9) over packaging, so the delivered app runs from the repository as a local web app after a one-time setup (G10, NFR-08).
 
@@ -224,6 +241,8 @@ IDs: **A** actor, **G** goal, **Q** quality, **T** task, **R** resource, **D** d
 
 **Actors**
 
+*Table 2.1. Actors of the goal model.*
+
 | ID | Actor | Description |
 | --- | --- | --- |
 | A1 | User | Someone trying to understand a privacy policy. No legal or technical background is assumed. |
@@ -232,6 +251,8 @@ IDs: **A** actor, **G** goal, **Q** quality, **T** task, **R** resource, **D** d
 | A4 | Privacy Policy Reader | The app: a local web app that runs entirely on the user's computer. |
 
 **A1 User**
+
+*Table 2.2. Goals, qualities and tasks of the user (A1).*
 
 | ID | Element | Description |
 | --- | --- | --- |
@@ -249,6 +270,8 @@ IDs: **A** actor, **G** goal, **Q** quality, **T** task, **R** resource, **D** d
 | T4c | Simplify for Adults | Restate the passage in plain language for a reader without a legal background. |
 
 **A4 Privacy Policy Reader**
+
+*Table 2.3. Goals, qualities, tasks and resources of the app (A4).*
 
 | ID | Element | Description |
 | --- | --- | --- |
@@ -274,6 +297,8 @@ IDs: **A** actor, **G** goal, **Q** quality, **T** task, **R** resource, **D** d
 
 **A2 Client**
 
+*Table 2.4. Goals, qualities and tasks of the client (A2).*
+
 | ID | Element | Description |
 | --- | --- | --- |
 | G6 | Policies easier to understand | The research goal behind the original thesis. |
@@ -283,6 +308,8 @@ IDs: **A** actor, **G** goal, **Q** quality, **T** task, **R** resource, **D** d
 | T10 | Set project direction | Answer scope questions and review results in client meetings. |
 
 **A3 Development Team**
+
+*Table 2.5. Goals and tasks of the development team (A3).*
 
 | ID | Element | Description |
 | --- | --- | --- |
@@ -297,6 +324,8 @@ IDs: **A** actor, **G** goal, **Q** quality, **T** task, **R** resource, **D** d
 
 **Dependencies**
 
+*Table 2.6. Dependencies between the actors.*
+
 | ID | Dependum | Depender → dependee | Description |
 | --- | --- | --- | --- |
 | D1 | Policy text | App → User | The app needs the text to analyze. |
@@ -310,9 +339,11 @@ IDs: **A** actor, **G** goal, **Q** quality, **T** task, **R** resource, **D** d
 
 ## 2.2 Functional Requirements
 
-Each requirement is written as **ID [MoSCoW] user story**, followed by the detail needed to test it. Priorities follow MoSCoW: Must, Should, Could, Won't.
+Each requirement is written as **ID [MoSCoW] user story**, followed by the detail needed to test it. Priorities follow MoSCoW: Must, Should, Could, Won't. The requirements are stated as they were agreed; Section 2.8 lists where the delivered application differs.
 
 ### 2.2.1 Entering a Policy
+
+*Table 2.7. Requirements for entering a policy.*
 
 | ID | Priority | Requirement |
 | --- | --- | --- |
@@ -325,6 +356,8 @@ Each requirement is written as **ID [MoSCoW] user story**, followed by the detai
 **FR-02 detail.** Upload accepts UTF-8 `.txt` only. A non-`.txt` file returns HTTP 415; invalid UTF-8 returns 400. PDF, DOCX, and OCR are explicitly out of scope because extraction can lose headings, columns, and footnotes, changing meaning.
 
 ### 2.2.2 Categories
+
+*Table 2.8. Requirements for categories.*
 
 | ID | Priority | Requirement |
 | --- | --- | --- |
@@ -356,6 +389,8 @@ Scenario: Highlighting before analysis
 
 ### 2.2.3 Rewrites
 
+*Table 2.9. Requirements for rewrites.*
+
 | ID | Priority | Requirement |
 | --- | --- | --- |
 | FR-09 | Must | As a user, so that a passage is easier to follow, I want to **Paraphrase** it in clearer wording with the same detail. *(G3, T4a)* |
@@ -369,13 +404,15 @@ Scenario: Highlighting before analysis
 
 The three styles differ in audience and in what they must preserve:
 
+*Table 2.10. What each rewrite action writes and what it must keep (FR-09 to FR-11).*
+
 | Action | Writes | Must keep |
 | --- | --- | --- |
 | Paraphrase | Clearer, neutral wording with about the same detail. Not a summary. | Defined terms, who does what, permissions, exceptions, numbers. |
 | Simplify for Kids | Short sentences and everyday words, with brief explanations of needed terms. | Who collects what, why, who receives it, and what the reader can do. Important conditions stay even if the rewrite gets longer. |
 | Simplify for Adults | Plain language, short paragraphs, and direct explanations of choices. | Deadlines, settings, contact routes, limits, and conditional promises. |
 
-No rewrite may drop a condition or hedge to read more simply. From wireframe W4, sentence 7, *“We may retain account records for up to 30 days after you delete your account, except where a longer period is required by law,”* becomes *“After you delete your account, BrightCart may keep records about it for up to 30 days. If a law says they have to, they may keep them longer.”* The rewrite *“Your data is deleted within 30 days”* fails: it drops *may*, widens *account records*, and loses the exception. The thesis does not define an age range or reading level for Kids or Adults, and it describes Adults as aimed at older readers; reading targets will be set with the client and checked in AR-02.
+No rewrite may drop a condition or hedge to read more simply. From wireframe W4, sentence 7, *“We may retain account records for up to 30 days after you delete your account, except where a longer period is required by law,”* becomes *“After you delete your account, BrightCart may keep records about it for up to 30 days. If a law says they have to, they may keep them longer.”* The rewrite *“Your data is deleted within 30 days”* fails: it drops *may*, widens *account records*, and loses the exception. The thesis does not define an age range or reading level for Kids or Adults, and it describes Adults as aimed at older readers. The team set Simplify for Kids to a 13-year-old reader, about US grade 7 to 8 on the Flesch–Kincaid scale, and left Simplify for Adults without a numeric target; the grade it reaches is measured and reported (AR-02).
 
 **FR-12 scenario.**
 
@@ -398,10 +435,14 @@ Scenario: Follow a source link
 
 ### 2.2.4 Progress and Cancelling
 
+*Table 2.11. Requirements for progress and cancelling.*
+
 | ID | Priority | Requirement |
 | --- | --- | --- |
 | FR-17 | Must | As a user, so that I know a rewrite is still working, I want to see its progress. *(Q5)* |
 | FR-18 | Should | As a user, so that I'm not stuck waiting on a rewrite I no longer need, I want to cancel it. *(Q5)* |
+
+*Table 2.12. Required responses during a rewrite.*
 
 | Condition | Response |
 | --- | --- |
@@ -414,6 +455,8 @@ Labeling is fast enough not to need progress or cancel (NFR-04).
 
 ### 2.2.5 Models and Settings
 
+*Table 2.13. Requirements for models and settings.*
+
 | ID | Priority | Requirement |
 | --- | --- | --- |
 | FR-19 | Should | As a user, so that the app runs well on my computer without my knowing about models, I want it to pick models that fit my hardware. *(T9, Q6, D5)* |
@@ -424,6 +467,8 @@ Labeling is fast enough not to need progress or cancel (NFR-04).
 At launch the app checks memory, GPU, and free disk without running a test generation, then picks from the model profiles tested for that tier (NFR-03). Settings shows what it found and why a model is unavailable (W5). The thesis interface had a **Choose an LLM** menu; only models with a tested profile are offered (NFR-09, FR-26). History is off by default (NFR-02).
 
 ### 2.2.6 Not in This Version
+
+*Table 2.14. Requirements excluded from this version.*
 
 | ID | Priority | Requirement |
 | --- | --- | --- |
@@ -437,43 +482,52 @@ At launch the app checks memory, GPU, and free disk without running a test gener
 
 Every screen uses the BrightCart policy from the thesis mockup, extended with a retention sentence and a security sentence. Sentences 1–8 are shown; the rest of the 42-sentence policy is greeked. Labels and counts match across screens, and colors follow the thesis legend.
 
-**W1. Thesis interface (starting point).** The parent thesis's UI: a category legend, the sentence and category list, the four actions, a paraphrase result, an LLM menu, and the policy input. The screens below keep the categories and the four actions but show the policy in place instead of as a list of "Sentence: … Category: …" lines.
+**W1. Thesis interface (starting point).** The parent thesis's UI (Malisetty, 2025): a category legend, the sentence and category list, the four actions, a paraphrase result, an LLM menu, and the policy input. The screens below keep the categories and the four actions but show the policy in place instead of as a list of "Sentence: … Category: …" lines.
 
 ![W1: Thesis interface](requirements-figures/W1-thesis-interface.png)
 
-*Figure 2. W1, the parent thesis interface.*
+*Figure 2.2. W1, the parent thesis interface (Malisetty, 2025, Figure 5.3).*
 
 **W2. Policy entered** *(FR-01, FR-04, FR-13)*. The pasted policy before analysis. Highlighting and counts stay disabled until Analyze Categories runs. The rewrite buttons work right away and apply to the whole policy.
 
 ![W2: Policy entered](requirements-figures/W2-policy-entered.png)
 
-*Figure 3. W2, policy entered.*
+*Figure 2.3. W2, policy entered.*
 
 **W3. Categories highlighted** *(FR-05, FR-06, FR-08)*. After analysis. Each sentence is shaded and named, and the legend shows counts and filters. Clicking sentence 7 opens the sentence inspector.
 
 ![W3: Categories highlighted](requirements-figures/W3-categories-highlighted.png)
 
-*Figure 4. W3, categories highlighted.*
+*Figure 2.4. W3, categories highlighted.*
 
 **W4. Rewrite beside the original** *(FR-10, FR-12, FR-14, FR-15)*. Simplify for Kids on sentences 5–7, with the category rail collapsed. Each block links to its source, and the check line is FR-15.
 
 ![W4: Rewrite beside the original](requirements-figures/W4-rewrite-beside-original.png)
 
-*Figure 5. W4, rewrite beside the original.*
+*Figure 2.5. W4, rewrite beside the original.*
 
 **W5. Settings** *(FR-19 to FR-22)*. Detected hardware, automatic model choice, reading settings, and history, which is off by default. Model names other than the classifier are placeholders.
 
 ![W5: Settings](requirements-figures/W5-settings.png)
 
-*Figure 6. W5, settings.*
+*Figure 2.6. W5, settings.*
 
-The wireframes establish information architecture and state transitions. The implemented React interface now follows the W2–W5 flow; screenshots of the final application are requested in Section 3.9.
+The wireframes establish information architecture and state transitions. The delivered interface (Section 3.9) keeps the W2–W4 flow of entering a policy, reading its labels and requesting a rewrite, but presents it as a conversation with fixed actions. Table 2.15 lists the differences.
+
+*Table 2.15. How the delivered interface differs from the wireframes.*
+
+| Wireframe | Delivered interface |
+| --- | --- |
+| W2 | There is no Analyze Categories button; sending the policy labels it. The rewrite actions stay disabled until the policy is labeled. |
+| W3 | Every labeled sentence is always shaded and named. The legend is a category list at the left with counts; it has no filters and no sentence inspector, and a click on a category selects its sentences for the next rewrite. |
+| W4 | A rewrite is a reply in a conversation, with one conversation for each action. A source link shows the labeled policy with the source sentences outlined and the others dimmed. There is no check line (FR-15). |
+| W5 | Not built. |
 
 ## 2.4 Object Model
 
-![Figure 7: Object model](report-figures/figure-7-object-model.svg)
+![Figure 2.7: Object model](report-figures/figure-7-object-model.svg)
 
-*Figure 7. Object model.*
+*Figure 2.7. Object model of a policy, its sentences, their category labels, and the rewrites tied to them.*
 
 **Required entities.**
 
@@ -503,7 +557,7 @@ Setup (NFR-08) needs the internet once, to install dependencies and download the
 
 **NFR-02 [Must] Policy text stays on the computer.** *(Q1, Q9, D4)*
 
-Policies and results are processed on the user's computer. The current prototype keeps policy and result state in memory and has no persistent-history feature; any future history should require explicit user opt-in. Logs record timings and error codes, never policy text or prompts. The web interface and the Python processes listen on localhost only.
+Policies and results are processed on the user's computer. The current prototype keeps policy and result state in memory and has no persistent-history feature; any future history should require explicit user opt-in. Logs record timings and error codes, never policy text or prompts. The web interface and the Python processes listen on localhost only. **Result:** a check on December 5, 2026 confirmed this for the delivered app (Section 5.4.5).
 
 **NFR-03 [Must] Fits in an ordinary computer's memory.** *(Q6, T9)*
 
@@ -511,6 +565,7 @@ Policies and results are processed on the user's computer. The current prototype
 - **Questions:** How much memory does labeling take? How much does rewriting take? How much is left for the OS and other apps? Does the app hold GPU memory while idle?
 - **Metrics:** peak RAM, and VRAM where a GPU is used, while labeling the 42-sentence sample and a long policy; the same while rewriting the longest allowed selection; available system memory during each run; GPU memory held while idle.
 - **Targets (provisional):** 8–12 GB with no dedicated GPU supports every Must and Should feature, with the app's peak under 6 GiB; 2–4 GB supports labeling and highlighting (Could); 16 GB or more supports a larger rewriter (Could). Between requests the app releases GPU memory it does not need. In testing, holding 16 GiB on the display GPU lagged the Windows desktop; 8 and 12 GiB did not.
+- **Result:** On the development desktop, through a sequence of labeling and rewriting, the model service's working set peaked at 4.4 GiB on the CPU, and its GPU memory at 3.6 GiB on the GPU. It holds one model at a time and releases it after 300 s without a request. The 8–12 GB tier itself was not measured, and the two optional tiers were not pursued.
 
 **NFR-04 [Should] Responsive.** *(Q5)*
 
@@ -518,20 +573,21 @@ Policies and results are processed on the user's computer. The current prototype
 - **Questions:** How long does labeling a whole policy take? How long does a rewrite take? Does the interface stay usable while a rewrite runs? How quickly does Cancel take effect?
 - **Metrics:** time from Analyze Categories to labels shown, with the classifier cold and loaded, for the 42-sentence sample and a long policy; seconds per sentence; time to the first rewrite text and to the finished rewrite, by selection length; input delay during a rewrite; time from Cancel to idle.
 - **Targets (provisional, no dedicated GPU):** highlighting and filters update in under 0.1 s with no model call; the 42-sentence sample is labeled within 5 s once the classifier is loaded; Cancel takes effect within 2 s. Rewrite targets are set after AR-02.
+- **Result:** On the development desktop's CPU, labeling 42 sentences took 1.0 s with the classifier loaded and 1.9 s right after a rewrite, and the page was idle 0.2–0.3 s after Cancel (Section 5.4.4). No rewrite target was set. The 8–12 GB tier was not measured.
 
 **NFR-05 [Must] Accurate categories.** *(Q3, Q8)*
 
 - **Goal:** Analyze the classifier to accept or reject it, with respect to label accuracy, from the client's and user's point of view, on policies it was not tuned on.
 - **Questions:** How often does its label match one a reviewer accepts? How does it do on each category, including rare ones? Is it at least as good as the best small baseline?
 - **Metrics:** accuracy against accepted labels on the APPSI-139 test half (natural category mix) and the 460-sentence balanced sample; macro accuracy, weighting each category equally; per-category accuracy; share of valid outputs.
-- **Target:** no significant accuracy difference from `skythrone/privacy-model` on either sample (exact McNemar test, p > 0.05), with every output valid. The prior-shifted EmbeddingGemma 2 head meets this: 0.857 against privacy-model's 0.858 on the test half (p = 0.75), and 0.815 against 0.824 on the balanced sample (p = 0.74) when run on the CPU in fp32 (AR-01).
+- **Target:** no significant accuracy difference from `skythrone/privacy-model` on either sample (exact McNemar test, p > 0.05), with every output valid. The prior-shifted EmbeddingGemma 2 head meets this as the app runs it, through llama.cpp on the GPU and on the CPU: 0.857 against privacy-model's 0.858 on the test half (p = 0.79 to 0.87 over four runs), and 0.815 to 0.822 against 0.824 on the balanced sample (p = 0.74 to 1.00) (AR-01).
 
 **NFR-06 [Must] Faithful, readable rewrites.** *(Q4, Q2, Q8)*
 
 - **Goal:** Analyze rewrites to accept a rewriter and its prompts, with respect to faithfulness and readability, from the reader's and client's point of view, on policy passages with numbers, exceptions, negations, and permissions.
 - **Questions:** Does the rewrite keep every fact and condition? Does it add anything the source does not say? Is it easier to read than the source for its audience?
 - **Metrics:** per-rewrite reviewer counts of omitted facts or conditions, changed numbers, dates, or parties, lost negations or hedges, and unsupported additions; readability scores (such as Flesch–Kincaid grade) of the rewrite against the source; reviewer clarity ratings per audience.
-- **Target:** no changed numbers, parties, or negations on the review set. The provisional Kids readability target is about US school grade 7–8; Adults has no agreed numeric target yet. The acceptable omission and addition rate still requires client agreement.
+- **Target:** no changed numbers, parties, or negations on the review set. Simplify for Kids targets about US school grade 7–8, the level of a 13-year-old; Simplify for Adults has no numeric target, and its grade is measured and reported. No numeric omission and addition rate was agreed with the client; the team accepted the judged results (AR-02) as the final state for this project.
 
 **NFR-07 [Should] Usable and accessible.** *(Q2)*
 
@@ -547,7 +603,7 @@ Each supported model has a profile file: model and tokenizer revision, runtime v
 
 ## 2.6 Analysis Requirements
 
-These analyses selected the model and prompts used in the delivered prototype. Results are model-benchmark results, not claims that the full application meets every target on every computer. Detailed methods and caveats are in [classification.md](../privacy-research/docs/classification.md) and [rewriting-findings.md](../privacy-research/docs/rewriting-findings.md).
+These analyses selected the model and prompts used in the delivered prototype. Results are model-benchmark results, not claims that the full application meets every target on every computer. Detailed methods and caveats are in [classification.md](../privacy-research/docs/classification.md) and [rewriting-findings.md](../privacy-research/docs/rewriting-findings.md) (UNO Privacy Capstone team, 2026a, 2026b).
 
 **AR-01 [Must] Choose the classifier.** *(G9, T11, Q3, Q5, Q6)*
 
@@ -561,7 +617,7 @@ These analyses selected the model and prompts used in the delivered prototype. R
 - **Goal:** Select local generation prompts and a model that balance faithfulness, readability, speed, and memory.
 - **Data and metrics:** 40 sections from real policies (20 prompt-development passages and 20 held-out passages); blind key-fact judgments, potentially misleading outputs, readability, word checks, and speed.
 - **Outcome:** The application uses Qwen3.5-4B in a 4-bit GGUF through llama.cpp. The three dedicated styles outperform the former summary prompt on full key-fact retention in the reported judge runs: Paraphrase 95–96%, Simplify for Adults 86–89%, and Simplify for Kids 81–85%, versus 62–71% for the summary prompt. Kids simplification measured approximately grade 7.5–7.6; Adults approximately grade 9.0–9.1. A separate layout step inserts paragraph breaks into Adults output without changing its words.
-- **Remaining limitation:** A team member has not yet reviewed the judge's key-fact checklists; no model has been timed on a target-tier 8–12 GB machine; the acceptable omission/addition threshold and adult reading-level target require client confirmation. The held-out Kids set contained one contradicted fact.
+- **Remaining limitation:** A team member has not yet reviewed the judge's key-fact checklists; no model has been timed on a target-tier 8–12 GB machine; the acceptable omission/addition threshold and adult reading-level target require client confirmation. Across the 40 passages the three styles contradicted 11 key facts between them, by losing a limiting word or changing a condition, and 5 of the 120 rewrites could mislead a reader; no style changed a number or named the wrong party. The held-out Kids set contained one contradicted fact.
 
 **AR-04 [Could] Check that readers understand more.** *(G1, G6)*
 
@@ -574,6 +630,8 @@ These analyses selected the model and prompts used in the delivered prototype. R
 The runtime makes no calls to cloud inference services, does not require API keys, and listens on loopback interfaces. Its interfaces are the local browser-facing API, the model service, local libraries, and model/data files.
 
 ### 2.7.1 Local HTTP Interfaces
+
+*Table 2.16. Local HTTP interfaces of the three processes.*
 
 | Service | Routes | Role |
 | --- | --- | --- |
@@ -599,11 +657,14 @@ The API and model service bind only to loopback addresses. The project documenta
 
 ## 2.8 Requirements Not Implemented
 
-The final implementation delivers policy entry, `.txt` upload, sentence classification, category counts/highlighting/filtering and selection, source-linked extractive summaries, three source-linked rewrite styles, section progress, and cancellation between sections. The following requirements or targets remain incomplete, intentionally excluded, or unverified:
+The final implementation delivers policy entry, `.txt` upload, sentence classification, category counts, highlighting and selection by category, source-linked extractive summaries, three source-linked rewrite styles, section progress, and cancellation between sections. The following requirements or targets remain incomplete, intentionally excluded, or unverified:
+
+*Table 2.17. Requirements and targets that the delivered application does not meet, or meets only in part.*
 
 | Requirement / target | Final status | Reason or remaining work |
 | --- | --- | --- |
 | Built-in example policy (FR-03) | Not implemented | Users can paste text or upload `.txt`; no example-policy action is documented in the delivered interface. |
+| Highlight toggle and category filter (FR-05, FR-06) | Delivered with a change | Every labeled sentence is always shaded and named, so there is no Highlight Categories toggle. The category list shows the count for each category, and clicking a category selects its sentences for the next rewrite; it does not filter the view. |
 | Multiple acceptable labels per sentence and user corrections | Not implemented | Current contract returns one model label per sentence. Confirm with the client whether multi-label output or correction controls remain in scope. |
 | Automatic model choice by RAM tier (FR-19) | Partial | The model service selects a GPU or CPU condition from backend support, but does not select profiles by available RAM or qualify the 2–4 GB / 8–12 GB tiers. |
 | Side-by-side rewrite display (FR-12) | Partial | Rewrites are separate conversation replies with source links, rather than a dedicated simultaneous side-by-side source/result pane. |
@@ -611,15 +672,18 @@ The final implementation delivers policy entry, `.txt` upload, sentence classifi
 | Persistent history, user-selectable models, and reading settings | Not implemented | Runtime policy/results are intentionally memory-only; these were lower-priority optional features. |
 | Regenerating a rewrite, free-form policy questions, non-English policies, PDF/DOCX import, and user-added models | Out of scope for this version | The reader supports fixed actions and UTF-8 text input; these features need separate requirements and evaluation. |
 | Rewrite before classification and loading-stage progress | Not implemented as specified | The API requires classification before a rewrite; progress reports rewrite sections but does not expose a distinct model-loading stage. |
+| Advice after a model failure or a missing model file (Section 2.2.4) | Partial | Finished sections are kept and the reply is marked as failed, with **Try again**. The page gives no advice and does not point to the setup step (issue #61). |
 | Full acceptance on target hardware | Not verified | The 8–12 GB no-dedicated-GPU target and lower-memory tier have not been tested end to end. |
 | FR-15 rewrite-difference flags | Not implemented | The UI/API surfaces generation warnings such as truncation, but does not compare numbers, dates, named parties or negations against the source. |
 | NFR-06 acceptance thresholds | Partially evaluated | Benchmark judges and readability measures exist, but human review and client-approved omission/addition thresholds are missing. |
 | Accessibility and cross-browser acceptance | Not verified | No recorded WCAG audit, screen-reader walkthrough, or supported-browser acceptance run is in the repository. |
 | Reader-understanding study (AR-04) | Not conducted | Needs an agreed study protocol and any required approval before recruiting participants. |
-| Offline/privacy acceptance | Not verified end to end | Architecture is local-only and model files are predownloaded, but a recorded blocked-network run and network observation are still needed. |
+| Offline acceptance (NFR-01) | Not verified end to end | Architecture is local-only and model files are predownloaded, but a recorded blocked-network run is still needed (issue #63). The socket, log and storage check of NFR-02 was run on December 5, 2026 and passed (Section 5.4.5). |
 | Installer / packaged executable | Intentionally not built | The sponsor prioritized model work; setup and launch are provided from the repository instead. |
 
 **[TEAM ACTION: Confirm with the sponsor which listed gaps are accepted as final scope and add any additional unmet requirement, decision, or reason.]**
+
+<div style="page-break-before: always;"></div>
 
 # 3. Architecture and Design
 
@@ -627,23 +691,9 @@ The final implementation delivers policy entry, `.txt` upload, sentence classifi
 
 The delivered system is a local web application composed of three processes: a React browser interface, a FastAPI API that manages policies and asynchronous jobs, and a FastAPI model service that runs local inference. The browser talks only to the API; the API calls the model service over loopback. `run.py` starts and supervises all three. No cloud backend or remote inference is part of the runtime.
 
-```text
-User
-  |
-  v
-React 19 + TypeScript + Vite (127.0.0.1:5173)
-  | HTTP / JSON
-  v
-Frontend API — FastAPI (127.0.0.1:8001)
-  | HTTP / JSON
-  v
-Model service — FastAPI + llama.cpp (127.0.0.1:8000)
-  | local files and in-process benchmark adapters
-  +--> EmbeddingGemma 2 GGUF + fitted linear head (classification)
-  +--> Qwen3.5-4B GGUF + style prompts (rewriting)
-```
+![Figure 3.1: Architecture](final-report-figures/architecture.png)
 
-*Figure 8. High-level architecture and local trust boundary.*
+*Figure 3.1. High-level architecture and local trust boundary: the React interface (127.0.0.1:5173), the frontend API (127.0.0.1:8001) and the model service (127.0.0.1:8000) as three processes, and the benchmark package through which the model service loads the EmbeddingGemma 2 classifier with its fitted linear head and the Qwen3.5-4B rewriter with its style prompts.*
 
 The user pastes or uploads a policy. The model service splits it into sentence spans while retaining exact offsets, classifies sentences, and exposes the taxonomy. The API stores only the state needed for the current conversation in memory. It creates extractive summaries from already-classified sentences and rewrites policy sections by invoking the local model service. The browser renders the source text, categories, selections, progress, and source-linked results.
 
@@ -651,9 +701,11 @@ The main design principles are locality and data minimization, traceability to e
 
 ## 3.2 Logical Decomposition View
 
+*Table 3.1. Layers of the delivered system, their main components and responsibilities.*
+
 | Layer | Main components | Responsibility |
 | --- | --- | --- |
-| Presentation | `frontend/src/App.tsx`, `Composer`, `ClassifiedReply`, `CategoryRail`, `Thread`, `RewriteReply`, `SourceLinks` | Policy entry, conversation UI, category filtering/selection, source navigation, rewrite progress and display. |
+| Presentation | `frontend/src/App.tsx`, `Composer`, `ClassifiedReply`, `CategoryRail`, `Thread`, `RewriteReply`, `SourceLinks` | Policy entry, conversation UI, selection by sentence or category, source navigation, rewrite progress and display. |
 | Frontend API client | `frontend/src/api.ts` | Typed HTTP requests and API error handling. |
 | Application/API | `api/src/api_service/app.py`, `schemas.py`, `client.py`, `store.py`, `generation.py` | Validation, API contract, in-memory policy/job state, summary and rewrite job orchestration. |
 | Model service | `modelService/src/model_service/app.py`, `sentences.py`, `classifier.py`, `rewriter.py`, `taxonomy.py`, `settings.py` | Sentence splitting, taxonomy, classifier and rewriter lifecycle, inference endpoints and local device selection. |
@@ -664,14 +716,19 @@ The API uses Pydantic schemas to keep browser requests and responses explicit. M
 
 ## 3.3 Technology Stack
 
+*Table 3.2. Technology stack and reused components.*
+
 | Area | Technology | Use |
 | --- | --- | --- |
-| Frontend | React 19, TypeScript, Vite 8 | Local browser application and production asset build. |
-| API services | Python 3.12, FastAPI, Pydantic, Uvicorn, httpx | Local JSON APIs and typed validation; API-to-model-service client. |
-| Inference | llama.cpp / `llama-cpp-python`, NumPy and fitted head artifacts | Local GGUF embedding, classification and generation. |
-| Research/evaluation | `privacy_bench`, pytest, frozen OPP-115/APPSI-139 data and policy passages | Model comparison, prompt testing and automated regression tests. |
-| Environment/setup | `uv`, npm, `run.py` | Reproducible dependency setup, model downloads, and three-process launch. |
+| Frontend | React 19 (Meta Open Source, n.d.), TypeScript (Microsoft, n.d.-b), Vite 8 (Vite contributors, n.d.), Oxlint (Oxc project, n.d.) | Local browser application, lint and production asset build. |
+| API services | Python 3.12, FastAPI (Ramírez, n.d.), Pydantic, Uvicorn, httpx | Local JSON APIs and typed validation; API-to-model-service client. |
+| Inference | llama.cpp / `llama-cpp-python` (ggml-org, n.d.), NumPy and fitted head artifacts | Local GGUF embedding, classification and generation. |
+| Model files | EmbeddingGemma 2, Q8_0 GGUF (Google DeepMind, n.d.); Qwen3.5-4B, Q4_K_M GGUF (Qwen Team, n.d.-b; Unsloth AI, n.d.) | Classifier backbone and rewriter, downloaded once during setup. |
+| Research/evaluation | `privacy_bench`, pytest (pytest development team, n.d.), frozen OPP-115/APPSI-139 data and policy passages | Model comparison, prompt testing and automated regression tests. |
+| Environment/setup | `uv` (Astral Software Inc., n.d.), npm, `run.py` | Reproducible dependency setup, model downloads, and three-process launch. |
 | Version control and docs | Git, Markdown, Doxygen | Source history, project documentation, generated code/API documentation. |
+
+Every component in Table 3.2 except `privacy_bench` and `run.py`, which the team wrote, is reused unchanged as an open-source dependency: `uv` and npm install it from the lock files, and none of it is copied into the repository (Section 4.1.1). PyTorch (Paszke et al., 2019), Transformers (Wolf et al., 2020), sentence-transformers (Reimers & Gurevych, 2019), bitsandbytes and PEFT (Mangrulkar et al., 2022) ran the benchmark's first comparisons and are no longer installed. The models that were measured and not chosen include a prompted Qwen3-14B (Qwen Team, n.d.-a) and the baseline classifier skythrone/privacy-model (Skythrone, n.d.).
 
 Pinned dependency lock files and model-condition files support repeatability. GPU execution depends on the available llama.cpp backend; the service also has a CPU condition. The benchmark results must be interpreted with their model, runtime, device, and sample provenance, not as universal performance guarantees.
 
@@ -683,16 +740,9 @@ The launcher checks ports, waits for service URLs to respond, prefixes subproces
 
 No installer or hosted service is delivered. The supported target (Windows 10/11 x64) and optional Linux/macOS paths are documented, but only the development and benchmark environments described in Section 5 have been exercised. The target tier remains unverified.
 
-```text
-One computer
-+-- Browser: Vite / React (127.0.0.1:5173)
-+-- Frontend API: FastAPI (127.0.0.1:8001)
-+-- Model service: FastAPI + llama.cpp (127.0.0.1:8000)
-+-- Local cache: classifier and rewriter GGUF files
-+-- Repository: taxonomy, prompts, model conditions and fitted head
-```
+![Figure 3.2: Deployment](final-report-figures/deployment.png)
 
-*Figure 9. Single-machine deployment view.*
+*Figure 3.2. Single-machine deployment view: the launcher, the three processes on loopback ports, the optional GPU, and the repository and model cache on disk. The dashed arrow is the only use of the network.*
 
 ## 3.5 Development View
 
@@ -719,6 +769,8 @@ The frontend communicates through its typed client. The API depends on the model
 
 ## 3.6 Data View
 
+*Table 3.3. Data of the system: where each item lives, for how long, and how it is protected.*
+
 | Data | Location and lifetime | Privacy / integrity treatment |
 | --- | --- | --- |
 | Pasted/uploaded policy | Browser memory and API in-memory store; one-hour idle expiry, also lost on service restart | Not written to disk by the API; service binds to loopback; policy text is not included in logs. |
@@ -727,7 +779,7 @@ The frontend communicates through its typed client. The API depends on the model
 | Models, taxonomy, prompts and fitted weights | Local model cache and tracked research/configuration files | Conditions pin revisions and fit hashes; setup downloads models before offline use. |
 | Evaluation datasets and outputs | `privacy-research/data/` and `privacy-research/results/` | Development/evaluation assets; not used as user-policy storage. |
 
-The API keeps policy/job state in memory with a configurable one-hour default time-to-live and does not persist policy contents. The front end clears its conversation on reset and tracks expiry. The research project stores public/frozen benchmark material and generated evaluation records separately from runtime policy state.
+The application has no database. The API keeps policy/job state in memory with a configurable one-hour default time-to-live and does not persist policy contents. The front end clears its conversation on reset and tracks expiry. The research project stores public/frozen benchmark material and generated evaluation records separately from runtime policy state.
 
 ## 3.7 Concurrency View
 
@@ -748,7 +800,7 @@ The model service preloads the classifier, loads the rewriter when a rewrite is 
 
 ### 3.8.2 Policy Entry and Classification
 
-1. The user pastes text or opens a UTF-8 `.txt` file; the text is sent to the API.
+1. The user pastes text or opens a UTF-8 `.txt` file; the text is sent to the API. A paste from a web page keeps the page's headings and list items as `# ` and `- ` marks in the text.
 2. The API stores a policy handle and enforces the character limit.
 3. The model service splits the policy into sentences/headings while preserving offsets and classifies each eligible sentence.
 4. The API adds taxonomy identity and per-category counts, then returns typed classification data.
@@ -756,38 +808,47 @@ The model service preloads the classifier, loads the rewriter when a rewrite is 
 
 ### 3.8.3 Summary and Rewrite
 
-A summary job quotes up to two already-classified sentences per selected category; it does not call a generative model. A rewrite job selects the requested sentences or full policy, divides content into sections around 2,000 characters, and sends each section and selected style to the local model service. Headings are retained for display but excluded from generation. Each rewrite is returned with its source sentence IDs, model/prompt identity and applicable warnings. Simplify for Adults receives a separate paragraph-layout pass that changes breaks, not wording.
+A summary job quotes up to two already-classified sentences per selected category; it does not call a generative model. A rewrite job selects the requested sentences or full policy, divides content into sections, one at each marked heading or of about 2,000 characters where the text has no marked headings, and sends each section and selected style to the local model service. Headings are retained for display but excluded from generation. Each rewrite is returned with its source sentence IDs, model/prompt identity and applicable warnings. Simplify for Adults receives a separate paragraph-layout pass that changes breaks, not wording.
 
 ### 3.8.4 Progress, Cancellation, and Errors
 
 The API returns job status, section-level progress and completed results. The browser polls for updates. Cancellation stops work between sections and keeps completed sections. Invalid uploads, empty or overlong policies, service outages, unsupported generation input, model output warnings and failures are surfaced through explicit API errors or result warnings; an incomplete generation is not treated as a successful complete rewrite.
 
-![Figure 10: Analyze sequence](report-figures/figure-10-analyze-sequence.png)
+![Figure 3.3: Analyze sequence](final-report-figures/label-sequence.png)
 
-*Figure 10. Analysis sequence design view.*
+*Figure 3.3. Analysis sequence: sending a policy and labeling it through the API and the model service.*
 
-![Figure 11: Rewrite sequence](report-figures/figure-11-rewrite-sequence.png)
+![Figure 3.4: Rewrite sequence](final-report-figures/rewrite-sequence.png)
 
-*Figure 11. Sectioned rewrite sequence design view.*
-
-**[TEAM ACTION: Review these existing design sequence figures against the final implementation and replace them if they no longer describe the delivered flow.]**
+*Figure 3.4. Sectioned rewrite sequence: the job, its sections, the polling, and a cancel.*
 
 ## 3.9 Screenshots
 
-The mid-semester report did not include final application screenshots. Insert current captures that show the actual implementation rather than wireframes:
+Figures 3.5 and 3.6 show the delivered interface on an excerpt of GitHub's public privacy statement. Both are frames from the team's final presentation.
 
-- **[TEAM ACTION: Add Screenshot 1 — policy entered and classified, with category list/counts visible.]**
-- **[TEAM ACTION: Add Screenshot 2 — selected category/sentences and source-linked summary or rewrite.]**
-- **[TEAM ACTION: Add Screenshot 3 — rewrite progress/cancellation or completed rewrite with source links.]**
+![Figure 3.5: The labeled policy](final-report-figures/screenshot-labeled-policy.jpg)
 
-Use non-sensitive sample policy text. Add captions and identify the browser/device used; do not capture real user policies or personal data.
+*Figure 3.5. Policy entered and classified. Each sentence is numbered, shaded in its category's color and tagged with the category's name. The list on the left shows the count for each category, and the buttons under the policy are the fixed actions.*
+
+![Figure 3.6: A rewrite in progress](final-report-figures/screenshot-rewrite-in-progress.jpg)
+
+*Figure 3.6. Simplify for Kids on the whole policy, in progress. Two sections are finished, each under its unchanged heading and with a link to its source sentences; the third is being written, with the progress line and the Cancel button.*
+
+- **[TEAM ACTION: Replace Figures 3.5 and 3.6 with full-resolution captures if available, and identify the browser/device used.]**
+- **[TEAM ACTION: Add Screenshot 3 — selected category/sentences and a source link followed from a summary or rewrite, with the source sentences outlined.]**
+
+Use non-sensitive sample policy text; do not capture real user policies or personal data.
 
 ## 3.10 Summary of Design Changes
+
+*Table 3.4. How the design changed during the project, and why.*
 
 | Earlier plan | Delivered design | Why it changed |
 | --- | --- | --- |
 | One installer and bundled runtime per platform | Repository setup plus a root launcher | Sponsor prioritized model evaluation and did not require a packaged installer. |
 | AirLLM layer streaming for all models | llama.cpp with pinned GGUF classifier and rewriter | AirLLM was far too slow for interactive use. |
+| PyTorch, Transformers and bitsandbytes as the model runtime | llama.cpp for both models | The 4-bit rewriter wrote about 2 tokens per second on a CPU through bitsandbytes; llama.cpp was 8 to 17 times faster on the same CPU (Section 4.2). |
+| A reading workspace with the rewrite beside the original (wireframes W2–W4) | A conversation with fixed actions; each rewrite is a reply with source links | Each action keeps its own answers, so a rerun on a few sentences does not replace the answer for the whole policy. |
 | Large prompted classifier | EmbeddingGemma 2 embeddings plus fitted linear head | Similar benchmark accuracy at much lower measured time and memory. |
 | One UI-to-model-service connection | Browser → frontend API → model service | A stable typed contract separates policy/job state from model inference. |
 | Summary-only generation path | Extractive category summaries plus three dedicated rewrite styles | Extractive summaries preserve exact source sentences; separate prompts address different reading goals. |
@@ -801,6 +862,8 @@ Model identities, device conditions, prompts, taxonomy, API schemas and UI compo
 
 Possible extensions include reader corrections, persistent history with explicit consent, PDF/DOCX extraction, configurable reading settings, additional languages and model profiles for lower-memory devices. Each would need privacy review, model licensing checks where applicable, and tests for traceability and meaning preservation. The current application does not claim legal advice or a compliance determination.
 
+<div style="page-break-before: always;"></div>
+
 # 4. Implementation
 
 ## 4.1 Directory Structure
@@ -813,26 +876,62 @@ The repository layout is summarized in Section 3.5. The principal executable ent
 - `modelService/src/model_service/__main__.py`: model service process.
 - `privacy-research/src/privacy_bench/cli.py`: research and benchmark command-line interface.
 
+### 4.1.1 Code Provenance
+
+Table 4.1 states where each group of files comes from.
+
+*Table 4.1. Provenance of the files in the repository.*
+
+| Provenance | Files | Source or tool |
+| --- | --- | --- |
+| **Reused as a black box** | No library source is copied into the repository. The libraries of Table 3.2 are installed by `uv` and npm from the lock files. | PyPI and the npm registry; see Table 3.2 for each project. |
+| | The two model files, downloaded by setup into the local Hugging Face cache | ggml-org's GGUF build of EmbeddingGemma 2 (Google DeepMind, n.d.) and Unsloth's GGUF build of Qwen3.5-4B (Unsloth AI, n.d.). |
+| | `frontend/src/assets/uno-icon-brand.png` | University of Nebraska at Omaha brand mark. |
+| | `docs/requirements-figures/W1-thesis-interface.png` | The parent thesis (Malisetty, 2025, Figure 5.3). |
+| **Adapted and modified** | `privacy-research/data/`: the OPP-115 and APPSI-139 datasets, converted to the ten categories, split, and frozen by the scripts in `privacy-research/tools/` | OPP-115 (Wilson et al., 2016); APPSI-139 (Zhu et al., 2026). |
+| | `modelService/src/model_service/taxonomy.json`: the ten categories and their definitions | The parent thesis (Malisetty, 2025) and OPP-115 (Wilson et al., 2016). |
+| | `frontend/index.html`, `vite.config.ts`, `tsconfig*.json`, `package.json` | Started from the Vite React and TypeScript template (Vite contributors, n.d.), then changed. `frontend/README.md` and three unused images in `frontend/src/assets/` are left over from the template. |
+| **Auto-generated** | `uv.lock` in `api/`, `modelService/` and `privacy-research/`; `frontend/package-lock.json` | uv; npm. |
+| | `privacy-research/results/runs/` and `results/fits/`: run records and fitted heads | The team's `pbench run` and `pbench fit`. |
+| | `privacy-research/results/judgments/`: the judge's replies | `pbench judge`, with Claude Opus 5.5 as the judge. |
+| | `privacy-research/results/comparisons/` and the `evaluation/` folders of runs: tables and plots | `pbench compare` and `pbench evaluate`. |
+| | `privacy-research/data/rewrite/keypoints/`: the key-fact checklists of the 40 rewrite passages | Drafted by a language model from the passages. |
+| | `docs/requirements-figures/goal-model.*`; `docs/report-figures/*` and the diagrams in `docs/final-report-figures/` | Exported from piStar (Pimentel & Castro, n.d.); rendered from Mermaid sources. |
+| | The documentation site (not in the repository) | Doxygen, run by the GitHub Actions workflow. |
+| **Written by the team** | `run.py`; all of `api/`, `modelService/` and `frontend/src/` not named above; `privacy-research/src/`, `tests/`, `tools/`, `conditions/`, `prompts/` and `comparisons/`; `doxygen/Doxyfile`; the documents in `docs/` and the README files | — |
+
+**[TEAM ACTION: State how AI coding assistants were used in writing the code and the documents, in the form the course requires, and name the tool that drew wireframes W2–W5.]**
+
 ## 4.2 Technical Issues Encountered
+
+*Table 4.2. Technical issues, how each was understood and resolved, and what remains.*
 
 | Issue | Resolution / current status | Remaining implication |
 | --- | --- | --- |
-| AirLLM layer streaming took about 394 seconds for 32 tokens on an RTX 4090 | Replaced the primary inference runtime with llama.cpp and pinned GGUF artifacts. | AirLLM is not part of the delivered runtime. |
+| AirLLM (Li, n.d.) layer streaming took about 394 seconds for 32 tokens on an RTX 4090, against about 1.7 seconds for the same model held on the GPU in 4 bits | Replaced the primary inference runtime with llama.cpp (ggml-org, n.d.) and pinned GGUF artifacts. | AirLLM is not part of the delivered runtime. |
+| The 4-bit rewriter was unusable on a CPU through bitsandbytes: about 2 tokens per second, 79 seconds for a passage on the desktop's CPU and 10 to 13 minutes on a MacBook's | bitsandbytes, the library behind NF4 quantization (Dettmers et al., 2023), is built for NVIDIA GPUs, while llama.cpp runs 4-bit GGUF files with CPU and Apple GPU code. Measured through llama.cpp: 10.5 seconds for a passage on the desktop's CPU, 5.1 on the MacBook's CPU and 0.6 on the desktop's GPU. Both models moved to llama.cpp, and PyTorch (Paszke et al., 2019) and Transformers (Wolf et al., 2020) were removed from both projects. | With the general summary prompt the GGUF file kept fewer key facts than NF4 (about 70% against 78%); the style prompts recovered this. |
 | Classifier model memory and speed on ordinary machines | Selected EmbeddingGemma 2 GGUF plus a fitted linear head; CPU and GPU conditions share the classifier identity. | Target-tier memory/performance has not been measured. |
 | Model labels and taxonomy order can diverge | Benchmark adapter maps fitted-head labels into the service taxonomy; taxonomy is served by the API. | Taxonomy changes still require versioning and model reevaluation. |
 | Browser and API sentence boundaries could disagree | Service returns exact sentence offsets and the UI renders those spans rather than independently classifying a re-split copy. | Keep offsets as the source of truth in future UI changes. |
-| Rewrites can omit qualifiers or strengthen a privacy promise | Added dedicated prompts for Paraphrase, Kids and Adults, blind key-fact judging and warnings for incomplete output. | Known mistakes remain; human review and client thresholds are required. |
+| Rewrites can omit qualifiers or strengthen a privacy promise, a known failure of generative models (Maynez et al., 2020); automatic word checks did not catch it and ranked two candidate rewriters in the opposite order from a judge | Added dedicated prompts for Paraphrase, Kids and Adults, blind key-fact judging by a language model that must quote the rewrite for every problem it reports (Zheng et al., 2023), and warnings for incomplete output. | Known mistakes remain; human review and client thresholds are required. |
 | Prompting the model to format paragraphs reduced retained facts | Simplify for Adults uses a second layout-only pass that inserts paragraph breaks without changing words. | Paragraph quality and edge cases should remain part of regression review. |
 | Long policies exceed comfortable model context and latency | API rewrites bounded sections, reports progress and preserves completed results on failure/cancel. | A single oversized sentence may still fail; target performance is not established. |
 | Cancellation cannot interrupt generation already underway | Cancellation is cooperative between rewrite sections; the in-flight answer is discarded. | Explain this behavior in user-facing guidance and test it on supported hardware. |
 | Setup differs across GPU and CPU systems | Root setup selects CUDA or CPU backend based on available NVIDIA tooling, installs dependencies and downloads pinned models. | CPU compilation prerequisites and clean-machine setup still need user acceptance testing. |
-| Model outputs can contain control tokens or truncation/reasoning artifacts | Model service rejects control-token input and reports output status; API surfaces warnings/errors. | Team should confirm the UI presents every warning clearly. |
+| A pasted policy can carry chat control tokens or instructions aimed at the rewriter (indirect prompt injection; Greshake et al., 2023), and model outputs can contain truncation/reasoning artifacts | Model service rejects control-token input and reports output status; the style prompts present the passage as data inside tags; API surfaces warnings/errors. | This is a mitigation, not a full defense against planted instructions. Team should confirm the UI presents every warning clearly. |
+| Library upgrades changed model output: Transformers 5.16.1 to 5.19.0 shifted one model's scores, a PyTorch upgrade changed 22 labels on the GPU, and llama-cpp-python 0.3.36 to 0.3.37 reworded 65 of 80 rewrites | Each difference was traced to the version by rerunning the same pinned condition. Every version is pinned in a lock file, and every run records its package list. | Runs made on different versions are not compared with each other. |
+| llama-cpp-python allocated memory that the app never reads: a score for every vocabulary token at every context position, which made up three quarters of 11.5 GiB committed for the embedding model at 8,192 tokens, and 485 MiB for the rewriter | Reading the library's source showed that embedding and greedy generation never read the array. Both model classes replace it with an empty one, and the service limits a sentence to 2,048 tokens. The rewriter's committed memory fell from 4,356 MiB to 3,870 MiB, with identical output on 20 of 20 passages on the GPU and on the CPU. | The fix depends on the pinned version of the library and must be rechecked on an upgrade. |
+| Text pasted from a web page loses its headings, which a section-by-section rewrite needs | A plain-text paste keeps no reliable sign of a heading, but the clipboard also holds the page's HTML. The interface reads that HTML and marks headings and list items in the text (`# ` and `- `); the API starts a section at each marked heading. | A policy typed or pasted as plain text is still cut by length. |
 
 ## 4.3 User-Reported Bugs
 
 No user-reported bug log or client acceptance record is present in the repository at report preparation. This is not evidence that no bugs were reported.
 
+The team's own reviews after each larger merge did find faults, which were filed as GitHub issues. Seven came from the review of the merged API layer and its wiring to the interface (#87–#93), for example an answer of 500 for an uploaded policy over the length limit and a long policy sent to the rewriter in one request; all seven are fixed. Five came from the review of the move to llama.cpp (#77–#81): three are fixed, and two remain open (#79, an answer of 500 for text that UTF-8 cannot encode, and #80, duplicate code in the two model adapters). A review of the conversation interface found three more faults with a long policy, which were fixed in a follow-up pull request (#102).
+
 **[TEAM ACTION: Confirm whether the sponsor or any test user reported defects. If yes, add date, reporter/role, steps, expected and actual behavior, severity, and resolution. If none were reported, state the period and who confirmed it.]**
+
+<div style="page-break-before: always;"></div>
 
 # 5. Testing
 
@@ -840,15 +939,17 @@ No user-reported bug log or client acceptance record is present in the repositor
 
 Testing covers sentence parsing and offsets, API validation/contracts, UI build and lint, model-evaluation code, privacy behavior, performance, accessibility and acceptance. Automated component and browser-level checks would supplement the Python tests; manual review is necessary for model faithfulness and usability. A successful build or model benchmark alone does not demonstrate acceptance on target hardware.
 
+*Table 5.1. Test objectives, the evidence for each, and current coverage.*
+
 | Objective | Evidence / method | Current coverage |
 | --- | --- | --- |
 | Preserve policy text and sentence offsets | Splitter and API tests; compare spans with submitted text | Automated service/API tests. |
 | Enforce API and upload contract | Fake model-service integration, validation/status-code checks | Automated API tests. |
 | Correct labels and taxonomy | Frozen dataset evaluation, category metrics and fitted-head mapping tests | Benchmark evidence and service tests. |
 | Faithful/readable rewrites | Blind key-fact judge, numeric/limiting-word checks and readability measures | Model-research evaluation; no human checklist review yet. |
-| Keep app local and private | Loopback configuration/code inspection; blocked-network and log review | End-to-end blocked-network verification not recorded. |
+| Keep app local and private | Loopback configuration/code inspection; blocked-network and log review | Socket, log and storage check run on December 5, 2026 (Section 5.4.5). End-to-end blocked-network verification not recorded. |
 | Responsiveness and memory | Timings and peak memory on GPU/CPU and target-tier hardware | Existing desktop/MacBook model timings; target-tier measurements missing. |
-| UI interaction and accessibility | Browser flow, keyboard, screen reader, contrast and zoom checks | Production build/lint only; formal UI/accessibility checks not recorded. |
+| UI interaction and accessibility | Browser flow, keyboard, screen reader, contrast and zoom checks | Production build/lint, and scripted browser sessions against the real services for individual pull requests, which were not kept as a suite. Formal accessibility checks not recorded. |
 | Setup and acceptance | Clean machine setup, sponsor walkthrough, supported-browser checks | Not recorded as completed. |
 
 ## 5.2 Obtaining Realistic Test Data
@@ -861,15 +962,17 @@ No real policy submitted by an app user is included in the repository's runtime 
 
 ## 5.3 Tests Conducted
 
-The following checks were run against the current repository on December 3, 2026. Python suites ran in each project's existing Python 3.12 virtual environment. No model was loaded for these unit/API suites.
+The following checks were run against the repository on December 3, 2026 and repeated on December 8, 2026, after the last merge (pull request #104). The results below are from the later run, on Windows 11. Python suites ran in each project's existing Python 3.12 virtual environment. No model was loaded for these unit/API suites.
+
+*Table 5.2. Automated checks and their results on December 8, 2026.*
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Model service tests | `cd modelService && .venv/bin/pytest -q` | **87 passed**, 1 Starlette/httpx deprecation warning, 3.25 s. |
-| Frontend API tests | `cd api && .venv/bin/pytest -q` | **27 passed**, 1 Starlette/httpx deprecation warning, 1.03 s. |
-| Model research tests | `cd privacy-research && .venv/bin/pytest -q` | **360 passed**, 18.34 s. |
+| Model service tests | `cd modelService && uv run --no-sync pytest -q` | **88 passed**, 1 Starlette/httpx deprecation warning, 2.68 s. |
+| Frontend API tests | `cd api && uv run --no-sync pytest -q` | **27 passed**, 1 Starlette/httpx deprecation warning, 0.40 s. |
+| Model research tests | `cd privacy-research && uv run --no-sync pytest -q` | **360 passed**, 19.31 s. |
 | Frontend lint | `cd frontend && npm run lint` | **No findings.** |
-| Frontend type-check and production build | `cd frontend && npm run build` | **Passed** (`tsc -b`; Vite transformed 36 modules and built assets in 255 ms). |
+| Frontend type-check and production build | `cd frontend && npm run build` | **Passed** (`tsc -b`; Vite transformed 36 modules and built assets in 127 ms). |
 
 These are repository-level software checks. They do not prove model quality, target-tier performance, a successful clean-machine setup, offline operation, accessibility, or sponsor acceptance.
 
@@ -889,7 +992,9 @@ These figures are derived from frozen benchmark runs, not measured through the f
 
 ### 5.4.3 Rewriter Evaluation (Research Benchmark, Not End-to-End App Test)
 
-In blind judging on 40 passages, the selected Qwen3.5-4B 4-bit model with style-specific prompts kept more key facts fully than the former summary prompt: Paraphrase 95–96%, Simplify for Adults 86–89%, Simplify for Kids 81–85%, versus 62–71%. Readability scores for Kids were approximately grades 7.5 and 7.6 across the two passage groups; Adults approximately grades 9.1 and 9.0. The held-out Kids set contained one contradicted key fact. The study also found that some limiting words and conditions can still be lost, and simple word checks do not reliably capture meaning.
+In blind judging on 40 passages, the selected Qwen3.5-4B 4-bit model with style-specific prompts kept more key facts fully than the former summary prompt: Paraphrase 95–96%, Simplify for Adults 86–89%, Simplify for Kids 81–85%, versus 62–71%. Readability scores for Kids were approximately grades 7.5 and 7.6 across the two passage groups; Adults approximately grades 9.1 and 9.0. The held-out Kids set contained one contradicted key fact. Across the 40 passages the three styles contradicted 11 key facts between them, by losing a limiting word or changing a condition, and 5 of the 120 rewrites could mislead a reader (Adults 3, Kids 2, Paraphrase 0); no style changed a number or named the wrong party. The study also found that some limiting words and conditions can still be lost, and simple word checks do not reliably capture meaning.
+
+The benchmark results carry over to the application: checked on the desktop's GPU, the model service's rewrites of 80 benchmark passages, asked for in the three styles in turn, equal the benchmark's recorded runs word for word.
 
 The style evaluation used a single AI judge; the key-fact checklists have not received team-member review. The reported generation timing was collected on desktop hardware, not the target 8–12 GB machine. These results support the model choice but do not establish the NFR-06 release threshold.
 
@@ -897,18 +1002,24 @@ The style evaluation used a single AI judge; the key-fact checklists have not re
 
 The API documentation reports a page-level run of a 40,628-character public privacy statement on a desktop with an RTX 4090 and Ryzen 9 7950X3D: 309 sentences classified in about 4.1–4.3 seconds on GPU and 7.0 seconds on CPU. One GPU rewrite run used 24 sections and took about 21 seconds; a CPU run took about 4 minutes 48 seconds. A page-level cancellation returned the interface to idle in about 0.2–0.3 seconds, while generation itself completes or is discarded at section boundaries. These are one/few-run development measurements, not controlled target-hardware qualification.
 
+The model-service documentation reports, for the same desktop: labeling 42 sentences took 0.6 seconds on GPU and 1.0 seconds on CPU with the classifier loaded, and 1.4 and 1.9 seconds right after a rewrite, against the 5-second target of NFR-04; a rewrite of an 86-word passage took 0.5 and 6.2 seconds with the rewriter loaded. Through a sequence of labeling and rewriting, the model service's working set peaked at 4.4 GiB on CPU and its GPU memory at 3.6 GiB on GPU, under the 6 GiB target of NFR-03. These figures were measured with the earlier summary prompt; the style prompts take about one and a half times as long for a passage.
+
+### 5.4.5 Privacy Check (NFR-02)
+
+On December 5, 2026 the team checked the delivered application, started with `python run.py` on Windows 11. The model service, the API and the Vite server listened on the loopback address only and had no other listening TCP or UDP socket. A policy with a unique marker word in its heading and in two sentences went through labeling, all three rewrites and the category summaries; the output of the three processes held no copy of the marker or of three phrases from the policy, and the application writes no log file. The API keeps policies and jobs in memory only, so nothing about a policy goes to disk. The check is recorded in the project tracker (issue #64). It does not replace the blocked-network run of NFR-01, which is still open (Section 5.6).
+
 ## 5.5 Automated Test Outputs
 
 Reproduce the recorded checks from the repository root with:
 
 ```bash
-(cd modelService && .venv/bin/pytest -q)
-(cd api && .venv/bin/pytest -q)
-(cd privacy-research && .venv/bin/pytest -q)
+(cd modelService && uv run --no-sync pytest -q)
+(cd api && uv run --no-sync pytest -q)
+(cd privacy-research && uv run --no-sync pytest -q)
 (cd frontend && npm run lint && npm run build)
 ```
 
-Recorded results: model service **87 passed**; API **27 passed**; research **360 passed**; frontend lint had no findings; TypeScript check and Vite production build succeeded. The model-service and API suites each reported one Starlette/httpx deprecation warning. The generated frontend bundle contained 36 transformed modules; JavaScript output was about 253.66 kB (79.12 kB gzip) and CSS about 17.28 kB (4.52 kB gzip).
+Recorded results: model service **88 passed**; API **27 passed**; research **360 passed**; frontend lint had no findings; TypeScript check and Vite production build succeeded. The model-service and API suites each reported one Starlette/httpx deprecation warning. The generated frontend bundle contained 36 transformed modules; JavaScript output was about 253.66 kB (79.12 kB gzip) and CSS about 17.28 kB (4.52 kB gzip).
 
 The commands above use the repository's existing virtual environments. For a clean installation, follow the setup instructions in Section 8.2 and rerun the documented project test commands.
 
@@ -916,16 +1027,18 @@ The commands above use the repository's existing virtual environments. For a cle
 
 The following verification is not evidenced by the repository or the test run recorded for this report:
 
-- End-to-end browser tests against the real model service, including paste/upload, selection, filters, source navigation, all rewrite styles and failure states.
-- A blocked-network run demonstrating startup and all features after model setup, plus independent observation of outbound connections and logs.
+- A kept automated browser suite covering paste/upload, selection, source navigation, all rewrite styles and failure states. Scripted browser sessions (Playwright; Microsoft, n.d.-a) against the real services were run for individual pull requests and are recorded only in their test plans; component tests (Vitest team, n.d.; Testing Library contributors, n.d.) were not written.
+- A blocked-network run demonstrating startup and all features after model setup (issue #63). The socket and log check of NFR-02 was run (Section 5.4.5); independent observation of outbound connections was not.
 - Peak RAM/VRAM, idle memory release, latency and responsiveness on the 8–12 GB no-dedicated-GPU target and 2–4 GB tier.
 - Clean-machine installation on supported Windows versions and acceptance on Chrome, Edge and Firefox.
 - Human review of rewrite judging checklists, client-approved faithfulness/readability thresholds, and a sponsor acceptance walkthrough.
-- WCAG contrast, keyboard-only, screen-reader, zoom and other accessibility checks.
+- WCAG contrast, keyboard-only, screen-reader, zoom and other accessibility checks, for example an automated scan with axe-core (Deque Systems, n.d.) (issue #67).
 - A controlled reader study (AR-04); any required institutional approval has not been documented.
 - A team-confirmed user-reported bug log and issue disposition.
 
 **[TEAM ACTION: Update this list if any of these activities were completed after the available evidence. Attach dates, environment, test steps, outcome, and any exceptions.]**
+
+<div style="page-break-before: always;"></div>
 
 # 6. Summary
 
@@ -935,11 +1048,22 @@ The project met its central implementation objective: the user can inspect categ
 
 ## 6.1 Summary of Project Organization
 
-The repository divides work into the browser frontend, API, model service and model-research project. The team comprises Dade Larsen, Tim Pippin, Ethan McGee and Nathan Johnson, with Professor Alfredo Perez as sponsor. The source history and repository structure demonstrate coordinated implementation, but they do not establish individual responsibilities or meeting cadence.
+The repository divides work into the browser frontend, API, model service and model-research project. The team comprises Dade Larsen, Tim Pippin, Ethan McGee and Nathan Johnson, with Professor Alfredo Perez as sponsor. Work was tracked as GitHub issues and merged through pull requests: 43 pull requests were merged, and 61 issues were opened, of which 10 remain open as next steps. Table 6.1 lists each member's contributions as the repository history shows them, from commits and merged pull requests. The history cannot show work outside the repository, such as client meetings, the presentations, the poster and the reports, and it does not establish meeting cadence.
 
-**[TEAM ACTION: Add each member's primary contributions, collaboration workflow, meeting cadence, and sponsor-review process. Confirm the sponsor/course wording on the cover.]**
+*Table 6.1. Contributions of each team member, from the repository history.*
+
+| Member | Contributions visible in the repository | To be added by the member |
+| --- | --- | --- |
+| Dade Larsen | The first interface scaffold (October). The first model service (November). The API layer between the interface and the model service, the first wiring of the interface to it, and the launcher `run.py`. The Doxygen documentation site and its publishing workflow. The mid-semester report and the first draft of this report. Owner of the repository. | **[TEAM ACTION: confirm, and add work outside the repository.]** |
+| Tim Pippin | The benchmark `pbench` and its recorded runs: the classifier comparison, the fitted head and its prior shift, the rewriter comparison, the judging tools, the style prompts and the paragraph layout step. The move of both models to llama.cpp. In the model service: the CPU path, the rewrite route, one model in memory and idle release. In the API and the interface: sections, progress and cancelling; labeling on send; source links; headings from a paste; and the fixes for the review findings. The setup command. The requirements document, the goal model, `INDEX.md` and the issue tracker. | **[TEAM ACTION: confirm, and add work outside the repository.]** |
+| Ethan McGee | The conversation interface that the app ships with: one conversation for each action, the line of waiting requests, the saved answers, the progress display, the attached-file preview, and the fixes that followed its review. | **[TEAM ACTION: confirm, and add work outside the repository.]** |
+| Nathan Johnson | The repository history holds no commits or pull requests under this name. **[TEAM ACTION: supply this row.]** | **[TEAM ACTION: add work outside the repository.]** |
+
+**[TEAM ACTION: Add who prepared and gave the presentations and the poster, who led the client meetings and who wrote which chapters of this report. Add the collaboration workflow, meeting cadence, and sponsor-review process. Confirm the sponsor/course wording on the cover.]**
 
 ## 6.2 Outcome of Risks
+
+*Table 6.2. Project risks and their outcomes.*
 
 | Risk | Outcome |
 | --- | --- |
@@ -951,7 +1075,20 @@ The repository divides work into the browser frontend, API, model service and mo
 | Model/runtime changes invalidate evaluation | Lock files, pinned conditions, prompt versions and benchmark provenance support reproducibility; changes still require reevaluation. |
 | App fails during setup or service startup | Root launcher checks dependencies/ports and waits for process endpoints; clean-machine setup testing remains outstanding. |
 
+**Risks that became problems.** Four of these risks turned into problems during the project. Rewrites did change meaning: with a general prompt the 4-bit rewriter lost key facts, the style prompts recovered them, and 5 of 120 judged rewrites could still mislead a reader. Speed and memory were a problem twice, first with AirLLM and then with the 4-bit rewriter on a CPU through bitsandbytes, and both were resolved by llama.cpp (Section 4.2). Long policies made a whole-policy rewrite impractical in one request, which led to rewriting by section with progress and cancelling. Library upgrades changed model output three times, so results are compared only within one pinned set of versions. The disclosure and classification-quality risks did not become problems as far as they were checked, and the target-hardware part of the memory and speed risk was never tested, because the team had no computer of that tier.
+
+**Problems that the team did not anticipate:**
+
+- **Faults in the model libraries.** One release could not load the classifier's model, the CUDA build would not load on Windows without an extra NVIDIA library, and the library allocated gigabytes that the app never reads (Section 4.2).
+- **Memory held on the display GPU made the desktop lag**, which turned releasing an idle model from an optimization into a requirement.
+- **A policy can attack the rewriter.** Prompt injection through the pasted text was not in any early plan, and the delivered defense is partial.
+- **A paste from a web page loses its headings**, which the section-by-section rewrite depends on.
+- **Asking the model for more made it worse.** A paragraph instruction in the rewrite prompt cost key facts, so paragraphs come from a second step.
+- **Parts built separately did not fit at first.** The API was written against a model service that changed under it; an alignment pull request and a review resolved it in late November.
+
 ## 6.3 Milestone Summary
+
+*Table 6.3. Milestones and their outcomes.*
 
 | Milestone | Outcome | Evidence / remaining detail |
 | --- | --- | --- |
@@ -962,7 +1099,21 @@ The repository divides work into the browser frontend, API, model service and mo
 | Local setup and launch | Implemented | `run.py setup` and `run.py`; clean supported-machine validation remains. |
 | Final acceptance and handoff | Not evidenced | Sponsor sign-off, demonstration date, and any accepted limitations must be supplied by the team. |
 
-**[TEAM ACTION: Add actual milestone dates and confirm statuses/acceptance events using the team's project schedule.]**
+Table 6.4 gives what was accomplished in each period, from the dates in the repository history and the project's documents.
+
+*Table 6.4. What was accomplished in each period of the project.*
+
+| Period | Accomplished |
+| --- | --- |
+| September – early October | First design: every model through AirLLM, with one installer for each platform (September 17). First classifier runs with prompted models. AirLLM measured and found too slow. |
+| October 11–15 | The repository and the benchmark `pbench`: pinned conditions, frozen data, recorded runs and comparisons. Classifier comparison on OPP-115 and APPSI-139; the fitted head and its prior shift. The requirements document and the goal model. Decisions: run from the repository with no installer, and drop the runtime analysis (AR-03). |
+| October 24–26 | The first interface scaffold. The rewrite task of the benchmark, and nine candidate rewriters judged on 40 passages. |
+| November 11–16 | The first model service, its CPU path, idle release and one model in memory. The mid-semester report (November 13). |
+| November 18–21 | Both models moved to llama.cpp, and PyTorch removed. The API layer and the launcher merged, and the interface wired to real results. The setup command. Fixes for the review's findings. Rewrites by section, with progress and cancelling. |
+| November 24 – December 3 | Labeling on send and source links. The three style prompts written, judged and merged; the paragraph layout step; headings from a paste; refusal of control tokens. The conversation interface. The Doxygen site. |
+| December 4–8 | The poster (December 4). The last memory fix and the privacy check (December 5). The issue tracker reviewed: 18 issues closed in the review and 2 by the memory fix, with 10 left open as next steps. The final presentation (December 8). This report. |
+
+**[TEAM ACTION: Map these periods to the course's milestones (names and due dates), add the proposal and the client meetings, and confirm statuses/acceptance events using the team's project schedule.]**
 
 ## 6.4 Lessons Learned
 
@@ -973,9 +1124,35 @@ The repository divides work into the browser frontend, API, model service and mo
 - A local-only design reduces disclosure to a remote inference provider, but claims about privacy and offline use still need operational verification after setup.
 - Accessibility, target-hardware testing and reader comprehension are distinct quality goals; passing software tests does not measure them.
 
+### 6.4.1 Individual Reflections
+
+The course asks each member how the project improved their understanding of computer science principles, concepts or theories, and how their computer science background helped with the project.
+
+**Dade Larsen.** **[TEAM ACTION: individual reflection.]**
+
+**Tim Pippin.** **[TEAM ACTION: individual reflection.]**
+
+**Ethan McGee.** **[TEAM ACTION: individual reflection.]**
+
+**Nathan Johnson.** **[TEAM ACTION: individual reflection.]**
+
+### 6.4.2 What We Would Do Differently
+
+- **Measure on the slowest supported hardware first.** The rewriter's runtime was developed on a GPU, and its CPU speed was measured only in November. A measurement in September would have led to llama.cpp much earlier.
+- **Get a target computer at the start.** The main nonfunctional requirement names a computer that the team never had.
+- **Connect the parts early, even when they are empty.** The interface, the API and the model service first ran together in late November. A thin end-to-end path in October would have exposed the missing job, section and progress design while there was time to plan it.
+- **Agree on the interface between parts before building in parallel.** The API was written against a service that was about to change.
+- **Keep the page-level checks.** Scripted browser sessions were written for each change and thrown away. Kept as a suite from the first wired page, they would have protected the interface through its redesign.
+- **Have a person review the evaluation's checklists when they are written.** That review is still open, and every rewrite result depends on it.
+- **Write open client decisions down with a date.** Several questions were still open at the end.
+
+**[TEAM ACTION: Confirm, change or replace this list; it was drafted from the project's history.]**
+
 ## 6.5 Future Extensions
 
 Prioritized next work is to test on the target 8–12 GB machine, complete blocked-network and clean-machine checks, obtain human review of rewrite checklists, agree acceptance thresholds with the sponsor, and complete a browser/accessibility walkthrough. After those release risks, possible extensions include multi-label classification, user corrections, configurable reading settings, optional encrypted/local history, richer policy import, a model-profile selector, more languages, and a controlled study of reader comprehension. Each extension should preserve source traceability and local privacy by default.
+
+<div style="page-break-before: always;"></div>
 
 # 7. Local and Global Impacts
 
@@ -987,12 +1164,17 @@ At a broader level, the project demonstrates that useful NLP assistance can be d
 
 **[TEAM ACTION: Add any observed local/community impact, sponsor feedback, demo/user evidence, or course-required ethical/global-impact analysis. Do not claim user benefit as measured unless supported by study results.]**
 
+<div style="page-break-before: always;"></div>
+
 # 8. Appendix
 
 ## 8.1 Relevant URLs
 
 - Repository: https://github.com/dadeLarsen/UNO-Privacy-Capstone
-- Generated project documentation: https://dadelarsen.github.io/UNO-Privacy-Capstone/ (availability depends on repository Pages configuration)
+- Project tracker (issues and pull requests): https://github.com/dadeLarsen/UNO-Privacy-Capstone/issues
+- API and source documentation (generated with Doxygen): https://dadelarsen.github.io/UNO-Privacy-Capstone/ (availability depends on repository Pages configuration)
+- Google folder: **[TEAM ACTION: Add the link to the team's shared folder.]**
+- Live demo: none is hosted, because the app runs only on the user's computer by design. **[TEAM ACTION: Add a link to a recorded demonstration, the poster and the final presentation, if available.]**
 - Model research overview: `../privacy-research/README.md`
 - Classification evaluation: `../privacy-research/docs/classification.md`
 - Rewriting evaluation: `../privacy-research/docs/rewriting-findings.md`
@@ -1000,14 +1182,16 @@ At a broader level, the project demonstrates that useful NLP assistance can be d
 
 ## 8.2 Setup/build/installation/deployment Instructions
 
-The application is run from the repository; no installer is provided. One-time setup needs Python 3.12, `uv`, Node.js with npm, and internet access to install dependencies and download pinned models. CPU setup may also require CMake and a C++ compiler. From the repository root:
+The application is run from the repository; no installer is provided. One-time setup needs Git, Python 3.12, `uv`, Node.js with npm, and internet access to install dependencies and download pinned models. The two model files take about 3 GiB of disk space (296 MiB and 2.55 GiB). On a computer with an NVIDIA GPU, setup installs the CUDA 13.2 build of llama.cpp, which needs a recent driver. On any other computer it compiles llama.cpp for the CPU, which requires CMake and a C++ compiler. Starting from a clone of the repository:
 
 ```bash
+git clone https://github.com/dadeLarsen/UNO-Privacy-Capstone.git
+cd UNO-Privacy-Capstone
 python3 run.py setup
 python3 run.py
 ```
 
-On Windows, use `python` if `python3` is not available. The launcher starts the model service at `127.0.0.1:8000`, the API at `127.0.0.1:8001`, and the frontend at `127.0.0.1:5173` by default; `MODEL_SERVICE_PORT`, `API_PORT`, and `FRONTEND_PORT` can override them. Press Ctrl+C to stop the processes. Setup and per-service details are in the root [README](../README.md), [modelService README](../modelService/README.md), and [API README](../api/README.md).
+On Windows, use `python` if `python3` is not available. When the launcher reports that the three processes are listening, open `http://127.0.0.1:5173` in a browser; no network connection is needed from that point on. The launcher starts the model service at `127.0.0.1:8000`, the API at `127.0.0.1:8001`, and the frontend at `127.0.0.1:5173` by default; `MODEL_SERVICE_PORT`, `API_PORT`, and `FRONTEND_PORT` can override them. Press Ctrl+C to stop the processes. Setup and per-service details are in the root [README](../README.md), [modelService README](../modelService/README.md), and [API README](../api/README.md).
 
 The recorded verification commands are listed in Section 5.5. **[TEAM ACTION: Confirm exact platform-specific setup instructions on a clean machine and add any course-required deployment/hand-off steps.]**
 
@@ -1037,6 +1221,8 @@ The recorded verification commands are listed in Section 5.5. **[TEAM ACTION: Co
 
 **[TEAM ACTION: Add approved, relevant sponsor/client communication transcripts or summaries with dates and context. Obtain permission where needed and remove personal or confidential material that should not appear in the report.]**
 
+<div style="page-break-before: always;"></div>
+
 # References
 
 Astral Software Inc. (n.d.). *uv documentation*. https://docs.astral.sh/uv/
@@ -1053,9 +1239,9 @@ Dettmers, T., Pagnoni, A., Holtzman, A., & Zettlemoyer, L. (2023). QLoRA: Effici
 
 ggml-org. (n.d.). *llama.cpp* [Computer software]. GitHub. https://github.com/ggml-org/llama.cpp
 
-Google. (n.d.). *Gemma terms of use*. https://ai.google.dev/gemma/terms
-
 Google DeepMind. (n.d.). *EmbeddingGemma 2* [Model card]. Hugging Face. https://huggingface.co/google/embeddinggemma-2
+
+Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., & Fritz, M. (2023). Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. In *Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security* (pp. 79–90). Association for Computing Machinery. https://doi.org/10.1145/3605764.3623985
 
 Grusky, M., Naaman, M., & Artzi, Y. (2018). Newsroom: A dataset of 1.3 million summaries with diverse extractive strategies. In *Proceedings of the 2018 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies* (pp. 708–719). Association for Computational Linguistics. https://doi.org/10.18653/v1/N18-1065
 
@@ -1063,7 +1249,13 @@ Harkous, H., Fawaz, K., Lebret, R., Schaub, F., Shin, K. G., & Aberer, K. (2018)
 
 Kincaid, J. P., Fishburne, R. P., Rogers, R. L., & Chissom, B. S. (1975). *Derivation of new readability formulas (Automated Readability Index, Fog Count and Flesch Reading Ease Formula) for Navy enlisted personnel* (Research Branch Report 8-75). Naval Technical Training Command.
 
+Li, G. (n.d.). *AirLLM* [Computer software]. GitHub. https://github.com/lyogavin/airllm
+
+Malisetty, B. (2025). *Improving the understanding of privacy policies using large language models (LLMs)* [Master's thesis, University of Nebraska at Omaha]. DigitalCommons@UNO. https://digitalcommons.unomaha.edu/compscistudent/6
+
 Mangrulkar, S., Gugger, S., Debut, L., Belkada, Y., Paul, S., & Bossan, B. (2022). *PEFT: State-of-the-art parameter-efficient fine-tuning methods* [Computer software]. Hugging Face. https://github.com/huggingface/peft
+
+Maynez, J., Narayan, S., Bohnet, B., & McDonald, R. (2020). On faithfulness and factuality in abstractive summarization. In *Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics* (pp. 1906–1919). Association for Computational Linguistics. https://doi.org/10.18653/v1/2020.acl-main.173
 
 McDonald, A. M., & Cranor, L. F. (2008). The cost of reading privacy policies. *I/S: A Journal of Law and Policy for the Information Society, 4*(3), 543–568.
 
@@ -1071,9 +1263,13 @@ McNemar, Q. (1947). Note on the sampling error of the difference between correla
 
 Meta Open Source. (n.d.). *React documentation*. https://react.dev/
 
-Microsoft. (n.d.). *Playwright documentation*. https://playwright.dev/
+Microsoft. (n.d.-a). *Playwright documentation*. https://playwright.dev/
 
-Microsoft. (n.d.). *TypeScript documentation*. https://www.typescriptlang.org/docs/
+Microsoft. (n.d.-b). *TypeScript documentation*. https://www.typescriptlang.org/docs/
+
+OneTrust. (n.d.). *OneTrust* [Software platform]. https://www.onetrust.com/
+
+OpenAI. (n.d.). *ChatGPT* [Large language model]. https://chatgpt.com/
 
 Oxc project. (n.d.). *Oxlint documentation*. https://oxc.rs/docs/guide/usage/linter
 
@@ -1083,13 +1279,15 @@ Pimentel, J., & Castro, J. (n.d.). *piStar* [Computer software]. http://www.cin.
 
 pytest development team. (n.d.). *pytest documentation*. https://docs.pytest.org/
 
-Qwen Team. (n.d.). *Qwen3-14B* [Model card]. Hugging Face. https://huggingface.co/Qwen/Qwen3-14B
+Qwen Team. (n.d.-a). *Qwen3-14B* [Model card]. Hugging Face. https://huggingface.co/Qwen/Qwen3-14B
 
-Qwen Team. (n.d.). *Qwen3.5-4B* [Model card]. Hugging Face. https://huggingface.co/Qwen/Qwen3.5-4B
+Qwen Team. (n.d.-b). *Qwen3.5-4B* [Model card]. Hugging Face. https://huggingface.co/Qwen/Qwen3.5-4B
 
 Ramírez, S. (n.d.). *FastAPI documentation*. https://fastapi.tiangolo.com/
 
 Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using Siamese BERT-networks. In *Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing* (pp. 3982–3992). Association for Computational Linguistics. https://doi.org/10.18653/v1/D19-1410
+
+Saerens, M., Latinne, P., & Decaestecker, C. (2002). Adjusting the outputs of a classifier to new a priori probabilities: A simple procedure. *Neural Computation, 14*(1), 21–41. https://doi.org/10.1162/089976602753284446
 
 Skythrone. (n.d.). *privacy-model* [Model card]. Hugging Face. https://huggingface.co/skythrone/privacy-model
 
@@ -1097,9 +1295,9 @@ Testing Library contributors. (n.d.). *React Testing Library documentation*. htt
 
 ToS;DR. (n.d.). *Terms of Service; Didn't Read: About*. https://tosdr.org/en/about
 
-UNO Privacy Capstone team. (2026). [*Classification benchmark*](../privacy-research/docs/classification.md) [Project report].
+UNO Privacy Capstone team. (2026a). [*Classification benchmark*](../privacy-research/docs/classification.md) [Project report].
 
-UNO Privacy Capstone team. (2026). [*Choosing a rewriting model: what we found*](../privacy-research/docs/rewriting-findings.md) [Project report].
+UNO Privacy Capstone team. (2026b). [*Choosing a rewriting model: what we found*](../privacy-research/docs/rewriting-findings.md) [Project report].
 
 Unsloth AI. (n.d.). *Qwen3.5-4B-GGUF* [Model]. Hugging Face. https://huggingface.co/unsloth/Qwen3.5-4B-GGUF
 
@@ -1109,12 +1307,14 @@ Vitest team. (n.d.). *Vitest documentation*. https://vitest.dev/
 
 W3C. (2023). *Web Content Accessibility Guidelines (WCAG) 2.2*. https://www.w3.org/TR/WCAG22/
 
-Wilson, S., Schaub, F., Dara, A. A., Liu, F., Cherivirala, S., Leon, P. G., Andersen, M. S., Zimmeck, S., Le, Q. V., Zimmerman, B., Hyman, J., Friedler, S., Sadeh, N., & Acquisti, A. (2016). The creation and analysis of a website privacy policy corpus. In *Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics* (Vol. 1, pp. 1330–1340). Association for Computational Linguistics. https://doi.org/10.18653/v1/P16-1126
+Wilson, S., Schaub, F., Dara, A. A., Liu, F., Cherivirala, S., Leon, P. G., Andersen, M. S., Zimmeck, S., Sathyendra, K. M., Russell, N. C., Norton, T. B., Hovy, E., Reidenberg, J., & Sadeh, N. (2016). The creation and analysis of a website privacy policy corpus. In *Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics* (Vol. 1, pp. 1330–1340). Association for Computational Linguistics. https://doi.org/10.18653/v1/P16-1126
 
 Wolf, T., Debut, L., Sanh, V., Chaumond, J., Delangue, C., Moi, A., Cistac, P., Rault, T., Louf, R., Funtowicz, M., Davison, J., Shleifer, S., von Platen, P., Ma, C., Jernite, Y., Plu, J., Xu, C., Le Scao, T., Gugger, S., ... Rush, A. M. (2020). Transformers: State-of-the-art natural language processing. In *Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations* (pp. 38–45). Association for Computational Linguistics. https://doi.org/10.18653/v1/2020.emnlp-demos.6
 
 Yu, E. S. K. (1995). *Modelling strategic relationships for process reengineering* [Doctoral dissertation, University of Toronto].
 
 Zaeem, R. N., German, R. L., & Barber, K. S. (2018). PrivacyCheck: Automatic summarization of privacy policies using data mining. *ACM Transactions on Internet Technology, 18*(4), 1–18. https://doi.org/10.1145/3127519
+
+Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z., Li, Z., Li, D., Xing, E. P., Zhang, H., Gonzalez, J. E., & Stoica, I. (2023). Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. *arXiv*. https://arxiv.org/abs/2306.05685
 
 Zhu, P., Sun, Q., Wen, L., Wang, Y., Cao, Y., Liu, J., Xiong, D., Liu, J., Wang, Z., & Ren, K. (2026). APPSI-139: A parallel corpus of English application privacy policy summarization and interpretation. In *Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics* (Vol. 1: Long Papers, pp. 3681–3706). Association for Computational Linguistics. https://doi.org/10.18653/v1/2026.acl-long.168

@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph pc["The user's computer"]
+        launcher["run.py<br/>launcher"]
+        subgraph procs["Processes, all on 127.0.0.1"]
+            vite["Vite server<br/>port 5173"]
+            apip["API (Python 3.12)<br/>port 8001"]
+            msp["Model service (Python 3.12)<br/>port 8000"]
+        end
+        tab["Browser tab"]
+        gpu["NVIDIA GPU with CUDA 13.2<br/>(optional)"]
+        disk[("Disk: repository, environments,<br/>Hugging Face cache with two GGUF files")]
+        launcher --> vite
+        launcher --> apip
+        launcher --> msp
+        tab --> vite
+        tab --> apip
+        apip --> msp
+        msp --> gpu
+        msp --> disk
+    end
+    net["PyPI, the npm registry, Hugging Face Hub"]
+    net -. "setup only" .-> disk

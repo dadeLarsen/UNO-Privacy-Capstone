@@ -1,0 +1,22 @@
+sequenceDiagram
+    actor U as Reader
+    participant P as Browser interface
+    participant A as API
+    participant M as Model service
+    participant L as llama.cpp
+    U->>P: Paste a policy and press Send
+    P->>A: POST /api/v1/policies
+    A-->>P: 201 with the policy ID
+    P->>A: POST /api/v1/policies/{id}/classification
+    A->>M: POST /analyze
+    M->>M: Split into sentences with offsets
+    M->>M: Release the rewriter if it is loaded
+    loop Each sentence not in the cache
+        M->>L: Embed the sentence
+        L-->>M: Embedding vector
+        M->>M: Linear head gives the category
+    end
+    M-->>A: Sentences, offsets, categories, model
+    A->>A: Store the classification
+    A-->>P: Labels and the count for each category
+    P-->>U: Labeled policy and category list
