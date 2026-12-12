@@ -4,19 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - ".github/workflows/doxygen-pages.yml"
-      - "doxygen/**"
-      - "api/src/**"
-      - "api/tests/**"
-      - "modelService/src/**"
-      - "modelService/tests/**"
-      - "privacy-research/src/**"
-      - "privacy-research/tests/**"
-      - "privacy-research/tools/**"
-      - "frontend/src/**"
-      - "frontend/vite.config.ts"
-      - "run.py"
   workflow_dispatch:
 
 permissions:
